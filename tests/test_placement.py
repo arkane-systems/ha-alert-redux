@@ -287,8 +287,8 @@ async def test_generator_form_defaults_to_the_targets_area(
 
 
 async def test_form_order(hass: HomeAssistant, setup_alerts: SetupAlerts) -> None:
-    """Area and labels sit with the name, priority, and icon; the other three
-    sections close the form, alphabetically (spec §12.1)."""
+    """Area and labels sit with the name, priority, and icon; the other
+    sections close the form, the notification ones together (spec §12.1)."""
     entry = await setup_alerts()
     for result in (
         await _start(hass, entry, "state"),
@@ -296,4 +296,10 @@ async def test_form_order(hass: HomeAssistant, setup_alerts: SetupAlerts) -> Non
     ):
         keys = [str(key) for key in result["data_schema"].schema]
         assert keys[keys.index("icon") + 1] == "placement"
-        assert keys[-3:] == ["notifications", "supersession", "voice"]
+        assert keys[-5:] == [
+            "notifications",
+            "throttling",
+            "messages",
+            "supersession",
+            "voice",
+        ]

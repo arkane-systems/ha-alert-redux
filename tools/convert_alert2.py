@@ -41,7 +41,6 @@ UNSUPPORTED = {
     "early_start": "Alert Redux waits for its inputs after startup (spec §15)",
     "manual_on": "use a manual alert",
     "actions_on": "use an automation on the alert's events",
-    "title": "notifications are titled with the alert's name",
     "target": "set it on the notifier group's members",
     "data": "set it on the notifier group's members",
     "annotate_messages": "Alert Redux doesn't annotate messages",
@@ -54,6 +53,7 @@ KNOWN = {
     "domain", "name", "friendly_name", "condition", "condition_on", "condition_off",
     "trigger", "trigger_on", "trigger_off", "threshold", "delay_on_secs", "priority",
     "reminder_frequency_mins", "message", "done_message", "reminder_message",
+    "title",
     "display_msg", "icon", "notifier", "done_notifier", "throttle_fires_per_mins",
     "ack_required", "ack_reminders_only", "supersedes", "generator", "generator_name",
     "supersedes_generator", "manual_off",
@@ -445,6 +445,10 @@ def convert(
                 report.warn(label, CLEAR_ADVICE)
             elif config.get(source):
                 definition[target] = _rewrite(config[source])
+        if config.get("title"):
+            # Alert2's title is every notification's, the done one's too; Alert
+            # Redux's reminders take the on title by themselves.
+            definition["title"] = definition["done_title"] = _rewrite(config["title"])
         if "notifier" in config:
             group_names = groups.groups_for(
                 as_list(config["notifier"]), report, label

@@ -107,10 +107,9 @@ def convert(
                     "at once (--skip-first-as-delay gives a delay_on instead)",
                 )
         if config.get("title"):
-            report.warn(
-                label,
-                "title dropped: notifications are titled with the alert's name",
-            )
+            # The built-in alert's title is every notification's, the done one's
+            # too; Alert Redux's reminders take the on title by themselves.
+            definition["title"] = definition["done_title"] = config["title"]
         if config.get("data"):
             report.warn(
                 label,

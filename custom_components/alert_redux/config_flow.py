@@ -81,6 +81,7 @@ from .const import (
     CONF_DELAY_ON,
     CONF_DISPLAY_MESSAGE,
     CONF_DONE_MESSAGE,
+    CONF_DONE_TITLE,
     CONF_DONE_WINDOW,
     CONF_DURATION,
     CONF_ENDS_BY_ITSELF,
@@ -119,6 +120,7 @@ from .const import (
     CONF_QUIET_THRESHOLD,
     CONF_REMINDER_MESSAGE,
     CONF_REMINDER_SCHEDULE,
+    CONF_REMINDER_TITLE,
     CONF_REQUIRE_UNLOCK,
     CONF_RETRY_TIMEOUT,
     CONF_SNOOZE_DURATION,
@@ -134,6 +136,7 @@ from .const import (
     CONF_THROTTLE,
     CONF_THROTTLE_COUNT,
     CONF_THROTTLE_MINUTES,
+    CONF_TITLE,
     CONF_TRIGGERS,
     CONF_USER_DISMISSABLE,
     CONF_USE_DEFAULT_GROUPS,
@@ -143,9 +146,11 @@ from .const import (
     DOMAIN,
     EVENT_KINDS,
     QUIET_THRESHOLD_DEFAULT,
+    SECTION_MESSAGES,
     SECTION_NOTIFICATIONS,
     SECTION_QUIET_HOURS,
     SECTION_SUPERSESSION,
+    SECTION_THROTTLING,
     SECTION_VOICE,
     SUBENTRY_ALERT,
     SUBENTRY_GENERATOR,
@@ -508,11 +513,16 @@ def _groups_selector(entry: ConfigEntry, multiple: bool = True) -> SelectSelecto
 def _flatten(user_input: dict[str, Any]) -> dict[str, Any]:
     """Return a submitted form with its sections' fields brought to the top level."""
     flat = dict(user_input)
-    notifications = flat.pop(SECTION_NOTIFICATIONS, {})
-    supersession = flat.pop(SECTION_SUPERSESSION, {})
-    voice = flat.pop(SECTION_VOICE, {})
-    placement = flat.pop(SECTION_PLACEMENT, {})
-    return flat | notifications | supersession | voice | placement
+    for name in (
+        SECTION_NOTIFICATIONS,
+        SECTION_THROTTLING,
+        SECTION_MESSAGES,
+        SECTION_SUPERSESSION,
+        SECTION_VOICE,
+        SECTION_PLACEMENT,
+    ):
+        flat |= flat.pop(name, None) or {}
+    return flat
 
 
 def _alerts_selector(exclude: str | None) -> EntitySelector:
@@ -603,7 +613,8 @@ def _supersession_section(
 
 
 def _notifications_section(entry: ConfigEntry, defaults: dict[str, Any]) -> section:
-    """Return the alert form's notifications section (spec §9.4–§9.6).
+    """Return the alert form's notifications and reminders section: groups,
+    reminders, and buttons (spec §9.4, §9.6, §9.11).
 
     Each "use the default" checkbox stands for the setting being absent from the
     alert's data; with it off, the field is the alert's own, and may be empty.
@@ -624,21 +635,7 @@ def _notifications_section(entry: ConfigEntry, defaults: dict[str, Any]) -> sect
             CONF_REMINDER_SCHEDULE,
             description=_suggested(defaults, CONF_REMINDER_SCHEDULE),
         ): TextSelector(),
-        vol.Required(
-            CONF_USE_DEFAULT_THROTTLE,
-            default=defaults.get(CONF_USE_DEFAULT_THROTTLE, True),
-        ): BooleanSelector(),
-        **_throttle_schema(defaults),
     }
-    for key in (
-        CONF_MESSAGE,
-        CONF_DISPLAY_MESSAGE,
-        CONF_REMINDER_MESSAGE,
-        CONF_DONE_MESSAGE,
-    ):
-        schema[vol.Optional(key, description=_suggested(defaults, key))] = (
-            TemplateSelector()
-        )
     # Notification buttons (spec §9.11).
     schema[
         vol.Optional(CONF_BUTTONS, description=_suggested(defaults, CONF_BUTTONS))
@@ -670,6 +667,37 @@ def _notifications_section(entry: ConfigEntry, defaults: dict[str, Any]) -> sect
             description=_suggested(defaults, CONF_BUTTON_SNOOZE_DURATION),
         )
     ] = DurationSelector()
+    return section(vol.Schema(schema), {"collapsed": True})
+
+
+def _throttling_section(defaults: dict[str, Any]) -> section:
+    """Return the alert form's throttling section (spec §9.8)."""
+    schema: dict[Any, Any] = {
+        vol.Required(
+            CONF_USE_DEFAULT_THROTTLE,
+            default=defaults.get(CONF_USE_DEFAULT_THROTTLE, True),
+        ): BooleanSelector(),
+        **_throttle_schema(defaults),
+    }
+    return section(vol.Schema(schema), {"collapsed": True})
+
+
+def _messages_section(defaults: dict[str, Any]) -> section:
+    """Return the alert form's messages section: the notifications' titles and
+    messages, and the card's message (spec §9.5)."""
+    keys = (
+        CONF_TITLE,
+        CONF_MESSAGE,
+        CONF_DISPLAY_MESSAGE,
+        CONF_REMINDER_TITLE,
+        CONF_REMINDER_MESSAGE,
+        CONF_DONE_TITLE,
+        CONF_DONE_MESSAGE,
+    )
+    schema: dict[Any, Any] = {
+        vol.Optional(key, description=_suggested(defaults, key)): TemplateSelector()
+        for key in keys
+    }
     return section(vol.Schema(schema), {"collapsed": True})
 
 
@@ -865,6 +893,8 @@ def _alert_schema(
     schema[vol.Required(SECTION_NOTIFICATIONS)] = _notifications_section(
         entry, defaults
     )
+    schema[vol.Required(SECTION_THROTTLING)] = _throttling_section(defaults)
+    schema[vol.Required(SECTION_MESSAGES)] = _messages_section(defaults)
     schema[vol.Required(SECTION_SUPERSESSION)] = _supersession_section(
         defaults,
         own,
@@ -1213,9 +1243,12 @@ def _alert_data(kind: AlertKind, user_input: dict[str, Any]) -> dict[str, Any]:
     optional = [
         CONF_ICON,
         CONF_SUBJECT_ENTITY,
+        CONF_TITLE,
         CONF_MESSAGE,
         CONF_DISPLAY_MESSAGE,
+        CONF_REMINDER_TITLE,
         CONF_REMINDER_MESSAGE,
+        CONF_DONE_TITLE,
         CONF_DONE_MESSAGE,
     ]
     if kind in CONDITION_KINDS:

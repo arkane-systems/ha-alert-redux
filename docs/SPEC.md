@@ -683,7 +683,9 @@ A group has:
 
 [Decided, N17] The notification title is the alert's name, and the message body
 doesn't repeat it automatically. It can include the name deliberately through the
-`name` variable. There are three messages, each a template with a default:
+`name` variable. [Decided, 1.4.0; issue #35, revising N17] Each notification can
+have its own **title** (below); without one, the title is still the name. There
+are three messages, each a template with a default:
 
 | Message | When | Default |
 |---|---|---|
@@ -712,6 +714,28 @@ doesn't repeat it automatically. It can include the name deliberately through th
     (`resolved`, `dismissed`, or `no_data`; §11.3), and from phase 6 `disabled`.
 - [Decided] The default wording is deliberately generic. It's a starting point,
   meant to be overridden with something more specific.
+- [Decided, 1.4.0; issue #35] **Titles.** The on, reminder, and done notifications
+  each have an optional title template, `title`, `reminder_title`, and
+  `done_title`, with the same variables as their messages. A fixed title, the
+  name, made a done notification read as firing ("Back Door Open: The back
+  door has been closed.") and gave a done email the firing's subject line.
+  - An empty **on** title is the alert's name, as before.
+  - An empty **reminder** title is the on title (or the name, if that's empty
+    too): a reminder repeats the on notification, so "firing" and "cleared"
+    titles take two fields, not three. The quiet-hours reminder (§9.9) is a
+    reminder, and takes it too.
+  - An empty **done** title is the **name**, not the on title, so a done
+    notification never carries a firing title.
+  - A title that fails to render, or renders blank, is the name; a failure is
+    logged, as for the messages.
+  - Every member kind that takes a title gets it, entity members included.
+    Replacing (§9.10) is unaffected: a replaced notification shows the new
+    title.
+  - The throttling summary (§9.8) and the quiet-hours summary (§9.9) keep
+    naming alerts by their **name**: a summary line adds up firings, and reports
+    what Alert Redux did, so no one notification's title fits it.
+  - Titles are for notifications only. The card shows the name and the on (or
+    display) message, as before.
 - [Decided, phase 4] The default done message depends on `end_reason`: an alert
   that lost its data says "{{ name }} lost its data; stopped firing after
   {{ duration }}.", so that it never reads as resolved. [Decided, phase 6] One
@@ -1524,13 +1548,24 @@ card filters (§13.1) and anything else that selects entities by area or label.
   about where an alert is. The other three collapsed sections follow the kind's
   fields, in alphabetical order: **Notifications and messages**, **Supersession**,
   **Voice assistants**.
+- [Decided, 1.4.0; issue #35] Adding the notification titles (§9.5) would have
+  made **Notifications and messages** three fields longer, and it was already
+  the longest section. It's split into three: **Notifications and reminders**
+  (notifier groups, the reminder schedule, the notification buttons, and the
+  Snooze button duration), **Throttling** (§9.8), and **Messages** (each
+  notification's title and message, and the card's message). The buttons stay
+  with the notifications: they're too few for a section of their own. The
+  three sit together, in that order, followed by **Supersession** and **Voice
+  assistants**: related sections are kept together, and the alphabetical order
+  only applies between unrelated ones. The stored data is flattened as before,
+  so nothing is migrated.
 - The forms use HA's own selectors: entity, template, trigger, duration, and so on.
   The form fields shown depend on the kind of alert.
 
 ### 12.2 Naming
 
 [Decided, F11] Each alert has one **name** (shown on the card, and used as the
-notification title). Its entity ID is derived from the name when the alert is created
+notification title unless the alert has title templates, §9.5). Its entity ID is derived from the name when the alert is created
 (`alert_redux.<slug>`) and doesn't change after that. It can be renamed through the
 entity registry as usual. In the UI, "name and friendly name" become this single
 name.
@@ -2481,6 +2516,8 @@ Decisions with their reasons, in the order they were made.
 | Latching alerts are a state, `latched`, with user choices on the details (phase 15) | A state shows in automations, history, and the alert state kind; latched alerts count as unacknowledged so signal lights stay on; snoozing one puts its reminders off; a dismissal latches only without a user, since a person dismissing it has seen it [§10]. |
 | `ack_reminders_only` needs no conversion (phase 15) | In Alert2 it only keeps the done notification of an acknowledged alert, which Alert Redux always sends (§9.7); the phase plan had grouped it with `ack_required` [§20]. |
 | Button actions get the alert's variables, not the firing's (1.4.0, issue #39) | A generator's buttons need their target; a button can be pressed after the firing has ended, so only what describes the alert is always right [§9.11]. |
+| Notification titles are templates per notification; an empty reminder title is the on title's, an empty done title the name (1.4.0, issue #35) | A done notification titled with the firing's title read as firing; reminders repeat the on notification, so they share its title unless given their own [§9.5]. |
+| The alert form's notification sections are split into three, kept together (1.4.0, issue #35) | One section was getting too long with the titles; related sections stay together, alphabetical only between unrelated ones [§12.1]. |
 
 ## 20. Phase plan
 
@@ -2914,7 +2951,8 @@ approximated, and the notifier groups to create). Decided in building:
   domains and names can hold spaces and capitals (entity IDs are slugged for
   supersession); and generators' selections can often be read for their domain and
   an entity ID glob.
-- **Not converted**, and reported: `skip_first` (without the option), titles,
+- **Not converted**, and reported: `skip_first` (without the option), titles
+  (converted since 1.4.0, as the on and done titles, §9.5),
   notifier `data` and `target`, `ack_required` (converted since phase 15), `done_notifier:
   false`, `early_start`, and the other options with no equivalent. `--strict` makes
   any of them an error.

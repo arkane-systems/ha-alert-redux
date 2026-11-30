@@ -302,7 +302,7 @@ forms.
 ```
 
 - A definition is the form's fields, **flattened** (no `notifications`,
-  `supersession`, or `voice` sections) and **as stored**: a setting that uses the
+  `throttling`, `messages`, `supersession`, or `voice` sections) and **as stored**: a setting that uses the
   default is simply absent, a reminder schedule is a list of minutes
   (`[10, 20]`), a throttle is `[count, minutes]` (`[]` for none). The field
   names are those in [configuring.md](configuring.md). A generator has

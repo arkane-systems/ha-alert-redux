@@ -219,9 +219,12 @@ export function describe(d: Definition, generator = false): string {
   }
   lines.push(...firesWhen(d, generator).map((line, i) => (i ? `  ${line}` : `Fires when: ${line}`)));
   for (const [key, label] of [
+    ["title", "On title"],
     ["message", "On message"],
     ["display_message", "Card message"],
+    ["reminder_title", "Reminder title"],
     ["reminder_message", "Reminder message"],
+    ["done_title", "Done title"],
     ["done_message", "Done message"],
   ] as const) {
     if (d[key]) lines.push(`${label}: ${quote(oneLine(d[key]))}`);

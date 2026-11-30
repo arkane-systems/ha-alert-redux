@@ -30,7 +30,7 @@ BOTH = ["phones", "speaker"]
 OPTIONS = {"quiet_entity": QUIET}
 
 
-def _alert(title: str, subentry_id: str, **data: Any) -> dict[str, Any]:
+def _alert(title: str, subentry_id: str, /, **data: Any) -> dict[str, Any]:
     return alert_subentry(
         title,
         subentry_id,
@@ -90,8 +90,9 @@ async def test_a_night_of_quiet_hours(
     speaker = async_mock_service(hass, "notify", "speaker")
     await _quiet(hass, "on")
     await setup_alerts(
-        _alert("Back Door Open", "door"),
-        _alert("Garage Open", "garage"),
+        # Titles don't change how the summary names alerts (spec §9.5).
+        _alert("Back Door Open", "door", done_title="Closed: {{ name }}"),
+        _alert("Garage Open", "garage", title="Open: {{ name }}"),
         _alert("Laundry Ready", "laundry"),
         PHONES,
         SPEAKER,
@@ -123,6 +124,8 @@ async def test_a_night_of_quiet_hours(
         f"{_clock(start + timedelta(minutes=72))}, fired 2 times for 12 minutes "
         "in all.",
     ]
+    # The reminder takes the on title, having no reminder title of its own.
+    assert speaker[0].data["title"] == "Open: Garage Open"
     assert speaker[1].data["title"] == "Quiet hours summary"
     # The phones heard nothing more.
     assert len(_shown(phone)) == 6

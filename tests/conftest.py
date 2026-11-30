@@ -27,6 +27,7 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 
 def alert_subentry(
     title: str,
+    /,
     subentry_id: str | None = None,
     **data: Any,
 ) -> dict[str, Any]:
@@ -38,6 +39,7 @@ def alert_subentry(
 
 def state_alert(
     title: str,
+    /,
     entity_id: str,
     target_state: str = "on",
     subentry_id: str | None = None,
@@ -53,6 +55,7 @@ def state_alert(
 
 def template_alert(
     title: str,
+    /,
     template: str,
     subentry_id: str | None = None,
     **data: Any,
@@ -65,6 +68,7 @@ def template_alert(
 
 def threshold_alert(
     title: str,
+    /,
     subentry_id: str | None = None,
     **data: Any,
 ) -> dict[str, Any]:
@@ -74,6 +78,7 @@ def threshold_alert(
 
 def on_off_alert(
     title: str,
+    /,
     subentry_id: str | None = None,
     **data: Any,
 ) -> dict[str, Any]:
@@ -83,6 +88,7 @@ def on_off_alert(
 
 def trigger_alert(
     title: str,
+    /,
     triggers: list[dict[str, Any]],
     subentry_id: str | None = None,
     **data: Any,
@@ -95,6 +101,7 @@ def trigger_alert(
 
 def event_alert(
     title: str,
+    /,
     event_type: str,
     subentry_id: str | None = None,
     **data: Any,
@@ -107,6 +114,7 @@ def event_alert(
 
 def alert_state_alert(
     title: str,
+    /,
     alert: str,
     states: list[str],
     subentry_id: str | None = None,
@@ -136,6 +144,7 @@ def _subentry(
 
 def generator_subentry(
     title: str,
+    /,
     kind: str = "state",
     subentry_id: str | None = None,
     *,
