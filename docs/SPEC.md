@@ -648,6 +648,28 @@ A group has:
     phone in Do Not Disturb only if Home Assistant is allowed there. A message sent
     straight to the app with the same level behaved the same, so this is how iOS
     treats the level, not something Alert Redux does.
+- [Decided with the user, 1.4.0; issue #41] A legacy action member can **show the
+  alert's icon**, sent as the mobile app's `notification_icon`. It's a setting on
+  each member (`show_icon`), off by default, because the key means different
+  things on the two platforms and a group may hold both: Android shows it as the
+  status bar icon (in place of Home Assistant's), but iOS makes the notification a
+  *communication notification*, with the icon as the sender's picture and the
+  title as the sender's name.
+  - The icon is the alert's own, or else its priority's default, so there always
+    is one. Only Material Design icons (`mdi:`) are sent: the app shows none at all
+    for a name it doesn't know, which is worse than its default.
+  - Only **mobile-app members** get it (the same test as for interruption levels),
+    and **the member's own data wins**: a `notification_icon` in its `data` is kept.
+  - Every notification of the firing carries it, the done one too, and so does a
+    softened quiet-hours delivery: it changes how the notification looks, not how
+    hard it pushes. The quiet-hours summary, which covers several alerts, has none.
+  - The icon travels with the notification (`Notification.icon`), so a retried or
+    held one keeps it; the notifier module only knows it as an icon name.
+  - Not chosen: telling the platforms apart from the `mobile_app` integration's
+    data. It would tie the notifier to another integration's internals, and can't
+    see through a notify group of phones.
+  - The alert's icon is also a template variable, `icon` (§9.5), so a member's
+    data can use it in other ways, e.g. only in its quiet-hours data.
 - [Decided] Groups are **not** exposed for use outside Alert Redux. General-purpose
   notification belongs in the possible future notifier integration (§9.1), not
   halfway here.
@@ -699,6 +721,8 @@ are three messages, each a template with a default:
   - `subject_entity_name` and `subject_entity_id`, the friendly name and entity ID
     of the alert's **subject entity** (see below) [Decided];
   - `entity_id` and `priority`;
+  - `icon`, the alert's icon (its own, or its priority's default) [Decided, 1.4.0;
+    issue #41];
   - how long the alert has been firing, as `duration` (readable text) and
     `duration_seconds`;
   - the fire count;
@@ -2518,6 +2542,7 @@ Decisions with their reasons, in the order they were made.
 | Button actions get the alert's variables, not the firing's (1.4.0, issue #39) | A generator's buttons need their target; a button can be pressed after the firing has ended, so only what describes the alert is always right [§9.11]. |
 | Notification titles are templates per notification; an empty reminder title is the on title's, an empty done title the name (1.4.0, issue #35) | A done notification titled with the firing's title read as firing; reminders repeat the on notification, so they share its title unless given their own [§9.5]. |
 | The alert form's notification sections are split into three, kept together (1.4.0, issue #35) | One section was getting too long with the titles; related sections stay together, alphabetical only between unrelated ones [§12.1]. |
+| Showing the alert's icon is a per-member setting, off by default (1.4.0, issue #41) | `notification_icon` is the status bar icon on Android but makes a communication notification on iOS, and a group can hold both kinds of phone; opt-in changes nothing on upgrade [§9.3]. |
 | The Alert2 converter reads Alert2's store, best effort, at one version only (1.4.0, issue #40) | Alert2 can't export its UI alerts, and copying them one by one is a real gap for people moving over; the store is internal to Alert2, so a version it wasn't written for is refused, and later changes aren't promised [§20, phase 14]. |
 
 ## 20. Phase plan

@@ -97,7 +97,7 @@ The form shows them as **Notifications and reminders**, **Throttling**, and
 | `notifier_groups` | group IDs | Used when `use_default_groups` is false. Empty: notifies nobody. |
 | `use_default_reminders` | boolean, required | Default true. |
 | `reminder_schedule` | text | Used when `use_default_reminders` is false. Minutes between reminders; the last gap repeats. Empty: no reminders. |
-| `buttons` | list of `{label, action, require_unlock}` | Mobile notification buttons; `action` is an action sequence. Labels must be filled in, and each used once (the card presses a button by its label). The action's templates get `name`, `entity_id`, `priority`, `subject_entity_id`, `subject_entity_name`, and for generated alerts `target` and `target_name`; not the firing's variables, since a button can be pressed after it ends. |
+| `buttons` | list of `{label, action, require_unlock}` | Mobile notification buttons; `action` is an action sequence. Labels must be filled in, and each used once (the card presses a button by its label). The action's templates get `name`, `entity_id`, `priority`, `icon`, `subject_entity_id`, `subject_entity_name`, and for generated alerts `target` and `target_name`; not the firing's variables, since a button can be pressed after it ends. |
 | `button_snooze_duration` | duration | How long the Snooze Alert button snoozes. |
 
 `throttling`:
@@ -123,7 +123,7 @@ A title that fails to render, or renders blank, is the name. Titles don't
 change the card, which shows the name; nor the throttling and quiet-hours
 summaries, which name alerts by their names.
 
-Title and message templates can use `name`, `entity_id`, `priority`, `subject_entity_id`,
+Title and message templates can use `name`, `entity_id`, `priority`, `icon`, `subject_entity_id`,
 `subject_entity_name`, `fire_count`, `fire_data` (manual), `trigger` (trigger and
 event kinds), `duration` (how long it has been firing, as text, e.g. "1 hour 5
 minutes") and `duration_seconds`, `reason` (`on`, `reminder`, `done`), and in the
@@ -277,7 +277,11 @@ Each `actions` member: `action` (required, e.g. `notify.mobile_app_phone`; it ma
 be one that isn't loaded yet), `data` (object; values can be templates using the
 message variables), `target` (text), `mobile` (`automatic`, `all`, `no_buttons`,
 `none`: replacing, clearing, and buttons; `automatic` means on for
-`notify.mobile_app_*` only), `keep_on_ack`, `clear_when_ended`, and `quiet_data`.
+`notify.mobile_app_*` only), `keep_on_ack`, `clear_when_ended`, `quiet_data`, and
+`show_icon` (send the alert's `mdi:` icon as the mobile app's `notification_icon`:
+Android's status bar icon, but on iOS a communication notification with the title
+as the sender; off by default, so set it only on Android phones' members unless
+asked).
 
 A group needs at least one member.
 

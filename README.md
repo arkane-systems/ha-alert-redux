@@ -81,7 +81,7 @@ The on message is sent when the alert starts firing (see
 and otherwise the on message. Leave both empty for the default, "{{ name }} is
 firing." That's deliberately generic, so give real alerts a specific message.
 Templates can use `name`, `subject_entity_name` (the subject entity's name, or else
-the alert's), `subject_entity_id`, `entity_id`, `priority`, `fire_count`,
+the alert's), `subject_entity_id`, `entity_id`, `priority`, `icon`, `fire_count`,
 `fire_data` (manual alerts), `trigger` (trigger and bus event alerts), `duration`,
 and entity states, e.g.
 `Server room is {{ states('sensor.server_room') }} °C.` While an alert is firing,
@@ -621,7 +621,7 @@ security-sensitive (iOS). Android shows at most three buttons, so the alert's ow
 come first. The done notification has no buttons.
 
 A button's action can use the variables that describe its alert: `name`,
-`entity_id`, `priority`, `subject_entity_id`, and `subject_entity_name`, and for a
+`entity_id`, `priority`, `icon`, `subject_entity_id`, and `subject_entity_name`, and for a
 [generated](#generators) alert `target` and `target_name`. So a generator's
 button can act on its own target, e.g. pressing the matching backup button:
 
@@ -663,6 +663,23 @@ notifications softened by quiet hours.
 - To pin a phone to a level whatever the priority, give its member `data` like
   `push: {interruption-level: active}`: a level you set yourself wins, and your
   other `push` options are kept.
+
+### The alert's icon
+
+A legacy action member can **Show the alert's icon**: its own icon, or else its
+priority's. It's off by default, and set member by member, because the mobile app
+uses it differently on each platform:
+
+- **Android** shows it as the notification's status bar icon, instead of the Home
+  Assistant icon.
+- **iOS** makes the notification a *communication notification*, as if from a
+  person: the icon is the sender's picture, and the title is the sender's name.
+
+So a group with an Android phone and an iPhone can turn it on for the Android
+phone's member only. Only Material Design icons (`mdi:…`) are sent, since the app
+shows no icon at all for one it doesn't know. A `notification_icon` in the member's
+own data wins, and member data can use the `icon` variable for anything else, e.g.
+`notification_icon: "{{ icon }}"` only in its quiet-hours data.
 
 ### When a notifier fails
 

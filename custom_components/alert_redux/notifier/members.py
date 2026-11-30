@@ -32,6 +32,8 @@ SERVICE_SEND_MESSAGE = "send_message"
 CLEAR_NOTIFICATION = "clear_notification"
 # Android shows at most three buttons; the ones after that are dropped.
 MAX_BUTTONS = 3
+# The only icons the mobile app can show.
+MDI_PREFIX = "mdi:"
 
 
 class MemberMissing(HomeAssistantError):
@@ -95,6 +97,17 @@ async def async_deliver(
         push = extra.get("push", {})
         if isinstance(push, Mapping) and "interruption-level" not in push:
             extra["push"] = {**push, "interruption-level": notification.interruption}
+    # The icon, for members set to show it: the mobile app's status bar icon on
+    # Android, and a communication notification's sender icon on iOS. The member's
+    # own data wins, and only Material Design icons are sent: the app shows none
+    # at all for a name it doesn't know (spec §9.3).
+    if (
+        member.show_icon
+        and member.mobile_app
+        and notification.icon
+        and notification.icon.startswith(MDI_PREFIX)
+    ):
+        extra.setdefault("notification_icon", notification.icon)
     # Alert Redux's own keys win over the member's data.
     if member.replaces:
         extra["tag"] = tag

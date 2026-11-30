@@ -30,6 +30,7 @@ KEY_MOBILE = "mobile"
 KEY_KEEP_ON_ACK = "keep_on_ack"
 KEY_CLEAR_WHEN_ENDED = "clear_when_ended"
 KEY_QUIET_DATA = "quiet_data"
+KEY_SHOW_ICON = "show_icon"
 
 # Legacy actions whose name starts with this are mobile apps.
 MOBILE_APP_PREFIX = "mobile_app_"
@@ -78,6 +79,8 @@ class Notification:
     Quiet hours affect notifications whose urgency is below a threshold (§9.9).
     The interruption is how hard the notification pushes on a mobile app that
     can say so (an iOS interruption level, spec §9.3); None leaves it alone.
+    The icon (an icon name, such as mdi:door-open) goes to the members set to
+    show it; None shows none.
     """
 
     title: str
@@ -88,6 +91,7 @@ class Notification:
     final: bool = False
     urgency: int = 0
     interruption: str | None = None
+    icon: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,6 +128,8 @@ class ActionMember:
     clear_when_ended: bool = False
     # Used instead of data when a softening group is in quiet hours (§9.9).
     quiet_data: Mapping[str, Any] | None = None
+    # Send the notification's icon as the mobile app's notification_icon (§9.3).
+    show_icon: bool = False
 
     def __str__(self) -> str:
         """Return the member as named in logs and issues."""
@@ -232,6 +238,7 @@ class GroupConfig:
                 clear_on_ack=not action.get(KEY_KEEP_ON_ACK, False),
                 clear_when_ended=bool(action.get(KEY_CLEAR_WHEN_ENDED, False)),
                 quiet_data=action.get(KEY_QUIET_DATA) or None,
+                show_icon=bool(action.get(KEY_SHOW_ICON, False)),
             )
             for action in data.get(KEY_ACTIONS, [])
         ]
@@ -294,6 +301,7 @@ def member_to_dict(member: Member) -> dict[str, Any]:
             KEY_CLEAR_ON_ACK: member.clear_on_ack,
             KEY_CLEAR_WHEN_ENDED: member.clear_when_ended,
             KEY_QUIET_DATA: dict(member.quiet_data) if member.quiet_data else None,
+            KEY_SHOW_ICON: member.show_icon,
         }
     return {
         KEY_KIND: KIND_PERSISTENT,
@@ -315,6 +323,7 @@ def member_from_dict(data: Mapping[str, Any]) -> Member:
             data.get(KEY_CLEAR_ON_ACK, True),
             data.get(KEY_CLEAR_WHEN_ENDED, False),
             data.get(KEY_QUIET_DATA),
+            data.get(KEY_SHOW_ICON, False),
         )
     return PersistentMember(
         data.get(KEY_CLEAR_ON_ACK, True), data.get(KEY_CLEAR_WHEN_ENDED, False)
@@ -335,6 +344,7 @@ def notification_to_dict(notification: Notification) -> dict[str, Any]:
         "final": notification.final,
         "urgency": notification.urgency,
         "interruption": notification.interruption,
+        "icon": notification.icon,
     }
 
 
@@ -352,4 +362,5 @@ def notification_from_dict(data: Mapping[str, Any]) -> Notification:
         data.get("final", False),
         data.get("urgency", 0),
         data.get("interruption"),
+        data.get("icon"),
     )
