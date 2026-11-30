@@ -49,8 +49,13 @@ def _intent_tool(intent_type: str, handler: intent.IntentHandler) -> IntentTool:
     In HA 2026.8, an IntentTool handled the intent its name named, so there the
     tool takes the intent's own name; from 2026.9 it keeps the intent type
     apart.
+
+    From 2026.10 a tool records the integration providing it (required from
+    2027.10). That's set as an attribute rather than passed to IntentTool,
+    whose `integration` argument older versions don't take.
     """
     tool = IntentTool(f"{DOMAIN}__{intent_type}", handler)
     if not hasattr(tool, "intent_type"):
         tool = IntentTool(intent_type, handler)
+    tool.integration = DOMAIN
     return tool

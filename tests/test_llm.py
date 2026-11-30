@@ -70,6 +70,12 @@ async def test_tools_offered(hass: HomeAssistant, setup_alerts: SetupAlerts) -> 
     api = await llm.async_get_api(hass, llm.LLM_API_ASSIST, _context())
     assert set(_ours(api)) == INTENTS
     assert "AlertReduxListFiring" in api.api_prompt
+    # Each records the integration providing it (asked from HA 2026.10).
+    assert all(
+        tool.integration == "alert_redux"
+        for tool in api.tools
+        if tool.name in _ours(api).values()
+    )
 
 
 async def test_tools_need_an_exposed_alert(
@@ -82,7 +88,9 @@ async def test_tools_need_an_exposed_alert(
     assert async_get_tools(hass, _context(), llm.LLM_API_ASSIST) is None
 
 
-async def test_tool_call(hass: HomeAssistant, setup_alerts: SetupAlerts) -> None:
+async def test_tool_call(
+    hass: HomeAssistant, setup_alerts: SetupAlerts, caplog: pytest.LogCaptureFixture
+) -> None:
     """Calling a tool acts on the alert, and says so."""
     await _setup(hass, setup_alerts)
     api = await llm.async_get_api(hass, llm.LLM_API_ASSIST, _context())
@@ -92,6 +100,9 @@ async def test_tool_call(hass: HomeAssistant, setup_alerts: SetupAlerts) -> None
             tool_args={"name": "back door open", "minutes": 20},
         )
     )
+    # From HA 2026.10 the result is a ToolResult around the response.
+    result = getattr(result, "data", result)
+    assert "without an integration" not in caplog.text
     assert result["speech"]["plain"]["speech"] == (
         "Snoozed Back Door Open for 20 minutes."
     )

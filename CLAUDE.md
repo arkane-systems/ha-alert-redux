@@ -40,6 +40,9 @@ time, each ending with tests, a run in real HA, green CI, and a release (`0.N.0`
 - `docs/spec-notes.md` is the brainstorming record the spec was built from. The
   bracketed IDs in the spec (N7, R2, F12, …) refer to it. Use it for background and
   rationale; it isn't a source of requirements in its own right.
+- `docs/FUTURE.md` keeps improvements we've found and chosen not to make yet
+  (mostly newer HA APIs waiting on the minimum version), with what each would
+  need. Add to it when deferring one; remove an entry when it's taken up.
 
 ## Layout
 
