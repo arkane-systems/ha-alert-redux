@@ -44,6 +44,25 @@ time, each ending with tests, a run in real HA, green CI, and a release (`0.N.0`
   (mostly newer HA APIs waiting on the minimum version), with what each would
   need. Add to it when deferring one; remove an entry when it's taken up.
 
+### After the phase plan
+
+The phase plan is complete. Work since then is mostly issues and small
+improvements, and how it's tested depends on its scale.
+
+- **Minor work** (individual issues and small fixes): each change gets its own
+  branch and PR, checked by the tests and CI only, with no real-HA run of its
+  own. The user merges the PRs into master and soak-tests the merged result on
+  their instance, all the changes at once, until the release. A release is
+  usually timed with a Home Assistant release. Keep a short list of what's
+  worth exercising during the soak, and remind the user of it.
+- **Whole features added or revised** (say, in the run-up to a major version):
+  go back to the phase process above, with a real-HA run for each phase.
+- If issue work starts growing into a whole feature, say so and suggest going
+  back to the phase process, rather than letting it drift.
+
+Changes still go through the spec as before: a new or changed decision is
+recorded in its section and the decision log, tagged with the release it's in.
+
 ## Layout
 
 - **`custom_components/alert_redux/`** — the integration (what HACS installs).
@@ -269,6 +288,9 @@ time, each ending with tests, a run in real HA, green CI, and a release (`0.N.0`
 - **`assets/`** — the icon's SVG master, the 32 px README header icon, and
   `screenshots/`, the README's pictures of the cards: the dev preview's theme
   columns (without its toolbar), at 1.5× scale, quantized to 256 colours.
+- **`scratchpad/`** — gitignored, local only: notes and drafts kept between
+  sessions, such as wiki changes waiting for a release. Each folder in it says
+  what it's for and when it's used. Clear out what's been used.
 - **`tests/`** — smoke tests using `pytest-homeassistant-custom-component`.
 - **`scripts/test-against-ha.sh`** — runs the tests against an older HA (see
   Testing).
