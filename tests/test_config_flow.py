@@ -717,13 +717,18 @@ async def test_create_and_edit_group(
             "name": " Phones ",
             "entities": ["notify.kitchen"],
             "actions": [
-                {"action": "mobile_app_phone", "data": {"channel": "alarm"}},
+                {
+                    "action": "mobile_app_phone",
+                    "data": {"channel": "alarm"},
+                    "show_icon": True,
+                },
                 {
                     "action": "notify.telegram",
                     "target": " 123 ",
                     "mobile": "no_buttons",
                     "keep_on_ack": True,
                     "clear_when_ended": False,
+                    "show_icon": False,
                 },
             ],
             "persistent_clear_when_ended": True,
@@ -736,7 +741,11 @@ async def test_create_and_edit_group(
         "loud": False,
         "entities": ["notify.kitchen"],
         "actions": [
-            {"action": "notify.mobile_app_phone", "data": {"channel": "alarm"}},
+            {
+                "action": "notify.mobile_app_phone",
+                "data": {"channel": "alarm"},
+                "show_icon": True,
+            },
             # Only settings that differ from the defaults are kept.
             {
                 "action": "notify.telegram",

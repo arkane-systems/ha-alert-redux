@@ -42,6 +42,7 @@ def alert_variables(
     name: str,
     entity_id: str,
     priority: str,
+    icon: str | None,
     subject_entity: str | None,
     extra: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -60,6 +61,7 @@ def alert_variables(
         "name": name,
         "entity_id": entity_id,
         "priority": priority,
+        "icon": icon,
         "subject_entity_id": subject_entity,
         "subject_entity_name": subject_name,
     }
@@ -71,6 +73,7 @@ def message_context(
     name: str,
     entity_id: str,
     priority: str,
+    icon: str | None,
     subject_entity: str | None,
     fire_count: int,
     fire_data: Mapping[str, Any] | None,
@@ -99,6 +102,7 @@ def message_context(
             name=name,
             entity_id=entity_id,
             priority=priority,
+            icon=icon,
             subject_entity=subject_entity,
             extra=extra,
         ),

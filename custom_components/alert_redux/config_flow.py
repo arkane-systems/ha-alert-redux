@@ -116,6 +116,7 @@ from .const import (
     CONF_PROPAGATION,
     CONF_QUIET_BEHAVIOUR,
     CONF_QUIET_DATA,
+    CONF_SHOW_ICON,
     CONF_QUIET_ENTITY,
     CONF_QUIET_THRESHOLD,
     CONF_REMINDER_MESSAGE,
@@ -1479,6 +1480,11 @@ def _group_schema(hass: HomeAssistant, defaults: dict[str, Any]) -> vol.Schema:
                             "a softening group is in quiet hours)",
                             "selector": ObjectSelector(),
                         },
+                        CONF_SHOW_ICON: {
+                            "label": "Show the alert's icon (Android: in the status "
+                            "bar; iOS: as a sender's picture)",
+                            "selector": BooleanSelector(),
+                        },
                     },
                 )
             ),
@@ -1517,7 +1523,7 @@ def _group_data(user_input: dict[str, Any]) -> tuple[dict[str, Any], str | None]
         # Only settings that differ from the defaults are kept.
         if (mobile := item.get(CONF_MOBILE)) and mobile != MobileFeatures.AUTOMATIC:
             entry[CONF_MOBILE] = mobile
-        for key in (CONF_KEEP_ON_ACK, CONF_CLEAR_WHEN_ENDED):
+        for key in (CONF_KEEP_ON_ACK, CONF_CLEAR_WHEN_ENDED, CONF_SHOW_ICON):
             if item.get(key):
                 entry[key] = True
         actions.append(entry)

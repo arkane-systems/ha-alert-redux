@@ -250,6 +250,7 @@ def build_notification(
         final=final,
         urgency=urgency,
         interruption=interruption if reason in (REASON_ON, REASON_REMINDER) else None,
+        icon=variables.get("icon"),
     )
 
 

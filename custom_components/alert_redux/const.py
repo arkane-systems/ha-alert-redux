@@ -270,6 +270,8 @@ CONF_QUIET_ENTITY = "quiet_entity"
 CONF_QUIET_THRESHOLD = "quiet_threshold"
 CONF_QUIET_BEHAVIOUR = "quiet_behaviour"
 CONF_QUIET_DATA = "quiet_data"
+# A legacy action sends the alert's icon to the mobile app (spec §9.3).
+CONF_SHOW_ICON = "show_icon"
 # The group form's threshold choice that means the default.
 QUIET_THRESHOLD_DEFAULT = "default"
 
