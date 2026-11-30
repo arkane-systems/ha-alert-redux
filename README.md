@@ -1,6 +1,10 @@
 # ![icon](assets/alert-redux-32px.png) Alert Redux
 
+<!-- ha-marketplace:exclude-start -->
+
 [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
+
+<!-- ha-marketplace:exclude-end -->
 
 A replacement alert system for Home Assistant, intended to take over from the
 built-in `alert` integration, which is
@@ -13,6 +17,12 @@ alert to escalation and generators, see the
 
 ## Installation
 
+Requires Home Assistant 2026.6 or later.
+
+<!-- The Marketplace (from 2026.12) leaves out the parts between these markers,
+     which say how to reach the Marketplace page its readers are already on. -->
+<!-- ha-marketplace:exclude-start -->
+
 ### Marketplace or HACS
 
 Alert Redux is in the HACS default catalog. From Home Assistant 2026.11, HACS is
@@ -21,22 +31,27 @@ earlier versions, install it through HACS.
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=arkane-systems&repository=ha-alert-redux&category=integration)
 
-1. Open Alert Redux with the button above (it opens the Marketplace on 2026.11 or
-   later, and HACS before that), or search for **Alert Redux** in the Marketplace
-   or HACS.
-2. Download it and restart Home Assistant.
-3. Add the integration:
+Open Alert Redux with the button above (it opens the Marketplace on 2026.11 or
+later, and HACS before that), or search for **Alert Redux** in the Marketplace or
+HACS. Then:
+
+<!-- ha-marketplace:exclude-end -->
+
+1. Download Alert Redux and restart Home Assistant.
+2. Add the integration:
 
    [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=alert_redux)
 
    or go to **Settings → Devices & Services → Add Integration** and add **Alert Redux**.
+
+<!-- ha-marketplace:exclude-start -->
 
 ### Manual
 
 Copy `custom_components/alert_redux/` into your Home Assistant `config/custom_components/`
 directory, restart Home Assistant, and add the integration as above.
 
-Requires Home Assistant 2026.6 or later.
+<!-- ha-marketplace:exclude-end -->
 
 ## Alerts
 
