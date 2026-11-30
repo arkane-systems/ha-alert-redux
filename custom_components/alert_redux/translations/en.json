@@ -58,20 +58,13 @@
           },
           "sections": {
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -80,15 +73,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -160,20 +182,13 @@
           },
           "sections": {
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -182,15 +197,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -260,20 +304,13 @@
           },
           "sections": {
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -282,15 +319,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -356,20 +422,13 @@
           },
           "sections": {
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -378,15 +437,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -458,20 +546,13 @@
           },
           "sections": {
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -480,15 +561,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -558,20 +668,13 @@
           },
           "sections": {
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -580,15 +683,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -654,20 +786,13 @@
           },
           "sections": {
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -676,15 +801,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -752,20 +906,13 @@
           },
           "sections": {
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -774,15 +921,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -848,20 +1024,13 @@
           },
           "sections": {
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -870,15 +1039,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -946,20 +1144,13 @@
           },
           "sections": {
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -968,15 +1159,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -1056,20 +1276,13 @@
           },
           "sections": {
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -1078,15 +1291,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -1162,20 +1404,13 @@
           },
           "sections": {
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -1184,15 +1419,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -1268,20 +1532,13 @@
           },
           "sections": {
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -1290,15 +1547,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -1378,20 +1664,13 @@
           },
           "sections": {
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -1400,15 +1679,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -1480,20 +1788,13 @@
           },
           "sections": {
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -1502,15 +1803,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -1582,20 +1912,13 @@
           },
           "sections": {
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -1604,15 +1927,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -1748,20 +2100,13 @@
               }
             },
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -1770,15 +2115,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -1876,20 +2250,13 @@
               }
             },
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -1898,15 +2265,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -2006,20 +2402,13 @@
               }
             },
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -2028,15 +2417,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -2128,20 +2546,13 @@
               }
             },
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -2150,15 +2561,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -2250,20 +2690,13 @@
               }
             },
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -2272,15 +2705,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -2372,20 +2834,13 @@
               }
             },
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -2394,15 +2849,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -2500,20 +2984,13 @@
               }
             },
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -2522,15 +2999,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -2630,20 +3136,13 @@
               }
             },
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -2652,15 +3151,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -2752,20 +3280,13 @@
               }
             },
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -2774,15 +3295,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {
@@ -2874,20 +3424,13 @@
               }
             },
             "notifications": {
-              "name": "Notifications and messages",
-              "description": "Who is notified, how often reminders are sent, and what the messages say.",
+              "name": "Notifications and reminders",
+              "description": "Who is notified, how often reminders are sent, and the notifications' buttons.",
               "data": {
                 "use_default_groups": "Use the default notifier groups",
                 "notifier_groups": "Notifier groups",
                 "use_default_reminders": "Use the default reminder schedule",
                 "reminder_schedule": "Reminder schedule",
-                "use_default_throttle": "Use the default throttle",
-                "throttle_count": "Throttle: notifications",
-                "throttle_minutes": "Throttle: in minutes",
-                "message": "On message",
-                "display_message": "Card message",
-                "reminder_message": "Reminder message",
-                "done_message": "Done message",
                 "buttons": "Notification buttons",
                 "button_snooze_duration": "Snooze button duration"
               },
@@ -2896,15 +3439,44 @@
                 "notifier_groups": "Used when the default groups are turned off. Leave empty to notify nobody.",
                 "use_default_reminders": "Use the default reminder schedule set in the integration's options. Turn off to set this alert's own.",
                 "reminder_schedule": "Used when the default schedule is turned off. Minutes between reminders while the alert is firing and unacknowledged, e.g. `10, 20, 30, 60`: the last gap repeats. Leave empty for no reminders.",
-                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
-                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
-                "throttle_minutes": "The throttle's window, in minutes.",
-                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
-                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
-                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
-                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default.",
                 "buttons": "Optional. Buttons on this alert's mobile app notifications, each running an action, e.g. a *Close door* button that closes the garage door. Only the configured action runs. On and reminder notifications carry them, followed by the built-in *Acknowledge* and *Snooze* (unless the alert can't be acknowledged); Android shows the first three. A button still runs its action after the alert has stopped firing. Its templates can use the alert's name, entity_id, priority, subject_entity_id, and subject_entity_name, and a generated alert's target and target_name.",
                 "button_snooze_duration": "Optional. How long the notification's *Snooze* button snoozes this alert. Leave empty to use the default from the integration's options."
+              }
+            },
+            "throttling": {
+              "name": "Throttling",
+              "description": "A limit on the on notifications of an alert that keeps firing again.",
+              "data": {
+                "use_default_throttle": "Use the default throttle",
+                "throttle_count": "Throttle: notifications",
+                "throttle_minutes": "Throttle: in minutes"
+              },
+              "data_description": {
+                "use_default_throttle": "Use the default throttle set in the integration's options. Turn off to set this alert's own.",
+                "throttle_count": "Used when the default throttle is turned off. At most this many on notifications in any window of the minutes below; the one that reaches the limit is marked \"[Throttling starts]\", later ones and done notifications are held, and a summary is sent when the rate drops. Leave both empty for no throttling.",
+                "throttle_minutes": "The throttle's window, in minutes."
+              }
+            },
+            "messages": {
+              "name": "Messages",
+              "description": "What the notifications and the card say: each notification's title and message. All are templates.",
+              "data": {
+                "title": "On title",
+                "message": "On message",
+                "display_message": "Card message",
+                "reminder_title": "Reminder title",
+                "reminder_message": "Reminder message",
+                "done_title": "Done title",
+                "done_message": "Done message"
+              },
+              "data_description": {
+                "title": "Optional. The on notification's title (for email, the subject line). A template, with the same variables as the messages. Leave empty for the alert's name.",
+                "message": "Optional. Sent when the alert starts firing, and shown on the card. A template: it can use `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration`, and entity states. Leave empty for the default: the alert's name, followed by \"is firing.\"",
+                "display_message": "Optional. A different message for the card, if the on message isn't what you want shown there. Also a template.",
+                "reminder_title": "Optional. The reminders' title. A template, as for the on title. Leave empty to use the on title, or the alert's name if that's empty too.",
+                "reminder_message": "Optional. Sent as a reminder while the alert is still firing. A template, as for the on message; `duration` is how long it has been firing. Leave empty for the default, which gives the name and that duration.",
+                "done_title": "Optional. The done notification's title, e.g. \"Cleared: \" followed by `name`. A template, as for the on title. Leave empty for the alert's name: an empty done title doesn't use the on title, so a done notification never reads as firing.",
+                "done_message": "Optional. Sent when the alert stops firing. A template, as for the on message; `duration` is how long it fired, and `end_reason` is `resolved`, `dismissed`, or `no_data`. Leave empty for the default."
               }
             },
             "supersession": {

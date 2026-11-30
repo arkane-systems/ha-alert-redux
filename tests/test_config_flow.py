@@ -70,6 +70,8 @@ FORM = {
     "ends_by_itself": False,
     "supersession": {},
     "notifications": {},
+    "throttling": {},
+    "messages": {},
     "voice": {},
     "placement": {},
 }
@@ -269,6 +271,8 @@ async def test_create_state_alert(
             "acknowledgeable": True,
             "supersession": {},
             "notifications": {},
+            "throttling": {},
+            "messages": {},
             "voice": {},
             "placement": {},
         },
@@ -307,6 +311,8 @@ async def test_create_template_alert(
         "no_data_grace": {"hours": 0, "minutes": 2, "seconds": 0},
         "supersession": {},
         "notifications": {},
+        "throttling": {},
+        "messages": {},
         "voice": {},
         "placement": {},
     }
@@ -372,6 +378,8 @@ async def test_reconfigure_state_alert(
             "acknowledgeable": True,
             "supersession": {},
             "notifications": {},
+            "throttling": {},
+            "messages": {},
             "voice": {},
             "placement": {},
         },
@@ -429,7 +437,8 @@ async def test_options_flow(hass: HomeAssistant, setup_alerts: SetupAlerts) -> N
 async def test_messages_saved_and_prefilled(
     hass: HomeAssistant, setup_alerts: SetupAlerts
 ) -> None:
-    """The on and card messages are saved, and pre-filled when editing."""
+    """The titles and messages are saved, and pre-filled when editing; empty
+    ones aren't kept."""
     entry = await setup_alerts()
     result = await _start(hass, entry, "manual")
     result = await hass.config_entries.subentries.async_configure(
@@ -437,9 +446,12 @@ async def test_messages_saved_and_prefilled(
         {
             **FORM,
             "supersession": {},
-            "notifications": {
+            "messages": {
+                "title": "Open: {{ name }}",
                 "message": "{{ name }} opened",
                 "display_message": "Close it",
+                "reminder_title": "",
+                "done_title": "Closed: {{ name }}",
             },
         },
     )
@@ -447,16 +459,21 @@ async def test_messages_saved_and_prefilled(
     await hass.async_block_till_done()
 
     (subentry,) = entry.subentries.values()
+    assert subentry.data["title"] == "Open: {{ name }}"
     assert subentry.data["message"] == "{{ name }} opened"
     assert subentry.data["display_message"] == "Close it"
+    assert subentry.data["done_title"] == "Closed: {{ name }}"
+    assert "reminder_title" not in subentry.data
 
     result = await hass.config_entries.subentries.async_init(
         (entry.entry_id, SUBENTRY_ALERT),
         context={"source": SOURCE_RECONFIGURE, "subentry_id": subentry.subentry_id},
     )
-    suggested = _suggested(result["data_schema"].schema["notifications"].schema.schema)
+    suggested = _suggested(result["data_schema"].schema["messages"].schema.schema)
+    assert suggested["title"] == "Open: {{ name }}"
     assert suggested["message"] == "{{ name }} opened"
     assert suggested["display_message"] == "Close it"
+    assert suggested["done_title"] == "Closed: {{ name }}"
 
 
 async def test_voice_proxies_saved_and_prefilled(
@@ -808,9 +825,13 @@ async def test_alert_notification_settings_round_trip(
                 "use_default_groups": False,
                 "use_default_reminders": False,
                 "reminder_schedule": "5, 15",
+            },
+            "throttling": {
                 "use_default_throttle": False,
                 "throttle_count": 3,
                 "throttle_minutes": 10,
+            },
+            "messages": {
                 "reminder_message": "Still {{ duration }}",
                 "done_message": "Done",
             },
@@ -831,9 +852,10 @@ async def test_alert_notification_settings_round_trip(
         context={"source": SOURCE_RECONFIGURE, "subentry_id": subentry.subentry_id},
     )
     section_schema = result["data_schema"].schema["notifications"].schema.schema
+    throttling_schema = result["data_schema"].schema["throttling"].schema.schema
     defaults = {
         str(key): key.default()
-        for key in section_schema
+        for key in (*section_schema, *throttling_schema)
         if key.default is not vol.UNDEFINED
     }
     assert defaults == {
@@ -842,8 +864,8 @@ async def test_alert_notification_settings_round_trip(
         "use_default_throttle": False,
     }
     assert _suggested(section_schema)["reminder_schedule"] == "5, 15"
-    assert _suggested(section_schema)["throttle_count"] == 3
-    assert _suggested(section_schema)["throttle_minutes"] == 10
+    assert _suggested(throttling_schema)["throttle_count"] == 3
+    assert _suggested(throttling_schema)["throttle_minutes"] == 10
 
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"],
@@ -853,8 +875,8 @@ async def test_alert_notification_settings_round_trip(
             "notifications": {
                 "use_default_groups": True,
                 "use_default_reminders": True,
-                "use_default_throttle": True,
             },
+            "throttling": {"use_default_throttle": True},
         },
     )
     assert result["type"] is FlowResultType.ABORT
@@ -877,14 +899,14 @@ async def test_alert_invalid_throttle(
     """A throttle needs a whole count of at least one and positive minutes."""
     entry = await setup_alerts()
     result = await _start(hass, entry, "manual")
-    notifications: dict[str, object] = {"use_default_throttle": False}
+    throttling: dict[str, object] = {"use_default_throttle": False}
     if count is not None:
-        notifications["throttle_count"] = count
+        throttling["throttle_count"] = count
     if minutes is not None:
-        notifications["throttle_minutes"] = minutes
+        throttling["throttle_minutes"] = minutes
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"],
-        {**FORM, "supersession": {}, "notifications": notifications},
+        {**FORM, "supersession": {}, "throttling": throttling},
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "invalid_throttle"}
@@ -901,7 +923,7 @@ async def test_alert_no_throttle(
         {
             **FORM,
             "supersession": {},
-            "notifications": {"use_default_throttle": False},
+            "throttling": {"use_default_throttle": False},
         },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -995,14 +1017,15 @@ async def test_options_default_throttle(
     assert suggested["throttle_minutes"] == 5
 
 
-async def test_notifications_section_is_required_without_default(
-    hass: HomeAssistant, setup_alerts: SetupAlerts
+@pytest.mark.parametrize("name", ["notifications", "throttling", "messages"])
+async def test_notifications_sections_are_required_without_default(
+    hass: HomeAssistant, setup_alerts: SetupAlerts, name: str
 ) -> None:
     """The frontend builds a section's value from its fields only when the
     section has no default; with one, it showed empty and saving wiped it."""
     entry = await setup_alerts()
     result = await _start(hass, entry, "manual")
-    (key,) = [k for k in result["data_schema"].schema if str(k) == "notifications"]
+    (key,) = [k for k in result["data_schema"].schema if str(k) == name]
     assert isinstance(key, vol.Required)
     assert key.default is vol.UNDEFINED
 
@@ -1013,6 +1036,8 @@ EVENT_FORM = {
     "acknowledgeable": True,
     "supersession": {},
     "notifications": {},
+    "throttling": {},
+    "messages": {},
     "voice": {},
     "placement": {},
 }
@@ -1140,6 +1165,8 @@ CONDITION_FORM = {
     "acknowledgeable": True,
     "supersession": {},
     "notifications": {},
+    "throttling": {},
+    "messages": {},
     "voice": {},
     "placement": {},
 }
@@ -1284,6 +1311,8 @@ async def test_create_alert_state_alert(
         "acknowledgeable": True,
         "supersession": {},
         "notifications": {},
+        "throttling": {},
+        "messages": {},
         "voice": {},
         "placement": {},
     }
@@ -1542,6 +1571,8 @@ GENERATOR_FORM = {
     "target_state": "unlocked",
     "targets": {"domains": ["lock", " "], "pattern": " lock.*_door "},
     "notifications": {},
+    "throttling": {},
+    "messages": {},
     "supersession": {},
     "voice": {},
     "placement": {},
@@ -1672,6 +1703,8 @@ async def test_threshold_generator_value(
         "hysteresis": 0,
         "targets": {"device_classes": ["battery"]},
         "notifications": {},
+        "throttling": {},
+        "messages": {},
         "voice": {},
         "placement": {},
         "supersession": {},

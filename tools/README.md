@@ -66,11 +66,12 @@ persistent_notification: []
 Input: the `alert:` section, with or without its `alert:` line, or a whole
 `configuration.yaml`. (An `!include` can't be followed: convert the included file.)
 Every alert becomes a state alert: `entity_id` and `state`, `repeat` as the
-reminder schedule, `can_acknowledge`, `message`, `done_message`, and `notifiers`.
+reminder schedule, `can_acknowledge`, `message`, `done_message`, `title` (as the on
+and done titles, so every notification has it, as before), and `notifiers`.
 A `done_message` of `clear_notification` (the mobile app's way to clear a
 notification) isn't kept as text: set the group member's "clear instead of showing
-the done message" option. Not converted, with a warning: `title` (notifications are titled with the alert's
-name), `data` (set it on the group's members), and `skip_first`. The built-in
+the done message" option. Not converted, with a warning: `data` (set it on the
+group's members), and `skip_first`. The built-in
 `skip_first` has no exact equivalent, but people moving to Alert2 usually use a delay
 before the alert fires. With `--skip-first-as-delay`, an alert with `skip_first`
 gets a `delay_on` of its first `repeat` interval. That isn't the same behaviour: the
@@ -98,6 +99,7 @@ YAML**, as the Alert Manager card shows it, or a list of alerts.
 | `priority` low / medium / high | notice / warning / critical |
 | `delay_on_secs`, `reminder_frequency_mins`, `throttle_fires_per_mins` | `delay_on`, `reminder_schedule`, `throttle` |
 | `message`, `done_message`, `reminder_message`, `display_msg`, `icon` | the same; `on_time_str` and `on_secs` become `duration` and `duration_seconds` |
+| `title` | the on and done titles, so every notification has it, as in Alert2 |
 | `notifier` | notifier groups |
 | `supersedes` | supersedes (by the converted alerts' entity IDs) |
 
@@ -122,7 +124,7 @@ stopped firing. `ack_reminders_only` needs nothing: an acknowledged alert always
 sends its done message in Alert Redux.
 
 Not converted, with a warning or in the report: generators (see below), `done_notifier: false`, and `early_start`, `manual_on`,
-`manual_off`, `actions_on`, `title`, `target`, `data`, and a few other options with
+`manual_off`, `actions_on`, `target`, `data`, and a few other options with
 no equivalent.
 
 After converting, check the file with `alert_redux.import` and `dry_run: true`,

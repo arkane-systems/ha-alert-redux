@@ -5,7 +5,7 @@
 - Value formats
 - Fields every alert has
 - The `placement` section
-- The `notifications` section
+- The `notifications`, `throttling`, and `messages` sections
 - The `supersession` section
 - The `voice` section
 - Fields by kind
@@ -33,7 +33,8 @@ Alerts, generators, and notifier groups are config subentries of the one
 - **Delete:** delete the subentry. Its entity goes with it, and an
   `alert_redux_deleted` event fires.
 - **Sections** are nested objects in the submission: `notifications`,
-  `supersession`, `voice`, and `placement` on every alert and generator form,
+  `throttling`, `messages`, `supersession`, `voice`, and `placement` on every
+  alert and generator form,
   `targets` on generator forms. **They're required keys**: send
   `"supersession": {}` even with nothing in it.
 - A changed **name** changes the alert's name, not its entity ID.
@@ -83,7 +84,12 @@ An alert's area and labels, which cards and automations use to select alerts
   area, not labels or areas set by hand. A generator made before this has nothing
   set, so its alerts' areas are left alone.
 
-## The `notifications` section
+## The `notifications`, `throttling`, and `messages` sections
+
+The form shows them as **Notifications and reminders**, **Throttling**, and
+**Messages**. Their fields are stored flattened, like every section's.
+
+`notifications`:
 
 | Field | Type | Notes |
 |---|---|---|
@@ -91,20 +97,37 @@ An alert's area and labels, which cards and automations use to select alerts
 | `notifier_groups` | group IDs | Used when `use_default_groups` is false. Empty: notifies nobody. |
 | `use_default_reminders` | boolean, required | Default true. |
 | `reminder_schedule` | text | Used when `use_default_reminders` is false. Minutes between reminders; the last gap repeats. Empty: no reminders. |
-| `use_default_throttle` | boolean, required | Default true. |
-| `throttle_count`, `throttle_minutes` | numbers | Used when `use_default_throttle` is false: at most this many on notifications in any window of this many minutes. Both empty: no throttling. |
-| `message` | template | The on message, also shown on the card. Default "{{ name }} is firing." |
-| `display_message` | template | A different message for the card. |
-| `reminder_message` | template | Default gives the name and how long it's been firing. Also used while `latched`, where `latched` is true and `duration` is how long ago it stopped. |
-| `done_message` | template | Sent when it stops firing. |
 | `buttons` | list of `{label, action, require_unlock}` | Mobile notification buttons; `action` is an action sequence. Labels must be filled in, and each used once (the card presses a button by its label). The action's templates get `name`, `entity_id`, `priority`, `subject_entity_id`, `subject_entity_name`, and for generated alerts `target` and `target_name`; not the firing's variables, since a button can be pressed after it ends. |
 | `button_snooze_duration` | duration | How long the Snooze Alert button snoozes. |
 
-Message templates can use `name`, `entity_id`, `priority`, `subject_entity_id`,
+`throttling`:
+
+| Field | Type | Notes |
+|---|---|---|
+| `use_default_throttle` | boolean, required | Default true. |
+| `throttle_count`, `throttle_minutes` | numbers | Used when `use_default_throttle` is false: at most this many on notifications in any window of this many minutes. Both empty: no throttling. |
+
+`messages`:
+
+| Field | Type | Notes |
+|---|---|---|
+| `title` | template | The on notification's title (an email's subject). Empty: the alert's name. |
+| `message` | template | The on message, also shown on the card. Default "{{ name }} is firing." |
+| `display_message` | template | A different message for the card. |
+| `reminder_title` | template | Empty: the on `title`, or the name if that's empty too. |
+| `reminder_message` | template | Default gives the name and how long it's been firing. Also used while `latched`, where `latched` is true and `duration` is how long ago it stopped. |
+| `done_title` | template | Empty: the alert's **name**, not the on title, so a done notification never reads as firing (e.g. `Cleared: {{ name }}`). |
+| `done_message` | template | Sent when it stops firing. |
+
+A title that fails to render, or renders blank, is the name. Titles don't
+change the card, which shows the name; nor the throttling and quiet-hours
+summaries, which name alerts by their names.
+
+Title and message templates can use `name`, `entity_id`, `priority`, `subject_entity_id`,
 `subject_entity_name`, `fire_count`, `fire_data` (manual), `trigger` (trigger and
 event kinds), `duration` (how long it has been firing, as text, e.g. "1 hour 5
 minutes") and `duration_seconds`, `reason` (`on`, `reminder`, `done`), and in the
-done message `end_reason` (`resolved`, `dismissed`, `no_data`, `disabled`),
+done notification `end_reason` (`resolved`, `dismissed`, `no_data`, `disabled`),
 `started`, and `ended` (ISO times); for generated alerts, also `target` and
 `target_name`.
 
@@ -310,11 +333,15 @@ A door left open for 10 minutes, to one group, with a Close button:
     "use_default_groups": false,
     "notifier_groups": ["<group subentry ID>"],
     "use_default_reminders": true,
-    "use_default_throttle": true,
-    "message": "The garage door has been open for 10 minutes.",
     "buttons": [{"label": "Close door", "action": [
       {"action": "cover.close_cover", "target": {"entity_id": "cover.garage_door"}}
     ]}]
+  },
+  "throttling": {"use_default_throttle": true},
+  "messages": {
+    "message": "The garage door has been open for 10 minutes.",
+    "done_title": "Garage Door Closed",
+    "done_message": "The garage door is closed again."
   },
   "supersession": {},
   "voice": {},
@@ -332,8 +359,9 @@ A low-battery alert for every battery sensor (a `threshold` generator):
   "targets": {"device_classes": ["battery"], "domains": ["sensor"]},
   "minimum": "15",
   "hysteresis": 5,
-  "notifications": {"use_default_groups": true, "use_default_reminders": true,
-                    "use_default_throttle": true},
+  "notifications": {"use_default_groups": true, "use_default_reminders": true},
+  "throttling": {"use_default_throttle": true},
+  "messages": {},
   "supersession": {},
   "voice": {},
   "placement": {}

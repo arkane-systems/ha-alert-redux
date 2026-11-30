@@ -154,6 +154,29 @@ def render_message(
     return str(Template(default, hass).async_render(variables, parse_result=False))
 
 
+def render_title(
+    hass: HomeAssistant,
+    template: str | None,
+    name: str,
+    variables: Mapping[str, Any],
+    description: str,
+) -> str:
+    """Render a notification's title: the alert's name, unless it has a title
+    template (spec §9.5). One that fails to render, or renders blank, gives the
+    name."""
+    if template:
+        try:
+            title = str(
+                Template(template, hass).async_render(variables, parse_result=False)
+            ).strip()
+        except TemplateError as err:
+            _LOGGER.warning("%s: title template failed to render: %s", description, err)
+        else:
+            if title:
+                return title
+    return name
+
+
 @callback
 def async_send_notification(
     hass: HomeAssistant,
@@ -183,6 +206,7 @@ def build_notification(
     title: str,
     template: str | None,
     variables: Mapping[str, Any],
+    title_template: str | None = None,
     buttons: tuple[Button, ...] = (),
     prefix: str | None = None,
     message: str | None = None,
@@ -192,9 +216,10 @@ def build_notification(
 ) -> Notification:
     """Render one of an alert's notifications.
 
-    A final notification (by default, the done notification, unless the firing
-    latched: the alert still wants acknowledging, §10) carries no buttons
-    (spec §9.11). A message given ready-made isn't rendered; a prefix
+    title is the alert's name, and a title template, if any, replaces it
+    (spec §9.5). A final notification (by default, the done notification,
+    unless the firing latched: the alert still wants acknowledging, §10)
+    carries no buttons (spec §9.11). A message given ready-made isn't rendered; a prefix
     goes in front of the message. The urgency is the alert's priority's, for
     quiet hours (§9.9). The interruption level is the alert's priority's, and goes
     only with the notifications that demand attention: the on and reminder ones
@@ -215,7 +240,9 @@ def build_notification(
     if prefix:
         message = f"{prefix} {message}"
     return Notification(
-        title=title,
+        title=render_title(
+            hass, title_template, title, variables, f"{entity_id} {reason} title"
+        ),
         message=message,
         key=lifecycle_key(entity_id),
         variables=variables,

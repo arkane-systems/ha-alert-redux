@@ -147,6 +147,59 @@ async def test_render_failure_falls_back_to_default(
     assert _sent(calls) == [("Back Door Open", "Back Door Open is firing.")]
 
 
+async def test_titles(
+    hass: HomeAssistant, setup_alerts: SetupAlerts, freezer: FrozenDateTimeFactory
+) -> None:
+    """Each notification has its own title template; the reminder falls back to
+    the on title, and the done notification to the name (spec §9.5)."""
+    calls = async_mock_service(hass, "notify", "phone")
+    await setup_alerts(
+        alert_subentry(
+            "Back Door Open",
+            title="Open ({{ reason }}): {{ name }}",
+            done_title="Closed after {{ duration }}",
+            reminder_schedule=[10],
+        ),
+        PHONE,
+        options=DEFAULTS,
+    )
+    await _call(hass, "fire")
+    await _tick(hass, freezer, 10)
+    await _call(hass, "dismiss")
+    assert [title for title, _ in _sent(calls)] == [
+        "Open (on): Back Door Open",
+        "Open (reminder): Back Door Open",
+        "Closed after 10 minutes",
+    ]
+
+
+async def test_title_fallbacks(
+    hass: HomeAssistant, setup_alerts: SetupAlerts, freezer: FrozenDateTimeFactory
+) -> None:
+    """An empty on or done title is the name, even with a reminder title; one
+    that fails to render, or renders blank, is the name too."""
+    calls = async_mock_service(hass, "notify", "phone")
+    await setup_alerts(
+        alert_subentry(
+            "Back Door Open",
+            title="{{ '' }}",
+            reminder_title="Still open",
+            done_title="{{ 1 / 0 }}",
+            reminder_schedule=[10],
+        ),
+        PHONE,
+        options=DEFAULTS,
+    )
+    await _call(hass, "fire")
+    await _tick(hass, freezer, 10)
+    await _call(hass, "dismiss")
+    assert [title for title, _ in _sent(calls)] == [
+        "Back Door Open",
+        "Still open",
+        "Back Door Open",
+    ]
+
+
 async def test_explicit_empty_list_notifies_nobody(
     hass: HomeAssistant, setup_alerts: SetupAlerts
 ) -> None:

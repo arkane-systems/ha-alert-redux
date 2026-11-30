@@ -114,6 +114,7 @@ from .const import (
     CONF_DELAY_ON,
     CONF_DISPLAY_MESSAGE,
     CONF_DONE_MESSAGE,
+    CONF_DONE_TITLE,
     CONF_DURATION,
     CONF_ENDS_BY_ITSELF,
     CONF_ENTITY_ID,
@@ -134,12 +135,14 @@ from .const import (
     CONF_ON_TRIGGERS,
     CONF_PRIORITY,
     CONF_REMINDER_MESSAGE,
+    CONF_REMINDER_TITLE,
     CONF_REMINDER_SCHEDULE,
     CONF_SUBJECT_ENTITY,
     CONF_SUPERSEDES,
     CONF_TARGET_STATE,
     CONF_TEMPLATE,
     CONF_THROTTLE,
+    CONF_TITLE,
     CONF_TRIGGERS,
     CONF_USER_DISMISSABLE,
     CONF_VALUE_TEMPLATE,
@@ -371,6 +374,15 @@ class AlertEntity(Entity):
         self._display_message: str | None = data.get(CONF_DISPLAY_MESSAGE) or None
         self._reminder_message: str | None = data.get(CONF_REMINDER_MESSAGE) or None
         self._done_message: str | None = data.get(CONF_DONE_MESSAGE) or None
+        # Notification titles (spec §9.5): by reason, None for the alert's name.
+        # A reminder's falls back to the on title; the done title doesn't, so
+        # a done notification never carries a firing title.
+        title = data.get(CONF_TITLE) or None
+        self._titles: dict[str, str | None] = {
+            REASON_ON: title,
+            REASON_REMINDER: data.get(CONF_REMINDER_TITLE) or title,
+            REASON_DONE: data.get(CONF_DONE_TITLE) or None,
+        }
         # None means the defaults; a list, even an empty one, is the alert's own.
         self._notifier_groups: list[str] | None = data.get(CONF_NOTIFIER_GROUPS)
         self._own_schedule: list[float] | None = data.get(CONF_REMINDER_SCHEDULE)
@@ -977,6 +989,7 @@ class AlertEntity(Entity):
             "title": str(self.name),
             "template": template,
             "variables": variables,
+            "title_template": self._titles.get(reason),
             "buttons": alert_buttons(
                 self.unique_id,
                 self._custom_buttons,

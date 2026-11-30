@@ -511,7 +511,7 @@ group**. A group can hold any mix of:
 Turn on a group's **loud** flag if its notifiers make a noise, such as speaker
 announcements: quiet hours apply to loud groups (see [Quiet hours](#quiet-hours)).
 
-The notification's title is the alert's name. An alert sends:
+An alert sends:
 
 | Notification | When | Default message |
 |---|---|---|
@@ -519,14 +519,28 @@ The notification's title is the alert's name. An alert sends:
 | **Reminder** | On its reminder schedule, while firing and unacknowledged, or latched. | "{{ name }} is still firing ({{ duration }})."; latched, "{{ name }} stopped firing {{ duration }} ago and hasn't been acknowledged." |
 | **Done** | It stops firing, even if acknowledged. | "{{ name }} stopped firing after {{ duration }}.", adding "It's kept until acknowledged." when it latched |
 
-Each message can be replaced with your own template, in the alert's **Notifications
-and messages** section. There, `duration` is how long the alert has been firing (or
+Each message can be replaced with your own template, in the alert's **Messages**
+section. There, `duration` is how long the alert has been firing (or
 fired, for the done message), `reason` is `on`, `reminder`, or `done`, and in the
 done message `end_reason` is `resolved`, `dismissed`, `no_data`, or `disabled`.
 `latched` is true in a latched alert's reminders (where `duration` is how long ago
 it stopped) and in the done message of a firing that latched. The
 default done message says when an alert stopped because its data was lost, or
 because it was disabled.
+
+Each notification's **title** (an email's subject line) is the alert's name, unless
+you give it a title template of its own in the same section, with the same
+variables as the messages. A **reminder title** left empty uses the on title; a
+**done title** left empty uses the name, not the on title, so a done notification
+never reads as firing. For example:
+
+| Title | Template | Sent as |
+|---|---|---|
+| On | `Temp alert: {{ subject_entity_name }}` | Temp alert: Kitchen |
+| Done | `Cleared: {{ subject_entity_name }}` | Cleared: Kitchen |
+
+A title that fails to render falls back to the name. The card, and the throttling
+and quiet-hours summaries, still name alerts by their names.
 
 - **Which groups:** an alert uses the **default groups** unless you turn that off
   and choose its own; choosing none means it notifies nobody. If no default groups
@@ -555,8 +569,8 @@ summary says what happened, e.g. "[Throttling ends] Fired 7× while throttled, m
 recently 12 minutes ago; stopped firing 3 minutes ago after 40 seconds." The alert's
 state isn't affected, and reminders aren't throttled; for flicker in the state
 itself, use a delay before ending. Each alert uses the default throttle (none
-unless set in the options), its own, or none (`throttled_since` shows when it's in
-force).
+unless set in the options), its own, or none, in its **Throttling** section
+(`throttled_since` shows when it's in force).
 
 ### Quiet hours
 
@@ -598,7 +612,7 @@ can't replace or clear: each notification arrives separately.
 
 Mobile app notifications carry buttons: **Acknowledge** and **Snooze Alert** (for an
 alert that can be acknowledged), after any of the alert's own. An alert's own
-buttons, in its **Notifications and messages** section, each have a label and an
+buttons, in its **Notifications and reminders** section, each have a label and an
 action, e.g. *Close door* running `cover.close_cover` on the garage door. Tapping one
 runs only that action, as the person who tapped it; it still works after the alert
 has stopped firing. Turn on **Only from an unlocked phone** for anything

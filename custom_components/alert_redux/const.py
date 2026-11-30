@@ -197,6 +197,11 @@ CONF_MESSAGE = "message"
 CONF_DISPLAY_MESSAGE = "display_message"
 CONF_REMINDER_MESSAGE = "reminder_message"
 CONF_DONE_MESSAGE = "done_message"
+# Notification titles (spec §9.5): templates, the alert's name when empty. An
+# empty reminder title is the on title's; an empty done title is the name.
+CONF_TITLE = "title"
+CONF_REMINDER_TITLE = "reminder_title"
+CONF_DONE_TITLE = "done_title"
 # Absent: use the default groups; a list (possibly empty): exactly those groups.
 CONF_NOTIFIER_GROUPS = "notifier_groups"
 # Absent: use the default schedule; a list (possibly empty): minutes between reminders.
@@ -210,7 +215,11 @@ CONF_THROTTLE = "throttle"
 CONF_USE_DEFAULT_THROTTLE = "use_default_throttle"
 CONF_THROTTLE_COUNT = "throttle_count"
 CONF_THROTTLE_MINUTES = "throttle_minutes"
+# The alert form's sections for notifying (spec §9.4–§9.11): groups, reminders,
+# and buttons; throttling; and the titles and messages. Stored flattened.
 SECTION_NOTIFICATIONS = "notifications"
+SECTION_THROTTLING = "throttling"
+SECTION_MESSAGES = "messages"
 SECTION_SUPERSESSION = "supersession"
 SECTION_VOICE = "voice"
 SECTION_PLACEMENT = "placement"

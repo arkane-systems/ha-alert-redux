@@ -41,7 +41,10 @@ def test_alert_section() -> None:
     assert alerts["Freezer warm"]["reminder_schedule"] == [30]
     assert alerts["Freezer warm"]["acknowledgeable"] is False
     assert any("skip_first" in w for w in report.warnings)
-    assert any("title" in w for w in report.warnings)
+    # The title is every notification's, as in the built-in alert.
+    assert garage["title"] == garage["done_title"] == "Garage"
+    assert "reminder_title" not in garage
+    assert not any("title" in w for w in report.warnings)
     assert report.groups == {"mobile_app_pixel", "family"}
 
 
@@ -152,6 +155,9 @@ def test_alert2_docs_examples() -> None:
     assert garage["entity_id"] == "cover.garage_door"
     assert garage["target_state"] == "open"
     assert garage["delay_on"] == {"seconds": 600}
+    # Alert2's title is every notification's.
+    assert garage["title"] == garage["done_title"] == "[HA] Garage Door"
+    assert not any("title" in w for w in report.warnings)
     assert alerts["Test Supersedes one"]["supersedes"] == [
         {"alert": "alert_redux.test_foo"}
     ]
