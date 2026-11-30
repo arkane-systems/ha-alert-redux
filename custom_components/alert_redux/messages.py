@@ -36,6 +36,35 @@ class Messages:
     display_message: str | None = None
 
 
+def alert_variables(
+    hass: HomeAssistant,
+    *,
+    name: str,
+    entity_id: str,
+    priority: str,
+    subject_entity: str | None,
+    extra: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Return the variables that describe an alert, whatever it's doing.
+
+    Message templates get these with the firing's details (message_context);
+    custom buttons' actions get only these (spec §9.11), since a button can be
+    pressed after the firing has ended. extra adds variables of the alert's
+    own, such as a generated alert's target.
+    """
+    subject_name = name
+    if subject_entity is not None and (state := hass.states.get(subject_entity)):
+        subject_name = state.name
+    return {
+        **(extra or {}),
+        "name": name,
+        "entity_id": entity_id,
+        "priority": priority,
+        "subject_entity_id": subject_entity,
+        "subject_entity_name": subject_name,
+    }
+
+
 def message_context(
     hass: HomeAssistant,
     *,
@@ -64,16 +93,15 @@ def message_context(
     or a done notification is of a firing that latched (spec §10). extra adds
     variables of the alert's own, such as a generated alert's target.
     """
-    subject_name = name
-    if subject_entity is not None and (state := hass.states.get(subject_entity)):
-        subject_name = state.name
     variables = {
-        **(extra or {}),
-        "name": name,
-        "entity_id": entity_id,
-        "priority": priority,
-        "subject_entity_id": subject_entity,
-        "subject_entity_name": subject_name,
+        **alert_variables(
+            hass,
+            name=name,
+            entity_id=entity_id,
+            priority=priority,
+            subject_entity=subject_entity,
+            extra=extra,
+        ),
         "fire_count": fire_count,
         "fire_data": dict(fire_data or {}),
         "reason": reason,

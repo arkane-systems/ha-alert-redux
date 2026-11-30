@@ -1016,6 +1016,16 @@ keyboards could be added later. Other members leave the buttons out.
 - [Decided, phase 9] A custom button's action is an HA action sequence, chosen
   with the action selector and validated when the alert is saved. It runs as the
   user who tapped (the mobile app fires the event with its user's context).
+- [Decided, 1.4.0; issue #39] **A button's action gets the alert's variables**:
+  `name`, `entity_id`, `priority`, `subject_entity_id`, and
+  `subject_entity_name` (§9.5), and for a generated alert `target` and
+  `target_name` (§12.3), however it's pressed (a tap, the card, or
+  `alert_redux.press_button`). Until then it got none, so a generator's button
+  couldn't act on its own target, although §12.3 gives every template the
+  target. Only the variables that describe the alert are given, not the
+  firing's (`fire_count`, `fire_data`, `trigger`, `duration`, …): a button
+  can be pressed after the firing has ended, when those would be stale or
+  missing. A button's label isn't a template; it's how the card presses it.
 - [Decided, phase 9] Every mobile member gets at most **three** buttons, since
   the platform isn't known for a notify group of phones.
 - [Decided, phase 9] The Snooze button's duration is the alert's own setting, or
@@ -1567,7 +1577,8 @@ doesn't allow editing them individually.
     the threshold alert's value entity unless a value template gives the value,
     or the alert state alert's watched alert) and as the subject entity (§9.5).
     Every template, the messages included, gets `target` (its entity ID) and
-    `target_name`. On/off triggers are the same for every target.
+    `target_name`; so do the custom buttons' actions (§9.11, from 1.4.0). On/off
+    triggers are the same for every target.
   - **Matching.** Criteria combine **AND across, OR within**: an entity must
     match every criterion that's set, and any one value within each. Labels and
     areas count through the entity's device too. The entity ID pattern is a glob
@@ -2469,6 +2480,7 @@ Decisions with their reasons, in the order they were made.
 | Converters take only the shapes users have to hand, and drop what has no equivalent with a warning | A single alert's YAML (as the Alert Manager card shows it) is the commonest conversion request; generators and a few options can't be translated faithfully, so the report names them rather than guessing [§20]. |
 | Latching alerts are a state, `latched`, with user choices on the details (phase 15) | A state shows in automations, history, and the alert state kind; latched alerts count as unacknowledged so signal lights stay on; snoozing one puts its reminders off; a dismissal latches only without a user, since a person dismissing it has seen it [§10]. |
 | `ack_reminders_only` needs no conversion (phase 15) | In Alert2 it only keeps the done notification of an acknowledged alert, which Alert Redux always sends (§9.7); the phase plan had grouped it with `ack_required` [§20]. |
+| Button actions get the alert's variables, not the firing's (1.4.0, issue #39) | A generator's buttons need their target; a button can be pressed after the firing has ended, so only what describes the alert is always right [§9.11]. |
 
 ## 20. Phase plan
 

@@ -97,7 +97,7 @@ An alert's area and labels, which cards and automations use to select alerts
 | `display_message` | template | A different message for the card. |
 | `reminder_message` | template | Default gives the name and how long it's been firing. Also used while `latched`, where `latched` is true and `duration` is how long ago it stopped. |
 | `done_message` | template | Sent when it stops firing. |
-| `buttons` | list of `{label, action, require_unlock}` | Mobile notification buttons; `action` is an action sequence. Labels must be filled in, and each used once (the card presses a button by its label). |
+| `buttons` | list of `{label, action, require_unlock}` | Mobile notification buttons; `action` is an action sequence. Labels must be filled in, and each used once (the card presses a button by its label). The action's templates get `name`, `entity_id`, `priority`, `subject_entity_id`, `subject_entity_name`, and for generated alerts `target` and `target_name`; not the firing's variables, since a button can be pressed after it ends. |
 | `button_snooze_duration` | duration | How long the Snooze Alert button snoozes. |
 
 Message templates can use `name`, `entity_id`, `priority`, `subject_entity_id`,
@@ -223,7 +223,8 @@ A generator's form is its kind's alert form (`state`, `on_off`, `threshold`,
   `lock.*_door`), and `exclude` (entity IDs). An entity must match **every**
   criterion that's set, and **any** value within each; labels and areas count
   through the entity's device. At least one criterion.
-- Templates get `target` (the entity ID) and `target_name`.
+- Templates get `target` (the entity ID) and `target_name`, and so do the
+  buttons' actions, e.g. `{{ target | replace('sensor.', 'button.') }}`.
 - The `placement` section (above) gives the alerts an area and labels.
 - `supersedes` relationships can name a `generator` (that generator's subentry ID:
   each alert supersedes that generator's alert for the same target) or a fixed

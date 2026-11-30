@@ -189,7 +189,8 @@ firing alert, `_ended` then `_disabled`. Latching has no event of its own:
   acknowledged or deleted.
 - **Buttons** (mobile app): the alert's own buttons, then Acknowledge and Snooze
   Alert; Android shows three. A custom button runs only its configured action, as
-  the person who tapped it.
+  the person who tapped it, with the alert's variables (`subject_entity_id`,
+  a generated alert's `target`, …).
 - **iOS interruption levels** (mobile app): on and reminder notifications of
   Emergency alerts are sent as `critical`, and Critical alerts as `time-sensitive`
   (`push: {interruption-level: …}`), so they get through Focus and silent modes.
