@@ -2518,6 +2518,7 @@ Decisions with their reasons, in the order they were made.
 | Button actions get the alert's variables, not the firing's (1.4.0, issue #39) | A generator's buttons need their target; a button can be pressed after the firing has ended, so only what describes the alert is always right [§9.11]. |
 | Notification titles are templates per notification; an empty reminder title is the on title's, an empty done title the name (1.4.0, issue #35) | A done notification titled with the firing's title read as firing; reminders repeat the on notification, so they share its title unless given their own [§9.5]. |
 | The alert form's notification sections are split into three, kept together (1.4.0, issue #35) | One section was getting too long with the titles; related sections stay together, alphabetical only between unrelated ones [§12.1]. |
+| The Alert2 converter reads Alert2's store, best effort, at one version only (1.4.0, issue #40) | Alert2 can't export its UI alerts, and copying them one by one is a real gap for people moving over; the store is internal to Alert2, so a version it wasn't written for is refused, and later changes aren't promised [§20, phase 14]. |
 
 ## 20. Phase plan
 
@@ -2911,6 +2912,14 @@ approximated, and the notifier groups to create). Decided in building:
 - **Input shapes.** The built-in tool takes the `alert:` section or a whole
   configuration; the Alert2 tool takes an `alert2:` block (with `defaults:`), a
   single alert's YAML as the Alert Manager card shows it, or a list of alerts.
+- [Decided with the user, 1.4.0; issue #40] **Alert2's store**
+  (`.storage/alert2.storage`), the only place that has all the alerts made in
+  Alert2's UI, is read too, as best effort. It isn't an interface: its settings
+  are form text that Alert2 reads field by field, and the converter copies those
+  rules as of store version 2 (Alert2 1.23.2), refusing any other version or
+  layout rather than guessing. Its internal alerts are left out, as `tracked:` is.
+  Keeping up with later changes to the store isn't promised; `tools/README.md`
+  says so, and the YAML routes stay the supported ones.
 - **Notifiers** become groups of the same name, or as a `--group-map` file says
   (a value may be a name, a list, or empty to drop); groups can't be in an import
   file, so the report lists those to create.

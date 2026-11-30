@@ -9,6 +9,7 @@ checkout of this repository, anywhere with Python 3.10+ and PyYAML
 ```sh
 python3 tools/convert_alert.py  alert.yaml  -o alert-redux.yaml   # built-in `alert:`
 python3 tools/convert_alert2.py alert2.yaml -o alert-redux.yaml   # Alert2
+python3 tools/convert_alert2.py alert2.storage -o alert-redux.yaml   # Alert2's UI alerts (best effort)
 ```
 
 Both take `-` for standard input, and these options:
@@ -85,7 +86,9 @@ then import it. Re-importing is harmless: alerts match by name.
 ## Alert2
 
 Input: an `alert2:` block (`defaults:` apply to its `alerts:`), a **single alert's
-YAML**, as the Alert Manager card shows it, or a list of alerts.
+YAML**, as the Alert Manager card shows it, a list of alerts, or a copy of
+**Alert2's store** for the alerts made in its UI (best effort: see
+[below](#alert2s-store-alerts-made-in-its-ui)).
 
 | Alert2 | Alert Redux |
 |---|---|
@@ -129,6 +132,38 @@ no equivalent.
 
 After converting, check the file with `alert_redux.import` and `dry_run: true`,
 then import it. Re-importing is harmless: alerts match by name.
+
+### Alert2's store (alerts made in its UI)
+
+Alert2 has no way to export all the alerts made in its UI at once, but it keeps
+them, with the defaults set there, in `.storage/alert2.storage` in your
+configuration directory. Copy that file somewhere and convert the copy:
+
+```sh
+python3 tools/convert_alert2.py alert2.storage -o alert-redux.yaml
+```
+
+The converter only reads the copy; it never writes to Alert2's file. Alert2's
+internal alerts (`alert2.error` and the like) are left out, as `tracked:` is.
+Alerts defined in `configuration.yaml` aren't in the store: convert their YAML
+as well.
+
+**This route is best effort.** The file isn't an interface. It's Alert2's own
+working data, in a `.storage` folder that Home Assistant treats as internal, and
+its layout isn't documented. It can change in any Alert2 release without notice,
+and it has changed before. Every setting in it is the text typed into Alert2's
+form, which Alert2 reads in its own way, field by field: some as YAML, some only
+when they aren't templates, booleans and numbers as Home Assistant reads them. The
+converter copies those rules from Alert2's code as it was when this was written
+(store version 2, in Alert2 1.23.2). So:
+
+- A store at any other version, or not laid out as expected, is refused, with no
+  attempt to guess. Convert each alert's YAML from the Alert Manager card instead.
+- A setting Alert2 starts reading differently, or a new one, could be read wrongly
+  or reported as unknown. The dry run (step 3 above) is what catches that, so
+  don't skip it, and compare a few converted alerts with the originals.
+- If Alert2 changes the format, this may be updated to follow, but there's no
+  promise that it will be, or when. The YAML routes above are the supported ones.
 
 ### Generators
 
