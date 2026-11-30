@@ -1,0 +1,88 @@
+{
+  "version": 2,
+  "minor_version": 1,
+  "key": "alert2.storage",
+  "data": {
+    "nextAlertUiId": 10,
+    "defaults": {
+      "priority": "medium",
+      "notifier": "[mobile_app_pixel, telegram]",
+      "reminder_frequency_mins": "[10,60]"
+    },
+    "alertInfos": [
+      {
+        "uiId": 1,
+        "cfg": {"domain": "alert2", "name": "error", "notifier": "telegram"}
+      },
+      {
+        "uiId": 2,
+        "cfg": {
+          "domain": "house",
+          "name": "door_open",
+          "condition": "binary_sensor.front_door",
+          "delay_on_secs": "120",
+          "message": "Open for {{ on_time_str }}",
+          "title": "Front door",
+          "ack_required": "yes",
+          "annotate_messages": "FAlse",
+          "display_msg": "null"
+        }
+      },
+      {
+        "uiId": 3,
+        "cfg": {
+          "domain": "house",
+          "name": "temp_high",
+          "friendly_name": "Temperature high",
+          "condition": "on",
+          "threshold": {"value": "sensor.temp", "maximum": "28.5", "hysteresis": "2"},
+          "priority": "high",
+          "notifier": "telegram",
+          "throttle_fires_per_mins": "[3, 60]"
+        }
+      },
+      {
+        "uiId": 4,
+        "cfg": {
+          "domain": "house",
+          "name": "doorbell",
+          "trigger": "[{'trigger': 'state', 'entity_id': 'binary_sensor.doorbell', 'to': 'on'}]",
+          "notifier": "{{ ['telegram'] if is_state('input_boolean.away', 'on') else [] }}"
+        }
+      },
+      {
+        "uiId": 5,
+        "cfg": {
+          "domain": "house",
+          "name": "leak",
+          "condition": "{{ is_state('binary_sensor.leak', 'on') }}",
+          "supersedes": "[{domain: house, name: door_open}]",
+          "reminder_frequency_mins": "5",
+          "manual_off": "maybe"
+        }
+      },
+      {
+        "uiId": 6,
+        "cfg": {
+          "domain": "sys",
+          "name": "cycle",
+          "condition_on": "{{ states('sensor.load') | float(0) > 2 }}",
+          "condition_off": "{{ states('sensor.load') | float(0) < 1 }}",
+          "notifier": "null"
+        }
+      },
+      {
+        "uiId": 7,
+        "cfg": {
+          "domain": "doors",
+          "name": "{{ genElem }}_open",
+          "generator_name": "doors",
+          "generator": "{{ states.binary_sensor | selectattr('entity_id', 'match', 'binary_sensor.door_.*') | map(attribute='entity_id') | list }}",
+          "condition": "{{ is_state(genEntityId, 'on') }}"
+        }
+      }
+    ],
+    "topLevelOptions": {"skip_internal_errors": "true"},
+    "oneTime": {}
+  }
+}

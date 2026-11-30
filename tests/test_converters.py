@@ -220,6 +220,78 @@ def test_alert2_single_alert_and_list() -> None:
     assert names == ["A Same", "B Same", "C Z"]  # a clash, and a template
 
 
+def test_alert2_store(tmp_path: Path) -> None:
+    """Alert2's store, .storage/alert2.storage, converts: its form text is read
+    as Alert2 reads it, and its internal alerts are left out (issue #40)."""
+    alerts, report = _convert(convert_alert2, "alert2.storage")
+    assert "Alert2 error" not in alerts
+    assert any("internal alerts" in note for note in report.notes)
+    assert any("Alert2's store" in note for note in report.notes)
+
+    door = alerts["House Door open"]
+    assert door["kind"] == "state"
+    assert door["priority"] == "warning"  # the stored defaults
+    assert door["notifier_groups"] == ["mobile_app_pixel", "telegram"]
+    assert door["reminder_schedule"] == [10, 60]
+    assert door["delay_on"] == {"seconds": 120}  # "120"
+    assert door["latching"] is True  # "yes"
+    assert door["message"] == "Open for {{ duration }}"
+    assert "display_message" not in door  # "null"
+
+    temp = alerts["Temperature high"]
+    assert (temp["kind"], temp["maximum"], temp["hysteresis"]) == ("threshold", 28.5, 2)
+    assert temp["throttle"] == [3, 60]
+    assert temp["notifier_groups"] == ["telegram"]
+
+    doorbell = alerts["House Doorbell"]
+    assert doorbell["triggers"] == [
+        {"trigger": "state", "entity_id": "binary_sensor.doorbell", "to": "on"}
+    ]
+    assert "notifier_groups" not in doorbell  # a template notifier is dropped
+
+    leak = alerts["House Leak"]
+    assert leak["supersedes"] == [{"alert": "alert_redux.house_door_open"}]
+    assert leak["reminder_schedule"] == [5]
+    assert any("manual_off 'maybe' dropped" in w for w in report.warnings)
+
+    assert alerts["Sys Cycle"]["notifier_groups"] == []  # "null": nobody
+    assert any("generator doors" in s for s in report.skipped)
+
+    # The command reads the store's JSON too.
+    out = tmp_path / "out.yaml"
+    source = str(FIXTURES / "alert2.storage")
+    assert common.main([source, "-o", str(out)], "x", convert_alert2.convert) == 0
+    assert len(yaml.safe_load(out.read_text())["alerts"]) == 5
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("off", False),
+        ("Enable", True),
+        ("{{ true }}", "{{ true }}"),
+        ("binary_sensor.x", "binary_sensor.x"),
+    ],
+)
+def test_alert2_stored_conditions(value: str, expected: Any) -> None:
+    """A stored condition is a template, unless it's plainly true or false."""
+    assert convert_alert2._decode_text("condition", value) == expected
+
+
+@pytest.mark.parametrize(
+    ("store", "message"),
+    [
+        ({"key": "alert2.storage", "version": 1, "data": {"config": {}}}, "version 1"),
+        ({"key": "alert2.storage", "version": 3, "data": {}}, "version 3"),
+        ({"key": "alert2.storage", "version": 2, "data": {"alerts": []}}, "laid out"),
+    ],
+)
+def test_alert2_store_other_layouts(store: dict[str, Any], message: str) -> None:
+    """Only the store layout the converter was written for is read."""
+    with pytest.raises(ValueError, match=message):
+        convert_alert2.convert(store, common.GroupMap())
+
+
 @pytest.mark.parametrize(
     ("template", "expected"),
     [
@@ -251,6 +323,7 @@ def test_alert2_rejects_other_input() -> None:
         (convert_alert2, "alert2.yaml"),
         (convert_alert2, "alert2_single.yaml"),
         (convert_alert2, "alert2_docs.yaml"),
+        (convert_alert2, "alert2.storage"),
     ],
 )
 async def test_output_imports(

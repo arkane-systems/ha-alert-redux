@@ -4,15 +4,20 @@
     convert_alert2.py alerts.yaml -o alerts-redux.yaml [--group-map map.yaml]
 
 The input is an `alert2:` block (or a configuration.yaml that has one), a single
-alert's YAML as the Alert Manager card shows it, or a list of such alerts.
+alert's YAML as the Alert Manager card shows it, a list of such alerts, or a copy
+of Alert2's store, `.storage/alert2.storage`, which has the alerts made in its UI
+(best effort: see tools/README.md).
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import os
 import re
 import sys
 from typing import Any
+
+import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -24,6 +29,7 @@ from _convert_common import (  # noqa: E402
     as_list,
     is_opaque,
     is_template,
+    load_yaml,
     main,
     reminder_schedule,
     seconds_duration,
@@ -68,6 +74,38 @@ STATE_TEMPLATES = (
     re.compile(r"^\{\{\s*is_state\(\s*" + _Q + r"\s*,\s*" + _Q + r"\s*\)\s*\}\}$"),
 )
 ENTITY_ID = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
+EXPECTED = (
+    "expected an alert2: block, an alert, a list of alerts, or Alert2's store "
+    "(.storage/alert2.storage)"
+)
+
+# Alert2's UI store, .storage/alert2.storage (issue #40). Its layout is Alert2's
+# own, not an interface, so only the version this was written against is read:
+# version 2, as in Alert2 1.23.2. Reading it is best effort (tools/README.md).
+STORAGE_KEY = "alert2.storage"
+STORAGE_VERSION = 2
+# Alert2's internal alerts, which the store keeps with the user's own.
+INTERNAL_NAMES = {"error", "warning", "global_exception"}
+# The store keeps every setting as the text typed into Alert2's form, and Alert2
+# reads it the way these say (its ui.py, prepStrConfigField): YAML always, YAML
+# unless it's a template, or YAML unless it starts with one.
+STORED_YAML = {"trigger", "trigger_on", "trigger_off", "exception_ignore_regexes", "actions_on"}
+STORED_YAML_UNLESS_TEMPLATE = {
+    "notifier", "summary_notifier", "done_notifier", "reminder_frequency_mins",
+    "throttle_fires_per_mins", "generator", "defer_startup_notifications",
+}
+STORED_YAML_UNLESS_STARTS_TEMPLATE = {"data", "supersedes"}
+# Text that Alert2's schema then reads as a boolean or a number.
+STORED_BOOLEANS = {
+    "ack_required", "ack_reminders_only", "manual_off", "manual_on", "early_start",
+    "annotate_messages",
+}
+STORED_NUMBERS = {"delay_on_secs", "supersede_debounce_secs", "minimum", "maximum", "hysteresis"}
+# Conditions, which are templates, but may be a plain true or false.
+STORED_CONDITIONS = {"condition", "condition_on", "condition_off"}
+# What Home Assistant takes as true and false (cv.boolean).
+TRUE_WORDS = {"1", "true", "yes", "on", "enable"}
+FALSE_WORDS = {"0", "false", "no", "off", "disable"}
 
 
 def _alert2_id(domain: Any, name: Any) -> str:
@@ -75,21 +113,130 @@ def _alert2_id(domain: Any, name: Any) -> str:
     return f"alert2.{slugify(str(domain))}_{slugify(str(name))}"
 
 
-def _alerts_from(data: Any) -> tuple[dict[str, Any], list[Any]]:
+@dataclass
+class _Input:
+    """The alerts to convert, and where they came from."""
+
+    defaults: dict[str, Any]
+    alerts: list[Any]
+    # From Alert2's store: every setting is form text, to be decoded.
+    stored: bool = False
+    # Alert2's internal alerts were left out.
+    internal: bool = False
+
+
+def _stored_alerts(data: dict[str, Any]) -> _Input:
+    """Return the defaults and alerts in Alert2's store, refusing any layout but
+    the one this was written for."""
+    if data.get("version") != STORAGE_VERSION:
+        raise ValueError(
+            f"this is Alert2's store at version {data.get('version')!r}, and only "
+            f"version {STORAGE_VERSION} can be read. Convert each alert's YAML, as "
+            "the Alert Manager card shows it, instead"
+        )
+    body = data.get("data")
+    if (
+        not isinstance(body, dict)
+        or not isinstance(body.get("alertInfos"), list)
+        or not isinstance(body.get("defaults", {}), dict)
+    ):
+        raise ValueError(
+            "this is Alert2's store, but it isn't laid out as expected. Convert each "
+            "alert's YAML, as the Alert Manager card shows it, instead"
+        )
+    alerts: list[Any] = []
+    internal = False
+    for info in body["alertInfos"]:
+        config = info.get("cfg") if isinstance(info, dict) else None
+        if (
+            isinstance(config, dict)
+            and config.get("domain") == "alert2"
+            and config.get("name") in INTERNAL_NAMES
+        ):
+            internal = True
+            continue
+        alerts.append(config)
+    return _Input(body.get("defaults") or {}, alerts, stored=True, internal=internal)
+
+
+def _starts_template(text: str) -> bool:
+    return text.lstrip().startswith(("{{", "{%", "{#"))
+
+
+def _has_template(text: str) -> bool:
+    return any(mark in text for mark in ("{{", "{%", "{#"))
+
+
+def _decode(config: dict[str, Any], label: str, report: Report) -> dict[str, Any]:
+    """Return an alert's (or the defaults') settings from Alert2's store as the
+    values its YAML would have: the store keeps them all as form text. A setting
+    that can't be read is dropped with a warning; Alert2 would have refused it."""
+    result: dict[str, Any] = {}
+    for key, value in config.items():
+        if isinstance(value, dict):
+            result[key] = _decode(value, label, report)
+            continue
+        if not isinstance(value, str):
+            result[key] = value
+            continue
+        text = value.strip()
+        if not text:
+            continue
+        try:
+            result[key] = _decode_text(key, text)
+        except ValueError as err:
+            report.warn(label, f"{key} {text!r} dropped: {err}")
+    return result
+
+
+def _decode_text(key: str, text: str) -> Any:
+    """Return one stored setting as its YAML value would be."""
+    if (
+        key in STORED_YAML
+        or (key in STORED_YAML_UNLESS_TEMPLATE and not _has_template(text))
+        or (key in STORED_YAML_UNLESS_STARTS_TEMPLATE and not _starts_template(text))
+    ):
+        try:
+            return load_yaml(text)
+        except yaml.YAMLError as err:
+            raise ValueError("it isn't valid YAML") from err
+    if key in ("display_msg", "reminder_message") and text == "null":
+        return None
+    if key in STORED_BOOLEANS or (
+        key in STORED_CONDITIONS and text.lower() in TRUE_WORDS | FALSE_WORDS
+    ):
+        if text.lower() in TRUE_WORDS:
+            return True
+        if text.lower() in FALSE_WORDS:
+            return False
+        raise ValueError("it isn't true or false")
+    if key in STORED_NUMBERS and not _has_template(text):
+        # A template is left as it would be in YAML.
+        try:
+            number = float(text)
+        except ValueError:
+            raise ValueError("it isn't a number") from None
+        return int(number) if number.is_integer() else number
+    return text
+
+
+def _alerts_from(data: Any) -> _Input:
     """Return the defaults and the alerts in whatever shape was given."""
+    if isinstance(data, dict) and data.get("key") == STORAGE_KEY:
+        return _stored_alerts(data)
     if isinstance(data, dict) and "alert2" in data:
         data = data["alert2"]
     if is_opaque(data):
         raise ValueError(f"the alerts are {data!r}, which can't be followed")
     if isinstance(data, list):
-        return {}, data
+        return _Input({}, data)
     if not isinstance(data, dict):
-        raise ValueError("expected an alert2: block, an alert, or a list of alerts")
+        raise ValueError(EXPECTED)
     if "domain" in data and "name" in data:
-        return {}, [data]
+        return _Input({}, [data])
     if "alerts" in data:
-        return data.get("defaults") or {}, as_list(data["alerts"])
-    raise ValueError("expected an alert2: block, an alert, or a list of alerts")
+        return _Input(data.get("defaults") or {}, as_list(data["alerts"]))
+    raise ValueError(EXPECTED)
 
 
 def _rewrite(text: Any) -> Any:
@@ -386,7 +533,20 @@ def convert(
 ) -> tuple[list[dict[str, Any]], Report]:
     """Return the import definitions for Alert2 configuration, and the report."""
     report = Report()
-    defaults, raw = _alerts_from(data)
+    given = _alerts_from(data)
+    defaults, raw = given.defaults, given.alerts
+    if given.stored:
+        defaults = _decode(defaults, "defaults", report)
+        report.notes.append(
+            "Read from Alert2's store, which holds only the alerts made in Alert2's "
+            "UI: convert any in configuration.yaml from their YAML. The store's "
+            "layout is Alert2's own; check the result with a dry run"
+        )
+    if given.internal:
+        report.notes.append(
+            "Alert2's internal alerts (alert2.error and the like) aren't converted; "
+            "Alert Redux logs its own problems instead"
+        )
     config_alerts = [a for a in raw if isinstance(a, dict) and "domain" in a and "name" in a]
     for item in raw:
         if item not in config_alerts:
@@ -408,6 +568,8 @@ def convert(
         )
     out: list[dict[str, Any]] = []
     for index, alert in enumerate(config_alerts):
+        if given.stored:
+            alert = _decode(alert, _alert2_id(alert["domain"], alert["name"]), report)
         config = {**BUILT_IN_DEFAULTS, **defaults, **alert}
         is_generator = "generator" in config or "generator_name" in config
         label = (
