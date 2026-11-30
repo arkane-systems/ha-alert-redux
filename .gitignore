@@ -225,3 +225,6 @@ frontend/dev/dist/
 
 # Venvs for testing against older Home Assistant (scripts/test-against-ha.sh)
 .venvs/
+
+# Local scratchpad: notes and drafts kept between sessions, never committed
+/scratchpad/

@@ -269,6 +269,9 @@ time, each ending with tests, a run in real HA, green CI, and a release (`0.N.0`
 - **`assets/`** — the icon's SVG master, the 32 px README header icon, and
   `screenshots/`, the README's pictures of the cards: the dev preview's theme
   columns (without its toolbar), at 1.5× scale, quantized to 256 colours.
+- **`scratchpad/`** — gitignored, local only: notes and drafts kept between
+  sessions, such as wiki changes waiting for a release. Each folder in it says
+  what it's for and when it's used. Clear out what's been used.
 - **`tests/`** — smoke tests using `pytest-homeassistant-custom-component`.
 - **`scripts/test-against-ha.sh`** — runs the tests against an older HA (see
   Testing).
