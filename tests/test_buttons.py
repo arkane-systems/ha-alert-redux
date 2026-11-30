@@ -320,6 +320,60 @@ async def test_press_button_by_label(
     assert closes[0].context.user_id == hass_admin_user.id
 
 
+VARIABLES_BUTTON = {
+    "label": "Report",
+    "action": [
+        {
+            "action": "test.report",
+            "data": {
+                "name": "{{ name }}",
+                "entity_id": "{{ entity_id }}",
+                "priority": "{{ priority }}",
+                "subject": "{{ subject_entity_id }}",
+                "subject_name": "{{ subject_entity_name }}",
+            },
+        }
+    ],
+}
+
+
+async def test_button_variables(
+    hass: HomeAssistant, setup_alerts: SetupAlerts, hass_admin_user: MockUser
+) -> None:
+    """A custom button's action gets the variables describing the alert, by a
+    tap or the card, and after the alert has ended (spec §9.11)."""
+    reports = async_mock_service(hass, "test", "report")
+    hass.states.async_set("cover.garage_door", "open", {"friendly_name": "Garage"})
+    await setup_alerts(
+        _garage(
+            subject_entity="cover.garage_door",
+            priority="critical",
+            buttons=[VARIABLES_BUTTON],
+        ),
+        MOBILE,
+        options={},
+    )
+    await _tap(
+        hass,
+        f"ALERT_REDUX_{UID}_{custom_button_key(VARIABLES_BUTTON)}",
+        hass_admin_user,
+    )
+    await hass.services.async_call(
+        DOMAIN,
+        "press_button",
+        {"entity_id": DOOR, "label": "Report"},
+        blocking=True,
+    )
+    expected = {
+        "name": "Garage Door Left Open",
+        "entity_id": DOOR,
+        "priority": "critical",
+        "subject": "cover.garage_door",
+        "subject_name": "Garage",
+    }
+    assert [call.data for call in reports] == [expected, expected]
+
+
 async def test_press_unknown_button(
     hass: HomeAssistant, setup_alerts: SetupAlerts
 ) -> None:

@@ -12,7 +12,7 @@ from freezegun.api import FrozenDateTimeFactory
 import pytest
 from homeassistant.config_entries import ConfigSubentry
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, EntityCategory
-from homeassistant.core import CoreState, HomeAssistant
+from homeassistant.core import Context, CoreState, HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import (
     device_registry as dr,
@@ -24,10 +24,13 @@ from homeassistant.helpers import (
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
+    MockUser,
     async_capture_events,
     async_fire_time_changed,
+    async_mock_service,
 )
 
+from custom_components.alert_redux.buttons import custom_button_key
 from custom_components.alert_redux.const import (
     DOMAIN,
     EVENT_CREATED,
@@ -330,6 +333,44 @@ async def test_target_variables(hass: HomeAssistant, setup_alerts: SetupAlerts) 
     hass.states.async_set(FRONT, "locked")
     await hass.async_block_till_done()
     assert hass.states.get("alert_redux.front_door_open").state == "idle"
+
+
+async def test_button_target_variables(
+    hass: HomeAssistant, setup_alerts: SetupAlerts, hass_admin_user: MockUser
+) -> None:
+    """A generated alert's custom buttons get the target, from a tap and from
+    the card (issue #39, spec §9.11)."""
+    presses = async_mock_service(hass, "test", "press")
+    _lock(hass, FRONT, "unlocked")
+    button = {
+        "label": "Lock it",
+        "action": [
+            {
+                "action": "test.press",
+                "target": {
+                    "entity_id": "{{ target | replace('lock.', 'button.') }}_lock"
+                },
+                "data": {"name": "{{ target_name }}"},
+            }
+        ],
+    }
+    await setup_alerts(_unlocked(buttons=[button]))
+    unique_id = er.async_get(hass).async_get(FRONT_ALERT).unique_id
+    hass.bus.async_fire(
+        "mobile_app_notification_action",
+        {"action": f"ALERT_REDUX_{unique_id}_{custom_button_key(button)}"},
+        context=Context(user_id=hass_admin_user.id),
+    )
+    await hass.async_block_till_done()
+    await hass.services.async_call(
+        DOMAIN,
+        "press_button",
+        {"entity_id": FRONT_ALERT, "label": "Lock it"},
+        blocking=True,
+    )
+    assert [call.data for call in presses] == [
+        {"entity_id": ["button.front_door_lock"], "name": "Front Door"}
+    ] * 2
 
 
 async def test_name_template_failure(

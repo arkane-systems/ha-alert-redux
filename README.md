@@ -215,8 +215,8 @@ don't remove anything until the **generator startup grace** (5 minutes by defaul
 has passed, so entities from slow integrations don't make alerts come and go.
 
 Each generated alert is about its target: it's the alert's `subject_entity`, and
-every template (the messages included) gets `target` (its entity ID) and
-`target_name`. The alert's name comes from an optional **name template**, by
+every template (the messages and the buttons' actions included) gets `target`
+(its entity ID) and `target_name`. The alert's name comes from an optional **name template**, by
 default the target's name followed by the generator's ("Front Door Unlocked"), and
 its entity ID from the target and the generator (`alert_redux.front_door_unlocked`).
 If the target is renamed, its alert keeps its state and follows it. Generated
@@ -604,6 +604,20 @@ runs only that action, as the person who tapped it; it still works after the ale
 has stopped firing. Turn on **Only from an unlocked phone** for anything
 security-sensitive (iOS). Android shows at most three buttons, so the alert's own
 come first. The done notification has no buttons.
+
+A button's action can use the variables that describe its alert: `name`,
+`entity_id`, `priority`, `subject_entity_id`, and `subject_entity_name`, and for a
+[generated](#generators) alert `target` and `target_name`. So a generator's
+button can act on its own target, e.g. pressing the matching backup button:
+
+```yaml
+action: button.press
+target:
+  entity_id: "{{ target | replace('sensor.', 'button.') | replace('_backup_overdue', '_run_backup') }}"
+```
+
+The firing's variables (`fire_data`, `duration`, and so on) aren't given, since a
+button can be pressed after the alert has stopped firing.
 
 The Snooze Alert button snoozes for the alert's **Snooze button duration**, or else
 the default from the integration's options (1 hour). It's named so as not to be

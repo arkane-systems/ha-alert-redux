@@ -174,7 +174,7 @@ from .definitions import AlertDefinition, RelationshipResolver, generator_unique
 from .exposure import ASSIST, async_set_exposure
 from .labels import async_apply_label
 from .placement import async_apply_placement, async_follow_placement
-from .messages import Messages, MessageTracker, message_context
+from .messages import Messages, MessageTracker, alert_variables, message_context
 from .buttons import BUTTON_ACK, BUTTON_SNOOZE, alert_buttons, custom_button_key
 from .model import (
     AlertRuntime,
@@ -1536,7 +1536,11 @@ class AlertEntity(Entity):
     async def _async_run_button(
         self, button: dict[str, Any], context: Context
     ) -> None:
-        """Run a custom button's action sequence as the user in context."""
+        """Run a custom button's action sequence as the user in context.
+
+        Its templates get the variables describing the alert, a generated
+        alert's target among them (spec §9.11).
+        """
         label = button[CONF_LABEL]
         try:
             sequence = await async_validate_actions_config(
@@ -1546,7 +1550,15 @@ class AlertEntity(Entity):
                 self.hass, sequence, f"{self.name}: {label}", DOMAIN, logger=_LOGGER
             )
             await script.async_run(
-                context=Context(user_id=context.user_id, parent_id=context.id)
+                run_variables=alert_variables(
+                    self.hass,
+                    name=str(self.name),
+                    entity_id=self.entity_id,
+                    priority=self._priority,
+                    subject_entity=self.subject_entity,
+                    extra=self._variables,
+                ),
+                context=Context(user_id=context.user_id, parent_id=context.id),
             )
         except (HomeAssistantError, vol.Invalid) as err:
             _LOGGER.warning(
