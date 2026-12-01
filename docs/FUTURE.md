@@ -3,9 +3,9 @@
 Improvements we've found and decided not to make yet, with what they'd need and
 why they're waiting. Unlike the spec's **[Deferred]** points, these aren't design
 decisions: mostly they're newer Home Assistant APIs that would tidy something up
-once raising the minimum version (`hacs.json`, currently 2026.6) is worth it.
-When one is taken up, remove it from here; if it changes behaviour, it goes
-through the spec as usual.
+once raising the minimum version (`hacs.json`, currently 2026.6) is worth it,
+and features planned for a later release. When one is taken up, remove it from
+here; if it changes behaviour, it goes through the spec as usual.
 
 ## Repairs issues tied to the config entry
 
@@ -38,3 +38,57 @@ What it would change:
 Why it's waiting: passing the new arguments to an older HA raises a
 `TypeError`, so it needs a minimum of 2026.11 (2026.12 for the subentry part)
 or version checks, and what it fixes is small.
+
+## Images on alerts: cameras and image entities
+
+*Planned 2026-12-01, from issue #42. Milestone 1.5.0. A whole feature: it goes
+through the phase process, with a real-HA run.*
+
+Issue #42 asks for a camera or image entity on the main card, beside the alert's
+message: a doorbell alert, or a leak or smoke alert with a camera in the room.
+We sized it for 1.4.0 and chose to wait. The card part on its own is small, but
+it would leave out the generator and notification parts people would expect
+next.
+
+**The core** (the narrow version, which on its own would have been minor work):
+
+- **An alert setting, *Image entity*:** an optional camera or image entity, in
+  the *Messages* section beside the display message, shown as an
+  `image_entity` attribute. It needs the forms, strings, stored data, the import
+  and export schemas (`portable.py`), the admin card's summary (`describe.ts`),
+  the skill, the README, the spec, and the wiki.
+- **The main card** (`_renderAlert`, below the message): the entity's
+  `entity_picture`, which for a camera is HA's snapshot proxy, with its rotating
+  token. A camera's still refreshes every few seconds while the alert is shown,
+  as HA's picture cards do. Clicking the picture opens the camera's more-info
+  dialog, with its live view. A missing or unavailable entity shows no picture.
+  It needs a look on the preview page, with mock pictures, before it's built
+  for real, and a real-HA run for the proxy and its tokens.
+- **An `image_entity` template variable**, like `icon` (1.4.0, issue #41), so a
+  member's data can attach the picture itself, e.g.
+  `image: /api/camera_proxy/{{ image_entity }}` (`/api/image_proxy/` for an
+  image entity).
+
+**What makes it a whole feature:**
+
+- **Generators.** A generated door alert wants *that door's* camera, not one
+  camera for every target. That needs either a template (rendered with
+  `target`, giving an entity ID) or a rule such as "a camera in the target's
+  area", which is a design decision about how targets map to cameras: none,
+  one, or several cameras in an area, and what happens as they change.
+- **Notification images, automatically.** A per-member setting like *Show the
+  alert's icon*. The platforms differ. The companion app takes an `image` URL
+  on both Android and iOS, and on iOS an `entity_id` gives a live camera
+  preview. Other members need other things: Telegram takes a photo by URL or
+  file, and email has an attachment. The image would have to go with retried
+  notifications and ones held for quiet hours (the notifier's `Notification`
+  and its store), and it must stay a plain value there, since the notifier is
+  self-contained (spec §9.1).
+- **Live video on the card**, rather than refreshed stills. It would mean using
+  HA's own stream elements (`ha-camera-stream`, `hui-image`), which aren't a
+  stable API for custom cards. That's probably best left to the more-info
+  dialog.
+
+Why it's waiting: the whole feature needs the phase process, and there isn't
+time for it before 1.4.0. The core alone would only whet people's appetites,
+especially for generators.
