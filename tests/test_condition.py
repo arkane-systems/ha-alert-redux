@@ -329,3 +329,29 @@ async def test_default_grace_from_options(
         options={"no_data_grace": {"minutes": 3}},
     )
     assert hass.states.get(ALERT).attributes["no_data_grace"] == 180
+
+
+async def test_missing_inputs_follow_a_template_without_data(
+    hass: HomeAssistant, setup_alerts: SetupAlerts, events: dict[str, list]
+) -> None:
+    """While a template keeps failing, the alert's missing inputs still follow
+    its entities, although Home Assistant doesn't report the unchanged error
+    (issue #38). The no-data event isn't fired again."""
+    a, b = "sensor.rack_a", "sensor.rack_b"
+    hass.states.async_set(a, "unavailable")
+    hass.states.async_set(b, "unavailable")
+    await setup_alerts(
+        template_alert(
+            "Server Room Hot",
+            template="{{ states('sensor.rack_a') | float"
+            " + states('sensor.rack_b') | float > 60 }}",
+        )
+    )
+    assert hass.states.get(HOT).attributes["missing_inputs"] == [a]
+    announced = len(events["no_data"])
+
+    await _set(hass, a, "20")
+    state = hass.states.get(HOT)
+    assert state.state == "no_data"
+    assert state.attributes["missing_inputs"] == [b]
+    assert len(events["no_data"]) == announced

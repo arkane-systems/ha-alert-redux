@@ -45,7 +45,7 @@ Alerts, generators, and notifier groups are config subentries of the one
 | Type | Format | Example |
 |---|---|---|
 | duration | object | `{"hours": 0, "minutes": 10, "seconds": 0}` |
-| template | string | `"{{ states('sensor.x') | float(0) > 30 }}"` |
+| template | string | `"{{ states('sensor.x') | float > 30 }}"` |
 | triggers | list, as in an automation's `triggers` | `[{"trigger": "state", "entity_id": "binary_sensor.door", "to": "on"}]` |
 | action | list, as in a script's `sequence` | `[{"action": "cover.close_cover", "target": {"entity_id": "cover.garage"}}]` |
 | reminder schedule | string of minutes, comma-separated | `"10, 20, 30, 60"` |
@@ -53,7 +53,13 @@ Alerts, generators, and notifier groups are config subentries of the one
 | priority | one of `emergency`, `critical`, `warning`, `notice`, `informational` | `"warning"` |
 
 Templates that return a value must be **clearly** true or false: anything else
-(an error, `unknown`, `none`) counts as no data, not false.
+(an error, `unknown`, `none`) counts as no data, not false. A template is judged
+by its result alone, so write it to **show missing data** rather than hide it:
+`| float` without a default fails on `unavailable` (no data), where `| float(0)`
+gives 0; `is_state('sensor.x', 'on')` is simply false while the sensor is
+unavailable, so check `has_value('sensor.x')` and render `none` when it's false.
+Prefer a `state` or `threshold` alert where one fits: those always know when
+their entity is missing.
 
 ## Fields every alert has
 
