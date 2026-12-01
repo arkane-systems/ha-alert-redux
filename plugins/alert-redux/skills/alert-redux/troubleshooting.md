@@ -115,7 +115,8 @@ The generator's sensor (`sensor.alert_redux_generator_<name>`) shows its
 
 - An entity that should match doesn't: criteria are AND across, OR within; labels
   and areas count through the device; disabled entities, configuration entities,
-  and generated alerts are never targets.
+  and generated alerts are never targets. Update entities are the exception to
+  the configuration rule (from 1.4.0): they're always targets.
 - Alerts don't disappear at once at startup: removals wait for the generator
   startup grace (5 minutes by default).
 - `alert_redux.refresh_generator` re-evaluates at once.

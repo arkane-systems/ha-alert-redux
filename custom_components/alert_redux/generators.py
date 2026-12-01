@@ -169,17 +169,18 @@ def async_candidates(hass: HomeAssistant, fixed_alerts: set[str]) -> list[Candid
     """Return every entity a generator may target.
 
     That's every enabled registry entry, except configuration entities, plus
-    every entity with no registry entry. Alert Redux's own entities are left out,
-    except its fixed alerts (given by unique ID), which alert state generators
-    watch.
+    every entity with no registry entry. Update entities are always candidates:
+    HA files one that can install under configuration, but it's still a status.
+    Alert Redux's own entities are left out, except its fixed alerts (given by
+    unique ID), which alert state generators watch.
     """
     entities = er.async_get(hass)
     devices = dr.async_get(hass)
     candidates: list[Candidate] = []
     for entry in entities.entities.values():
-        if (
-            entry.disabled_by is not None
-            or entry.entity_category is EntityCategory.CONFIG
+        if entry.disabled_by is not None or (
+            entry.entity_category is EntityCategory.CONFIG
+            and entry.domain != Platform.UPDATE
         ):
             continue
         if entry.platform == DOMAIN and not (
