@@ -901,6 +901,24 @@ for something that can't happen, such as turning a proxy on while its alert
 isn't firing, it may still say "OK", but nothing changes, and the switch shows
 the real state.
 
+## Languages
+
+Alert Redux's forms, options, actions, errors, Repairs issues, and entity names
+follow your Home Assistant language. They're available in **English** and, from
+1.4.0, **Italian**. The Italian translation was written with an AI model, not by a
+native speaker; corrections are welcome as issues or pull requests.
+
+Some text is English whatever your language, for now: the cards; the text Alert
+Redux writes itself, such as the default notification messages, the notification
+buttons' labels, the throttling and quiet-hours summaries, and the logbook
+entries; and the voice commands (see [Voice control](#voice-control) for adding
+sentences in other languages). Translating the rest is planned for a later
+release.
+
+The dropdowns inside list fields (a notifier group's member settings, an alert's
+supersession relationships) follow Home Assistant's own language setting, not
+your user profile's.
+
 ## Using Alert Redux from an AI agent
 
 An agent with access to your Home Assistant (for example through

@@ -22,7 +22,9 @@ def _strings(value, path=""):
         yield path, value
 
 
-@pytest.mark.parametrize("name", ["strings.json", "translations/en.json"])
+@pytest.mark.parametrize(
+    "name", ["strings.json", "translations/en.json", "translations/it.json"]
+)
 def test_braces_are_placeholders(name: str) -> None:
     data = json.loads((COMPONENT / name).read_text())
     for path, text in _strings(data):
@@ -65,3 +67,21 @@ def test_en_matches_strings() -> None:
     strings = json.loads((COMPONENT / "strings.json").read_text())
     en = json.loads((COMPONENT / "translations" / "en.json").read_text())
     assert en == resolve(strings)
+
+
+def _structure(value, path=""):
+    """Return every key path, and each string's placeholders."""
+    if isinstance(value, dict):
+        for key, item in value.items():
+            yield from _structure(item, f"{path}.{key}" if path else key)
+    else:
+        yield path, sorted(PLACEHOLDER.findall(value))
+
+
+@pytest.mark.parametrize("language", ["it"])
+def test_translation_matches_en(language: str) -> None:
+    """A translation has every string en.json has, and no others, each with the
+    same placeholders: a string added or changed in English needs translating."""
+    en = json.loads((COMPONENT / "translations" / "en.json").read_text())
+    other = json.loads((COMPONENT / "translations" / f"{language}.json").read_text())
+    assert dict(_structure(other)) == dict(_structure(en))

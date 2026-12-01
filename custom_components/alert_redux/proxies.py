@@ -99,7 +99,11 @@ class ProxyEntity(Entity):
 
     def _require_alert(self) -> AlertEntity:
         if (alert := self.alert) is None:
-            raise ServiceValidationError(f"{self.entity_id}'s alert isn't there.")
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="proxy_without_alert",
+                translation_placeholders={"entity_id": self.entity_id},
+            )
         return alert
 
     def _not_firing(self, alert: AlertEntity) -> ServiceValidationError:

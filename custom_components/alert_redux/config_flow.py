@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import timedelta
+from enum import StrEnum
 from typing import Any
 
 import voluptuous as vol
@@ -44,6 +46,7 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
     TriggerSelector,
 )
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import slugify
 
 from .const import (
@@ -489,6 +492,44 @@ def _duration_dict(value: timedelta) -> dict[str, int]:
     return {"hours": hours, "minutes": minutes, "seconds": seconds}
 
 
+async def _async_option_labels(hass: HomeAssistant) -> dict[str, str]:
+    """Return the selector translations in Home Assistant's language, by key
+    under `selector` (`propagation.options.snooze`), English filling any gaps.
+
+    The frontend's dialog for adding or editing one item of a list field doesn't
+    translate its selectors' options, so those are labelled here instead.
+    """
+    prefix = f"component.{DOMAIN}.selector."
+    translations = await async_get_translations(
+        hass, hass.config.language, "selector", {DOMAIN}
+    )
+    return {
+        key.removeprefix(prefix): text
+        for key, text in translations.items()
+        if key.startswith(prefix)
+    }
+
+
+def _list_item_select(
+    key: str, options: type[StrEnum], labels: Mapping[str, str]
+) -> SelectSelector:
+    """Return a dropdown for a field of a list item, its options labelled from
+    the translations (see _async_option_labels)."""
+    return SelectSelector(
+        SelectSelectorConfig(
+            options=[
+                SelectOptionDict(
+                    value=option.value,
+                    label=labels.get(f"{key}.options.{option.value}", option.value),
+                )
+                for option in options
+            ],
+            translation_key=key,
+            mode=SelectSelectorMode.DROPDOWN,
+        )
+    )
+
+
 def _suggested(defaults: dict[str, Any], key: str) -> dict[str, Any]:
     """Pre-fill an optional field without making its value impossible to clear."""
     if defaults.get(key) in (None, "", []):
@@ -538,6 +579,7 @@ def _alerts_selector(exclude: str | None) -> EntitySelector:
 def _supersession_section(
     defaults: dict[str, Any],
     own: str | None,
+    labels: Mapping[str, str],
     generators: list[SelectOptionDict] | None = None,
 ) -> section:
     """Return the alert form's supersession section (spec §8).
@@ -548,7 +590,6 @@ def _supersession_section(
     """
     targets: dict[str, Any] = {
         CONF_ALERT: {
-            "label": "Alert",
             "required": generators is None,
             "selector": _alerts_selector(own),
         }
@@ -556,14 +597,13 @@ def _supersession_section(
     if generators is not None:
         targets = {
             CONF_GENERATOR: {
-                "label": "Generator (its alert for the same target)",
                 "selector": SelectSelector(
                     SelectSelectorConfig(
                         options=generators, mode=SelectSelectorMode.DROPDOWN
                     )
                 ),
             },
-            CONF_ALERT: {**targets[CONF_ALERT], "label": "Or a fixed alert"},
+            CONF_ALERT: targets[CONF_ALERT],
         }
     return section(
         vol.Schema(
@@ -576,34 +616,19 @@ def _supersession_section(
                         label_field=(
                             CONF_ALERT if generators is None else CONF_GENERATOR
                         ),
+                        translation_key=(
+                            CONF_SUPERSEDES
+                            if generators is None
+                            else f"{CONF_GENERATOR}_{CONF_SUPERSEDES}"
+                        ),
                         fields={
                             **targets,
                             CONF_PROPAGATION: {
-                                "label": "When it's acknowledged",
-                                "selector": SelectSelector(
-                                    SelectSelectorConfig(
-                                        options=[
-                                            SelectOptionDict(
-                                                value=Propagation.NONE,
-                                                label="Do nothing to this alert",
-                                            ),
-                                            SelectOptionDict(
-                                                value=Propagation.ACKNOWLEDGE,
-                                                label="Acknowledge this alert",
-                                            ),
-                                            SelectOptionDict(
-                                                value=Propagation.SNOOZE,
-                                                label="Snooze this alert",
-                                            ),
-                                        ],
-                                        mode=SelectSelectorMode.DROPDOWN,
-                                    )
+                                "selector": _list_item_select(
+                                    CONF_PROPAGATION, Propagation, labels
                                 ),
                             },
-                            CONF_SNOOZE_DURATION: {
-                                "label": "Snooze for",
-                                "selector": DurationSelector(),
-                            },
+                            CONF_SNOOZE_DURATION: {"selector": DurationSelector()},
                         },
                     )
                 ),
@@ -644,21 +669,11 @@ def _notifications_section(entry: ConfigEntry, defaults: dict[str, Any]) -> sect
         ObjectSelectorConfig(
             multiple=True,
             label_field=CONF_LABEL,
+            translation_key=CONF_BUTTONS,
             fields={
-                CONF_LABEL: {
-                    "label": "Label",
-                    "required": True,
-                    "selector": TextSelector(),
-                },
-                CONF_ACTION: {
-                    "label": "Action",
-                    "required": True,
-                    "selector": ActionSelector(),
-                },
-                CONF_REQUIRE_UNLOCK: {
-                    "label": "Only from an unlocked phone (iOS)",
-                    "selector": BooleanSelector(),
-                },
+                CONF_LABEL: {"required": True, "selector": TextSelector()},
+                CONF_ACTION: {"required": True, "selector": ActionSelector()},
+                CONF_REQUIRE_UNLOCK: {"selector": BooleanSelector()},
             },
         )
     )
@@ -718,6 +733,7 @@ def _alert_schema(
     kind: AlertKind,
     defaults: dict[str, Any],
     entry: ConfigEntry,
+    labels: Mapping[str, str],
     own: str | None = None,
     *,
     generator: bool = False,
@@ -725,7 +741,8 @@ def _alert_schema(
 ) -> vol.Schema:
     """Return the form for an alert of the given kind, pre-filled from defaults.
 
-    own is the alert's own entity ID, when editing, so that it can't pick itself;
+    labels are the option labels of list fields (_async_option_labels). own is
+    the alert's own entity ID, when editing, so that it can't pick itself;
     own_generator is a generator's own subentry ID. A generator's form (spec §12.3) has a name template and the target criteria
     instead of the kind's entity and the subject entity, which are the target.
     """
@@ -899,6 +916,7 @@ def _alert_schema(
     schema[vol.Required(SECTION_SUPERSESSION)] = _supersession_section(
         defaults,
         own,
+        labels,
         _other_generators(entry, own_generator) if generator else None,
     )
     schema[vol.Required(SECTION_VOICE)] = _voice_section(defaults)
@@ -1201,7 +1219,13 @@ class AlertSubentryFlowHandler(ConfigSubentryFlow):
             defaults = {}
         return self.async_show_form(
             step_id=f"reconfigure_{kind}" if reconfigure else kind.value,
-            data_schema=_alert_schema(kind, defaults, self._get_entry(), own),
+            data_schema=_alert_schema(
+                kind,
+                defaults,
+                self._get_entry(),
+                await _async_option_labels(self.hass),
+                own,
+            ),
             errors=errors,
             description_placeholders=(
                 {
@@ -1387,7 +1411,9 @@ def _legacy_notifiers(hass: HomeAssistant) -> list[str]:
     )
 
 
-def _group_schema(hass: HomeAssistant, defaults: dict[str, Any]) -> vol.Schema:
+def _group_schema(
+    hass: HomeAssistant, defaults: dict[str, Any], labels: Mapping[str, str]
+) -> vol.Schema:
     """Return the notifier group form, pre-filled from defaults (spec §9.3)."""
     return vol.Schema(
         {
@@ -1424,9 +1450,9 @@ def _group_schema(hass: HomeAssistant, defaults: dict[str, Any]) -> vol.Schema:
                 ObjectSelectorConfig(
                     multiple=True,
                     label_field=CONF_ACTION,
+                    translation_key=CONF_ACTIONS,
                     fields={
                         CONF_ACTION: {
-                            "label": "Action",
                             "required": True,
                             "selector": SelectSelector(
                                 SelectSelectorConfig(
@@ -1436,55 +1462,19 @@ def _group_schema(hass: HomeAssistant, defaults: dict[str, Any]) -> vol.Schema:
                                 )
                             ),
                         },
-                        CONF_DATA: {"label": "Data", "selector": ObjectSelector()},
-                        CONF_TARGET: {"label": "Target", "selector": TextSelector()},
+                        CONF_DATA: {"selector": ObjectSelector()},
+                        CONF_TARGET: {"selector": TextSelector()},
                         # Unset means the defaults: the form can't set defaults
                         # inside a list, so each field reads "off" as the default.
                         CONF_MOBILE: {
-                            "label": "Mobile app features",
-                            "selector": SelectSelector(
-                                SelectSelectorConfig(
-                                    options=[
-                                        SelectOptionDict(
-                                            value=MobileFeatures.AUTOMATIC,
-                                            label="Automatic (for notify.mobile_app_*)",
-                                        ),
-                                        SelectOptionDict(
-                                            value=MobileFeatures.ALL,
-                                            label="Replace, clear, and buttons",
-                                        ),
-                                        SelectOptionDict(
-                                            value=MobileFeatures.NO_BUTTONS,
-                                            label="Replace and clear; no buttons",
-                                        ),
-                                        SelectOptionDict(
-                                            value=MobileFeatures.NONE,
-                                            label="None",
-                                        ),
-                                    ],
-                                    mode=SelectSelectorMode.DROPDOWN,
-                                )
+                            "selector": _list_item_select(
+                                CONF_MOBILE, MobileFeatures, labels
                             ),
                         },
-                        CONF_KEEP_ON_ACK: {
-                            "label": "Keep the notification when acknowledged",
-                            "selector": BooleanSelector(),
-                        },
-                        CONF_CLEAR_WHEN_ENDED: {
-                            "label": "Clear the notification when the alert ends, "
-                            "instead of showing the done message",
-                            "selector": BooleanSelector(),
-                        },
-                        CONF_QUIET_DATA: {
-                            "label": "Quiet-hours data (used instead of Data when "
-                            "a softening group is in quiet hours)",
-                            "selector": ObjectSelector(),
-                        },
-                        CONF_SHOW_ICON: {
-                            "label": "Show the alert's icon (Android: in the status "
-                            "bar; iOS: as a sender's picture)",
-                            "selector": BooleanSelector(),
-                        },
+                        CONF_KEEP_ON_ACK: {"selector": BooleanSelector()},
+                        CONF_CLEAR_WHEN_ENDED: {"selector": BooleanSelector()},
+                        CONF_QUIET_DATA: {"selector": ObjectSelector()},
+                        CONF_SHOW_ICON: {"selector": BooleanSelector()},
                     },
                 )
             ),
@@ -1692,6 +1682,7 @@ class GeneratorSubentryFlowHandler(ConfigSubentryFlow):
                 kind,
                 defaults,
                 self._get_entry(),
+                await _async_option_labels(self.hass),
                 generator=True,
                 own_generator=subentry.subentry_id if subentry else None,
             ),
@@ -1852,6 +1843,8 @@ class NotifierGroupSubentryFlowHandler(ConfigSubentryFlow):
             defaults = {}
         return self.async_show_form(
             step_id="reconfigure" if reconfigure else "user",
-            data_schema=_group_schema(self.hass, defaults),
+            data_schema=_group_schema(
+                self.hass, defaults, await _async_option_labels(self.hass)
+            ),
             errors=errors,
         )

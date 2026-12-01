@@ -92,3 +92,47 @@ next.
 Why it's waiting: the whole feature needs the phase process, and there isn't
 time for it before 1.4.0. The core alone would only whet people's appetites,
 especially for generators.
+
+## Translating everything: Alert Redux's own text and the cards
+
+*Planned 2026-12-01, from issue #46. Milestone 1.5.0. A whole feature: it goes
+through the phase process, with a real-HA run in another language.*
+
+1.4.0 translates what Home Assistant already translates for an integration
+(spec §12.5), with Italian as the first language. Two layers are still English,
+and each needs its own infrastructure before any language can be added to it.
+
+**Alert Redux's own text**, which `strings.json` can't hold (hassfest allows
+only Home Assistant's own categories):
+
+- the default on, reminder, and done messages and their latched, no-data, and
+  disabled variants (`const.py`), and `readable_duration` (`messages.py`), which
+  is also the `duration` template variable;
+- the throttling summary and its `[Throttling starts]` / `[Throttling ends]`
+  markers, and the quiet-hours summary (`notifications.py`);
+- the notification buttons' labels, *Acknowledge* and *Snooze Alert 1 hour*
+  (`buttons.py`);
+- the logbook entries (`logbook.py`), the browser-refresh notification
+  (`frontend.py`), and the import problems (`portable.py`).
+
+It needs phrase tables per language (for example a JSON file each in the
+package), chosen by `hass.config.language` with English as the fallback, and
+plural and duration rules per language. Things to decide: whether a stored
+setting can pin a language (notifications reach people whose phones may differ
+from the server), whether the markers stay fixed so automations can match them,
+and what changes in the notifier, which must stay free of Alert Redux's text
+(spec §9.1).
+
+**The cards** (roughly 150–200 strings, including the visual editors and
+`describe.ts`, which builds sentences): string tables in the bundle, chosen by
+`hass.locale.language` with English as the fallback, `Intl.PluralRules` for
+plurals, and `describe.ts` reworked so each language can order its own
+sentences. It needs a look on the preview page in each language, and a test
+like `test_translation_matches_en` for the bundle's tables.
+
+**Not planned: voice.** The Assist sentences, spoken replies, spoken durations,
+and name matching are a grammar per language, and need a native speaker to
+test. The README already shows how to add custom sentences in any language.
+
+Why it's waiting: it's a whole feature, there isn't time for it before 1.4.0,
+and the forms, where most of the words are, are translated already.

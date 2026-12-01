@@ -144,7 +144,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -268,7 +268,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -390,7 +390,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -508,7 +508,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -632,7 +632,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -754,7 +754,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -872,7 +872,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -992,7 +992,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -1110,7 +1110,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -1230,7 +1230,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -1362,7 +1362,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -1490,7 +1490,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -1618,7 +1618,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -1750,7 +1750,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -1874,7 +1874,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -1998,7 +1998,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -2188,7 +2188,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -2338,7 +2338,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -2490,7 +2490,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -2634,7 +2634,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -2778,7 +2778,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -2922,7 +2922,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -3072,7 +3072,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -3224,7 +3224,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -3368,7 +3368,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -3512,7 +3512,7 @@
               },
               "data_description": {
                 "proxy_switch": "A switch with the alert's name, on while the alert is active (unacknowledged). Turning it off acknowledges the alert; turning it on again removes the acknowledgement. \"Alexa, turn off …\" acknowledges, and an Alexa routine can start when the switch turns on.",
-                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and messages). Assistants show it as a scene."
+                "proxy_snooze_button": "A button called \"Snooze\" and the alert's name, which snoozes the alert for its snooze button duration (in Notifications and reminders). Assistants show it as a scene."
               }
             }
           }
@@ -3747,6 +3747,91 @@
         "hold": "Hold",
         "soften": "Soften"
       }
+    },
+    "supersedes": {
+      "fields": {
+        "alert": {
+          "name": "Alert"
+        },
+        "propagation": {
+          "name": "When it's acknowledged"
+        },
+        "snooze_duration": {
+          "name": "Snooze for"
+        }
+      }
+    },
+    "generator_supersedes": {
+      "fields": {
+        "generator": {
+          "name": "Generator (its alert for the same target)"
+        },
+        "alert": {
+          "name": "Or a fixed alert"
+        },
+        "propagation": {
+          "name": "When it's acknowledged"
+        },
+        "snooze_duration": {
+          "name": "Snooze for"
+        }
+      }
+    },
+    "propagation": {
+      "options": {
+        "none": "Do nothing to this alert",
+        "acknowledge": "Acknowledge this alert",
+        "snooze": "Snooze this alert"
+      }
+    },
+    "buttons": {
+      "fields": {
+        "label": {
+          "name": "Label"
+        },
+        "action": {
+          "name": "Action"
+        },
+        "require_unlock": {
+          "name": "Only from an unlocked phone (iOS)"
+        }
+      }
+    },
+    "actions": {
+      "fields": {
+        "action": {
+          "name": "Action"
+        },
+        "data": {
+          "name": "Data"
+        },
+        "target": {
+          "name": "Target"
+        },
+        "mobile": {
+          "name": "Mobile app features"
+        },
+        "keep_on_ack": {
+          "name": "Keep the notification when acknowledged"
+        },
+        "clear_when_ended": {
+          "name": "Clear the notification when the alert ends, instead of showing the done message"
+        },
+        "quiet_data": {
+          "name": "Quiet-hours data (used instead of Data when a softening group is in quiet hours)"
+        },
+        "show_icon": {
+          "name": "Show the alert's icon (Android: in the status bar; iOS: as a sender's picture)"
+        }
+      }
+    },
+    "mobile": {
+      "options": {
+        "automatic": "Automatic (for notify.mobile_app_*)",
+        "all": "Replace, clear, and buttons",
+        "no_buttons": "Replace and clear; no buttons",
+        "none": "None"
+      }
     }
   },
   "services": {
@@ -3880,6 +3965,9 @@
     },
     "no_such_button": {
       "message": "{entity_id} has no button labelled \"{label}\"."
+    },
+    "proxy_without_alert": {
+      "message": "{entity_id}'s alert isn't there."
     }
   },
   "options": {
