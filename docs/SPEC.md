@@ -1649,6 +1649,11 @@ doesn't allow editing them individually.
     (from their state), or pattern. Generated alerts are **never** targets, so
     alert state generators can't feed on themselves or each other; nor are Alert
     Redux's sensors. Fixed alerts are.
+    [Decided with the user, 1.4.0; issue #45] **Update entities** are always
+    targets, whatever their category: HA files one that can install under
+    configuration, because of its install button, but it's still a status. A
+    generator matching only by label, area, or pattern can now also match its
+    devices' update entities.
   - **Identity.** A generated alert's unique ID is the generator's subentry ID
     and the target's entity registry ID (its entity ID if it has no entry). A
     renamed target keeps its alert, state and all; the alert follows the new
@@ -2543,6 +2548,7 @@ Decisions with their reasons, in the order they were made.
 | Notification titles are templates per notification; an empty reminder title is the on title's, an empty done title the name (1.4.0, issue #35) | A done notification titled with the firing's title read as firing; reminders repeat the on notification, so they share its title unless given their own [§9.5]. |
 | The alert form's notification sections are split into three, kept together (1.4.0, issue #35) | One section was getting too long with the titles; related sections stay together, alphabetical only between unrelated ones [§12.1]. |
 | Showing the alert's icon is a per-member setting, off by default (1.4.0, issue #41) | `notification_icon` is the status bar icon on Android but makes a communication notification on iOS, and a group can hold both kinds of phone; opt-in changes nothing on upgrade [§9.3]. |
+| Update entities can be generator targets, whatever their category (1.4.0, issue #45) | HA files an update entity that can install under configuration, which left most of them out; an update is a status, not a setting. Other configuration entities stay out, so label and area matches don't pull in device settings [§12.3]. |
 | The Alert2 converter reads Alert2's store, best effort, at one version only (1.4.0, issue #40) | Alert2 can't export its UI alerts, and copying them one by one is a real gap for people moving over; the store is internal to Alert2, so a version it wasn't written for is refused, and later changes aren't promised [§20, phase 14]. |
 
 ## 20. Phase plan

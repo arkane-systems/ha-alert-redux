@@ -207,7 +207,9 @@ Targets are chosen by labels, areas, domains, device classes, and an entity ID
 pattern (`lock.*_door`): an entity must match every one you set, and any value
 within each. Labels and areas count through the entity's device too. You can also
 exclude entities. Diagnostic entities, such as battery levels, can be targets;
-disabled and configuration entities can't, and nor can generated alerts.
+disabled and configuration entities can't, and nor can generated alerts. Update
+entities can always be targets, although Home Assistant counts the ones that can
+install as configuration entities.
 
 As entities start and stop matching, their alerts are added and removed, e.g. a new
 lock gets its alert as soon as it's added. When Home Assistant starts, generators

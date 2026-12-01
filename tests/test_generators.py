@@ -282,6 +282,28 @@ async def test_which_entities_can_be_targets(
     assert alert.attributes["value"] == 10
 
 
+async def test_update_entities_are_always_targets(
+    hass: HomeAssistant, setup_alerts: SetupAlerts
+) -> None:
+    """HA files an update entity that can install under configuration; it's
+    still a target (issue #45). Other configuration entities still aren't."""
+    _lock(hass, "update.router", "on", entity_category=EntityCategory.CONFIG)
+    _lock(hass, "update.camera", "off", entity_category=EntityCategory.DIAGNOSTIC)
+    _lock(hass, "switch.router_led", "on", entity_category=EntityCategory.CONFIG)
+    await setup_alerts(
+        generator_subentry(
+            "Update",
+            subentry_id="gen",
+            targets={"pattern": "*.*"},
+            target_state="on",
+        )
+    )
+    sensor = hass.states.get("sensor.alert_redux_generator_update")
+    assert sorted(sensor.attributes["targets"]) == ["update.camera", "update.router"]
+    assert hass.states.get("alert_redux.router_update").state == "active"
+    assert hass.states.get("alert_redux.camera_update").state == "idle"
+
+
 async def test_alert_state_generator(
     hass: HomeAssistant, setup_alerts: SetupAlerts
 ) -> None:

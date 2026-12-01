@@ -2081,7 +2081,7 @@
           "sections": {
             "targets": {
               "name": "Targets",
-              "description": "Which entities get an alert. An entity must match every criterion that's set, and any one value within each. Labels and areas count through the entity's device too. Disabled entities and configuration entities never match.",
+              "description": "Which entities get an alert. An entity must match every criterion that's set, and any one value within each. Labels and areas count through the entity's device too. Disabled entities and configuration entities never match, except update entities.",
               "data": {
                 "labels": "Labels",
                 "areas": "Areas",
