@@ -157,7 +157,80 @@ class StateSource(Source):
             self._report(state.state in self._target_states, [])
 
 
-class TemplateSource(Source):
+class _TrackedTemplateSource(Source):
+    """A source built on Home Assistant's template tracking.
+
+    The tracker calls back only when a result changes, so while the templates
+    keep giving no data (an error each time, say), the inputs they're missing
+    can change without a callback, and the missing inputs reported would go
+    stale. So while there's no data, this also follows the entities the templates
+    read, and reports again when the missing ones change (spec §4.4).
+    """
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        """Initialize the source."""
+        super().__init__(hass)
+        self._info: TrackTemplateResultInfo | None = None
+        # The missing inputs last reported, while there's no data.
+        self._missing: list[str] | None = None
+        self._watched: frozenset[str] = frozenset()
+        self._unsub_watch: CALLBACK_TYPE | None = None
+
+    def _async_stop(self) -> None:
+        self._async_unwatch()
+        self._missing = None
+        if self._info is not None:
+            self._info.async_remove()
+            self._info = None
+
+    @callback
+    def _report_data(self, result: Any) -> None:
+        self._missing = None
+        self._async_unwatch()
+        self._report(result, [])
+
+    @callback
+    def _report_no_data(self) -> None:
+        self._missing = missing_entities(self.hass, self._info)
+        self._async_watch()
+        self._report(None, self._missing)
+
+    @callback
+    def _async_watch(self) -> None:
+        """Follow the entities the templates read, as they are now."""
+        entities = (
+            frozenset(self._info.listeners.get("entities", ()))
+            if self._info is not None
+            else frozenset()
+        )
+        if entities == self._watched:
+            return
+        self._async_unwatch()
+        self._watched = entities
+        if entities:
+            self._unsub_watch = async_track_state_change_event(
+                self.hass, entities, self._async_input_changed
+            )
+
+    @callback
+    def _async_unwatch(self) -> None:
+        if self._unsub_watch is not None:
+            self._unsub_watch()
+            self._unsub_watch = None
+        self._watched = frozenset()
+
+    @callback
+    def _async_input_changed(self, event: Event[EventStateChangedData]) -> None:
+        if self._missing is None:
+            return
+        missing = missing_entities(self.hass, self._info)
+        self._async_watch()
+        if missing != self._missing:
+            self._missing = missing
+            self._report(None, missing)
+
+
+class TemplateSource(_TrackedTemplateSource):
     """True while a template renders true (the template kind, and extra conditions).
 
     Only clear booleans count as data. An error, an undefined variable, or a result
@@ -179,7 +252,6 @@ class TemplateSource(Source):
         self._template = Template(template, hass)
         self._description = description
         self._variables = dict(variables) if variables else None
-        self._info: TrackTemplateResultInfo | None = None
         self._warned = False
 
     def _async_start(self) -> None:
@@ -192,11 +264,6 @@ class TemplateSource(Source):
         )
         self._info.async_refresh()
 
-    def _async_stop(self) -> None:
-        if self._info is not None:
-            self._info.async_remove()
-            self._info = None
-
     def _log(self, level: int, message: str) -> None:
         _LOGGER.log(level, "%s: %s", self._description, message)
 
@@ -207,11 +274,11 @@ class TemplateSource(Source):
         updates: list[TrackTemplateResult],
     ) -> None:
         result = updates[-1].result
-        if isinstance(result, TemplateError):
-            self._report(None, self._missing_inputs())
-            return
-        value = self._truth(result)
-        self._report(value, [] if value is not None else self._missing_inputs())
+        value = None if isinstance(result, TemplateError) else self._truth(result)
+        if value is None:
+            self._report_no_data()
+        else:
+            self._report_data(value)
 
     def _truth(self, result: Any) -> bool | None:
         value = template_truth(result)
@@ -223,10 +290,6 @@ class TemplateSource(Source):
                 result,
             )
         return value
-
-    def _missing_inputs(self) -> list[str]:
-        """Return the entities the template read that are missing data."""
-        return missing_entities(self.hass, self._info)
 
 
 def missing_entities(
@@ -255,7 +318,7 @@ def to_number(result: Any) -> float | None:
     return number if math.isfinite(number) else None
 
 
-class ThresholdSource(Source):
+class ThresholdSource(_TrackedTemplateSource):
     """A threshold alert's value and limits, as a Reading (spec §4.1).
 
     The value is a template (an entity's state or attribute is turned into one);
@@ -287,7 +350,6 @@ class ThresholdSource(Source):
         }
         self._description = description
         self._results: dict[Template, Any] = {}
-        self._info: TrackTemplateResultInfo | None = None
 
     def _async_start(self) -> None:
         self._results = {}
@@ -301,11 +363,6 @@ class ThresholdSource(Source):
             log_fn=self._log,
         )
         self._info.async_refresh()
-
-    def _async_stop(self) -> None:
-        if self._info is not None:
-            self._info.async_remove()
-            self._info = None
 
     def _log(self, level: int, message: str) -> None:
         _LOGGER.log(level, "%s: %s", self._description, message)
@@ -323,15 +380,14 @@ class ThresholdSource(Source):
             for name, template in self._templates.items()
         }
         if any(number is None for number in numbers.values()):
-            self._report(None, missing_entities(self.hass, self._info))
+            self._report_no_data()
             return
-        self._report(
+        self._report_data(
             Reading(
                 value=numbers["value"],  # type: ignore[arg-type]
                 minimum=numbers.get("minimum"),
                 maximum=numbers.get("maximum"),
-            ),
-            [],
+            )
         )
 
 

@@ -147,6 +147,27 @@ runs out, the firing ends.
 After a restart, alerts wait in `no_data` for their inputs. Alerts that were firing
 stay firing while they wait, and resume quietly if their condition still holds.
 
+A state or threshold alert knows which entity it reads, so a missing one is always
+no data. A **template** is judged by its result alone, since Alert Redux can't know
+which of the entities it reads matter. Some common idioms turn a missing value into
+an ordinary false, and hide it: `is_state('sensor.x', 'on')` is false while the
+sensor is unavailable, and `| float(0)` turns `unavailable` into 0. To have a
+template report missing data:
+
+- use `| float` (or `| int`) **without a default**: it fails on a value that isn't
+  a number, and a failing template is no data. For example,
+  `{{ states('sensor.server_room') | float > 30 }}`;
+- or check `has_value()` and render `none` when it's false:
+  `{{ is_state('binary_sensor.window', 'on') if has_value('binary_sensor.window') else none }}`.
+
+For a template, `missing_inputs` lists the entities Home Assistant saw it read
+that are unavailable or unknown. Entities picked from a whole domain
+(`states.sensor | …`) aren't listed, and one the template didn't reach (after an
+error, or past an `and` that was already false) is listed once it's read.
+
+Triggers have no missing data: a trigger fires or it doesn't. To hear about a
+sensor that a trigger watches going offline, add a state alert on `unavailable`.
+
 ### Event alerts: trigger and bus event
 
 These fire on a momentary occurrence, and stay firing for a **duration**:

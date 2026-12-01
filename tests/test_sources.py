@@ -140,6 +140,77 @@ async def test_template_tracks_changes_and_missing_inputs(hass: HomeAssistant) -
     source.async_stop()
 
 
+async def test_missing_inputs_stay_current(hass: HomeAssistant) -> None:
+    """HA's template tracking calls back only when a result changes, and one
+    error is the same result as another; the missing inputs still follow the
+    entities while there's no data (issue #38)."""
+    a, b = "sensor.a", "sensor.b"
+    hass.states.async_set(a, "1")
+    hass.states.async_set(b, "1")
+    source = TemplateSource(
+        hass, "{{ states('sensor.a') | float + states('sensor.b') | float > 5 }}", "t"
+    )
+    recorder = await _start(hass, source)
+    assert recorder.last == (False, [])
+
+    hass.states.async_set(a, "unavailable")
+    await hass.async_block_till_done()
+    assert recorder.last == (None, [a])
+
+    # Rendering stops at the first error, so b isn't read while a is missing.
+    hass.states.async_set(b, "unavailable")
+    await hass.async_block_till_done()
+    assert recorder.last == (None, [a])
+
+    # Still an error, so the tracker doesn't call back; the list moves on anyway.
+    hass.states.async_set(a, "1")
+    await hass.async_block_till_done()
+    assert recorder.last == (None, [b])
+
+    # A change that leaves the list as it was isn't reported again.
+    count = len(recorder.results)
+    hass.states.async_set(a, "2")
+    await hass.async_block_till_done()
+    assert len(recorder.results) == count
+
+    hass.states.async_set(b, "1")
+    await hass.async_block_till_done()
+    assert recorder.last == (False, [])
+
+    # With data, the inputs aren't followed.
+    count = len(recorder.results)
+    hass.states.async_set(b, "unknown")
+    hass.states.async_set(b, "1")
+    await hass.async_block_till_done()
+    assert recorder.results[count:] == [(None, [b]), (False, [])]
+    source.async_stop()
+
+    hass.states.async_set(a, "unavailable")
+    await hass.async_block_till_done()
+    assert recorder.last == (False, [])
+
+
+async def test_threshold_missing_inputs_stay_current(hass: HomeAssistant) -> None:
+    base, offset = "input_number.base", "input_number.offset"
+    hass.states.async_set(TEMP, "20")
+    hass.states.async_set(base, "unavailable")
+    hass.states.async_set(offset, "unavailable")
+    source = ThresholdSource(
+        hass,
+        value_template(TEMP, None),
+        None,
+        "{{ states('input_number.base') | float + states('input_number.offset') | float }}",
+        "t",
+    )
+    recorder = await _start(hass, source)
+    assert recorder.last == (None, [base])
+
+    hass.states.async_set(base, "20")
+    await hass.async_block_till_done()
+    assert recorder.last == (None, [offset])
+    source.async_stop()
+
+
 async def test_template_undefined_variable(hass: HomeAssistant) -> None:
     recorder = await _start(hass, TemplateSource(hass, "{{ nonexistent > 1 }}", "t"))
     assert recorder.last[0] is None

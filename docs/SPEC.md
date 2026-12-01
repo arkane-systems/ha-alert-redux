@@ -201,6 +201,26 @@ won't parse (e.g. a non-numeric threshold value), the alert goes into its
   state until its inputs first report data (§15).
 - Alerts with no data are listed in their own section on the card (§13.1) and counted
   by a summary sensor (§11.2).
+- [Decided with the user, 1.4.0; issue #38] **Templates are judged by their
+  result alone** (§4.1): the template kind, the extra condition, on/off template
+  sides, and a threshold alert's value and limit templates. Alert Redux can't
+  know which of the entities a template reads matter, so it doesn't infer missing
+  data from them. Idioms that turn a missing value into an ordinary false
+  (`is_state()`, `| float(0)`) therefore hide it; the README and the skill
+  recommend ones that don't (`| float` without a default, or `has_value()` with
+  an explicit `none`). An opt-in to treat any unavailable input as no data is in
+  `docs/FUTURE.md`.
+- [Decided, 1.4.0; issue #38] For a template, **`missing_inputs` is best
+  effort**: the entities Home Assistant recorded the template reading that are
+  unavailable, unknown, or missing. Entities picked from a whole domain
+  (`states.sensor | …`) aren't listed, and one a render didn't reach (after an
+  error, or past a short-circuited `and`) is listed once it's read. HA's template
+  tracking calls back only when a result changes, and one error counts as the
+  same result as another, so while a template has no data, the entities it read
+  are also followed, and the list is reported again when it changes. A change of
+  the list alone fires no `_no_data` event.
+- Triggers have no missing data: an event alert has no `no_data` state (§4.2), and
+  an on/off side that's only triggers never lacks data (§4.1).
 
 ## 5. Priority
 
@@ -2580,6 +2600,8 @@ Decisions with their reasons, in the order they were made.
 | Showing the alert's icon is a per-member setting, off by default (1.4.0, issue #41) | `notification_icon` is the status bar icon on Android but makes a communication notification on iOS, and a group can hold both kinds of phone; opt-in changes nothing on upgrade [§9.3]. |
 | Forms, actions, errors, and Repairs issues are translated; Italian first, by hand-kept file (1.4.0, issue #46) | Home Assistant already translates these, so a language costs only its file; a test keeps each translation in step with English. The cards and Alert Redux's own text need i18n infrastructure first, which waits for 1.5.0 [§12.5]. |
 | List fields' dropdowns are labelled in the server's language (1.4.0, issue #46) | The frontend's dialog for one list item doesn't translate selector options, so the flow labels them itself [§12.5]. |
+| A template's missing data is judged by its result alone (1.4.0, issue #38) | Which of a template's inputs matter can't be known: `and` short-circuits, domain-wide filters read hundreds of entities, and some templates test for `unavailable` on purpose. The docs steer template writers to idioms that fail rather than read as false [§4.4]. |
+| A template's missing inputs stay current while it has no data (1.4.0, issue #38) | HA reports only changed results, and two errors are the same result, so the list went stale; following the read entities while there's no data keeps it right [§4.4]. |
 | Update entities can be generator targets, whatever their category (1.4.0, issue #45) | HA files an update entity that can install under configuration, which left most of them out; an update is a status, not a setting. Other configuration entities stay out, so label and area matches don't pull in device settings [§12.3]. |
 | The Alert2 converter reads Alert2's store, best effort, at one version only (1.4.0, issue #40) | Alert2 can't export its UI alerts, and copying them one by one is a real gap for people moving over; the store is internal to Alert2, so a version it wasn't written for is refused, and later changes aren't promised [§20, phase 14]. |
 

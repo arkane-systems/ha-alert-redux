@@ -27,6 +27,10 @@ usually answer the question directly.
   `unavailable`), not the displayed one ("Open", "Detected").
 - A template that renders something other than a clear true or false counts as
   no data, not false: check `missing_inputs`.
+- A template that never shows `no_data` while a sensor it reads is offline is
+  hiding it: `is_state()` and `| float(0)` turn a missing value into an
+  ordinary false. Use `| float` without a default, or `has_value()` with an
+  explicit `none` (configuring.md, *Value formats*).
 - The extra `condition` is ANDed in.
 - An `on_off` side counts only when it *becomes* true; one that was already true
   must go false first.
@@ -37,10 +41,15 @@ usually answer the question directly.
 
 ## It shows `no_data`
 
-`missing_inputs` lists the entities (or templates) that are unavailable, unknown,
-or won't parse. A firing alert rides out missing data for its grace period
-(`no_data_grace_until`), then ends with reason `no_data`. After a restart,
-condition alerts show `no_data` until their inputs report.
+`missing_inputs` lists the entities the alert reads that are unavailable,
+unknown, or don't exist. For a template it's as far as Home Assistant records
+what the template read: it can be empty (an error or a result that isn't true or
+false, with every entity present; or a filter over a whole domain, such as
+`states.sensor | …`), and an entity the template didn't reach (after an error,
+or past an `and` that short-circuited) is listed once it's read. A firing alert
+rides out missing data for its grace period (`no_data_grace_until`), then ends
+with reason `no_data`. After a restart, condition alerts show `no_data` until
+their inputs report. Triggers never have missing data.
 
 ## It stopped firing but is still on the card
 

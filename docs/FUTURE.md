@@ -136,3 +136,37 @@ test. The README already shows how to add custom sentences in any language.
 
 Why it's waiting: it's a whole feature, there isn't time for it before 1.4.0,
 and the forms, where most of the words are, are translated already.
+
+## Opt-in strict inputs for templates
+
+*Noted 2026-12-01, from issue #38. Not scheduled.*
+
+A template is judged by its result alone (spec §4.4), so a template using
+`is_state()` or `| float(0)` reads a missing sensor as an ordinary false. An
+alert setting, off by default, could make it stricter: when a template's result
+is clear, but an entity Home Assistant recorded it reading is unavailable or
+unknown, the alert has no data instead.
+
+It can't be exact, which is why it would be opt-in:
+
+- **Short circuits.** `is_state('a', 'on') and is_state('b', 'on')` doesn't read
+  `b` while `a` is off. That's harmless (the result can't depend on `b` then),
+  but it means the setting only sees what each render reached.
+- **Domain-wide filters** (`states.sensor | selectattr(…)`) record only the
+  domain, so their entities can't be checked. Checking every entity in the domain
+  instead would make the alert lack data whenever any one sensor was offline.
+- **Templates that test for missing data on purpose**, such as
+  `is_state('lock.front', 'unavailable')` or `has_value()`, would be turned into
+  no data by the very state they look for. The setting would have to be off for
+  those, and the form would have to say so.
+- It would follow the entities read on every render, not only while there's no
+  data, as `sources._TrackedTemplateSource` does now.
+
+Where it would apply: the template kind, the extra condition, on/off template
+sides, and threshold templates. It needs a form field, stored data and the import
+schema, the skill, and tests of each of the cases above.
+
+Why it's waiting: the documented idioms (`| float` without a default,
+`has_value()` with an explicit `none`) cover most needs, and nobody has asked
+for it yet. Alert2's author is considering a `missing_data_policy` of their own
+(issue #38), which may be worth comparing first.
