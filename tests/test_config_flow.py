@@ -1879,3 +1879,43 @@ async def test_latching(hass: HomeAssistant, setup_alerts: SetupAlerts) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     garage = next(s for s in entry.subentries.values() if s.title == "Garage Door Open")
     assert "latching" not in garage.data
+
+
+def _selector_config(schema: dict, key: str) -> dict[str, Any]:
+    (selector,) = [value for name, value in schema.items() if str(name) == key]
+    return selector.config
+
+
+async def test_list_fields_are_translated(
+    hass: HomeAssistant, setup_alerts: SetupAlerts
+) -> None:
+    """List fields are labelled from the translations, by translation key. Their
+    dropdowns' options are labelled here, in Home Assistant's language, since the
+    frontend's dialog for a list item doesn't translate them."""
+    hass.config.language = "it"
+    entry = await setup_alerts()
+
+    group = (await _start_group(hass, entry))["data_schema"].schema
+    actions = _selector_config(group, "actions")
+    assert actions["translation_key"] == "actions"
+    assert "label" not in actions["fields"]["show_icon"]
+    mobile = actions["fields"]["mobile"]["selector"].config
+    assert mobile["translation_key"] == "mobile"
+    assert mobile["options"][0] == {
+        "value": "automatic",
+        "label": "Automatico (per notify.mobile_app_*)",
+    }
+
+    alert = (await _start(hass, entry, "state"))["data_schema"].schema
+    supersedes = _selector_config(
+        alert["supersession"].schema.schema, "supersedes"
+    )
+    assert supersedes["translation_key"] == "supersedes"
+    propagation = supersedes["fields"]["propagation"]["selector"].config
+    assert [option["label"] for option in propagation["options"]] == [
+        "Non fare nulla a questo avviso",
+        "Riconosci questo avviso",
+        "Posticipa questo avviso",
+    ]
+    buttons = _selector_config(alert["notifications"].schema.schema, "buttons")
+    assert buttons["translation_key"] == "buttons"

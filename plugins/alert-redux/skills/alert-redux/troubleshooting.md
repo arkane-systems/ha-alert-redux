@@ -86,6 +86,7 @@ rewrites references to it; deleting an alert doesn't.
 | `not_manual` | `fire` or `dismiss` on an alert that isn't manual. |
 | `not_acknowledgeable` | `ack` or `snooze` on an unacknowledgeable alert. |
 | `not_firing` | A proxy switch turned on, or a proxy snooze button pressed, while its alert isn't firing. |
+| `proxy_without_alert` | A proxy switch or snooze button used while its alert is gone, e.g. just deleted. |
 | `suspend_in_past` | `suspend` with `until` in the past. |
 | `no_such_button` | `press_button` with a label the alert has no button for. |
 | `not_generator` | `refresh_generator` on something that isn't a generator sensor. |

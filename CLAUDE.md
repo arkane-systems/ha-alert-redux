@@ -248,6 +248,13 @@ recorded in its section and the decision log, tagged with the release it's in.
     `[%key:...%]` references resolved to literal text. Edit `strings.json`, then
     regenerate `en.json` with `resolve()` from `tests/test_translations.py`, whose
     `test_en_matches_strings` fails if they drift.
+  - `translations/it.json` — Italian (spec §12.5), kept by hand and fully
+    resolved like `en.json`. **Any change to an English string changes it too**,
+    in the same change: `test_translation_matches_en` fails when its strings or
+    placeholders differ from `en.json`'s. Write new Italian in the existing
+    file's terms (*avviso*, *riconoscere*, *posticipare*, *soppiantare*,
+    *modello*, *attivazione*, …). The cards and Alert Redux's own text
+    (messages, buttons, logbook) are still English (docs/FUTURE.md).
   - `brand/icon.png`, `brand/icon@2x.png` — integration icon (256 and 512 px),
     rendered from `assets/alert-redux-icon.svg`.
 - **`frontend/`** — card source (TypeScript + Lit), bundled with esbuild.

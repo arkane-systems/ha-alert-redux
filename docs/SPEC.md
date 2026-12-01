@@ -1747,6 +1747,36 @@ To make sure it gets fixed:
   every configuration change, and whenever an alert entity is added, removed,
   or renamed.
 
+### 12.5 Translations
+
+[Decided with the user, 1.4.0; issue #46]
+
+- Everything Home Assistant translates for an integration is translatable: the
+  forms (configuration, options, and subentries), the actions, errors, Repairs
+  issues, entity names and states, and selector options. English is
+  `strings.json`, resolved into `translations/en.json`; other languages are
+  `translations/<language>.json`, kept by hand. **Italian** is the first, in
+  1.4.0, written with an AI model rather than by a native speaker, and open to
+  corrections.
+- A translation has exactly `en.json`'s strings, each with the same
+  placeholders (`tests/test_translations.py`), so a change to an English string
+  updates every translation in the same change.
+- **List fields** (notification buttons, notifier group members, supersession
+  relationships) are labelled through their object selector's `translation_key`
+  (`selector.<key>.fields`), not inline English. The dropdowns inside them are
+  labelled by the flow, in Home Assistant's language
+  (`hass.config.language`), because the frontend's dialog for one list item
+  doesn't translate selector options; so those follow the server's language,
+  not the user's profile. The admin card's create and edit dialog (§13.2) passes
+  the selector translations to its form, as Home Assistant's own flow dialog
+  does.
+- **Still English**, until the i18n infrastructure is built (1.5.0, see
+  `docs/FUTURE.md`): the text Alert Redux makes itself (the default messages
+  and `duration`, the throttling and quiet-hours summaries, the notification
+  buttons' labels, the logbook entries, the browser-refresh notification, and
+  import problems), and both cards. Voice commands stay English (§14.1), with
+  custom sentences for other languages.
+
 ## 13. Cards
 
 ### 13.1 Main card (`alert-redux-card`)
@@ -1869,7 +1899,7 @@ To make sure it gets fixed:
   been firing. A firing alert in its no-data grace period (§4.4) gets a "No data"
   badge. Clicking the icon or name opens the entity's more-info dialog. Alerts of
   the same priority and acknowledgement are ordered newest first.
-- [Decided, phase 3] The card's text is English for now.
+- [Decided, phase 3] The card's text is English for now (§12.5).
 - **Icon** [Decided]: a priority-coloured warning triangle with a circling arrow, on a
   deep indigo (`#26305A`) tile. Master SVG: `assets/alert-redux-icon.svg`.
 
@@ -2548,6 +2578,8 @@ Decisions with their reasons, in the order they were made.
 | Notification titles are templates per notification; an empty reminder title is the on title's, an empty done title the name (1.4.0, issue #35) | A done notification titled with the firing's title read as firing; reminders repeat the on notification, so they share its title unless given their own [§9.5]. |
 | The alert form's notification sections are split into three, kept together (1.4.0, issue #35) | One section was getting too long with the titles; related sections stay together, alphabetical only between unrelated ones [§12.1]. |
 | Showing the alert's icon is a per-member setting, off by default (1.4.0, issue #41) | `notification_icon` is the status bar icon on Android but makes a communication notification on iOS, and a group can hold both kinds of phone; opt-in changes nothing on upgrade [§9.3]. |
+| Forms, actions, errors, and Repairs issues are translated; Italian first, by hand-kept file (1.4.0, issue #46) | Home Assistant already translates these, so a language costs only its file; a test keeps each translation in step with English. The cards and Alert Redux's own text need i18n infrastructure first, which waits for 1.5.0 [§12.5]. |
+| List fields' dropdowns are labelled in the server's language (1.4.0, issue #46) | The frontend's dialog for one list item doesn't translate selector options, so the flow labels them itself [§12.5]. |
 | Update entities can be generator targets, whatever their category (1.4.0, issue #45) | HA files an update entity that can install under configuration, which left most of them out; an update is a status, not a setting. Other configuration entities stay out, so label and area matches don't pull in device settings [§12.3]. |
 | The Alert2 converter reads Alert2's store, best effort, at one version only (1.4.0, issue #40) | Alert2 can't export its UI alerts, and copying them one by one is a real gap for people moving over; the store is internal to Alert2, so a version it wasn't written for is refused, and later changes aren't promised [§20, phase 14]. |
 

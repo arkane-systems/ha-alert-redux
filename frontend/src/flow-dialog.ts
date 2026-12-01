@@ -226,6 +226,7 @@ export class AlertReduxFlowDialog extends LitElement {
           .error=${errors}
           .computeLabel=${this._label(step)}
           .computeHelper=${this._helper(step)}
+          .localizeValue=${(key: string) => this.hass?.localize?.(`component.${DOMAIN}.selector.${key}`) ?? ""}
           .computeError=${(error: string) => this._t(`error.${error}`) || error}
           @value-changed=${(event: CustomEvent) => (this._data = event.detail.value)}
         ></ha-form>`;
