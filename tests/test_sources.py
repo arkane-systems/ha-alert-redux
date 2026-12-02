@@ -177,9 +177,11 @@ async def test_missing_inputs_stay_current(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
     assert recorder.last == (False, [])
 
-    # With data, the inputs aren't followed.
+    # With data, the inputs aren't followed. (On older HA, listeners hear of
+    # a state change a loop turn later, so let each change be heard.)
     count = len(recorder.results)
     hass.states.async_set(b, "unknown")
+    await hass.async_block_till_done()
     hass.states.async_set(b, "1")
     await hass.async_block_till_done()
     assert recorder.results[count:] == [(None, [b]), (False, [])]
