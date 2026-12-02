@@ -286,7 +286,8 @@ message variables), `target` (text), `mobile` (`automatic`, `all`, `no_buttons`,
 `notify.mobile_app_*` only), `keep_on_ack`, `clear_when_ended`, `quiet_data`, and
 `show_icon` (send the alert's `mdi:` icon as the mobile app's `notification_icon`:
 Android's status bar icon, but on iOS a communication notification with the title
-as the sender; off by default, so set it only on Android phones' members unless
+as the sender, which replaces an earlier notification with the same title, even
+another alert's; off by default, so set it only on Android phones' members unless
 asked).
 
 A group needs at least one member.
