@@ -2607,6 +2607,7 @@ Decisions with their reasons, in the order they were made.
 | A template's missing inputs stay current while it has no data (1.4.0, issue #38) | HA reports only changed results, and two errors are the same result, so the list went stale; following the read entities while there's no data keeps it right [§4.4]. |
 | Update entities can be generator targets, whatever their category (1.4.0, issue #45) | HA files an update entity that can install under configuration, which left most of them out; an update is a status, not a setting. Other configuration entities stay out, so label and area matches don't pull in device settings [§12.3]. |
 | The Alert2 converter reads Alert2's store, best effort, at one version only (1.4.0, issue #40) | Alert2 can't export its UI alerts, and copying them one by one is a real gap for people moving over; the store is internal to Alert2, so a version it wasn't written for is refused, and later changes aren't promised [§20, phase 14]. |
+| The issue work after 1.3.1 is 1.4.0, released with HA 2026.12 | It adds features (notification titles, the alert's icon, Italian, the Alert2 store converter, button variables), so a minor version; releases after the phase plan are timed with HA's [§20]. |
 
 ## 20. Phase plan
 
