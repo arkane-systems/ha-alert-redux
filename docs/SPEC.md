@@ -675,6 +675,9 @@ A group has:
   status bar icon (in place of Home Assistant's), but iOS makes the notification a
   *communication notification*, with the icon as the sender's picture and the
   title as the sender's name.
+  - Found in the 1.4.0 soak: on iOS, a communication notification replaces an
+    earlier one with the same title, even another alert's, instead of appearing
+    beside it. The help text says so; it's iOS's behaviour, not worked around.
   - The icon is the alert's own, or else its priority's default, so there always
     is one. Only Material Design icons (`mdi:`) are sent: the app shows none at all
     for a name it doesn't know, which is worse than its default.

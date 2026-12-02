@@ -697,6 +697,8 @@ uses it differently on each platform:
   Assistant icon.
 - **iOS** makes the notification a *communication notification*, as if from a
   person: the icon is the sender's picture, and the title is the sender's name.
+  A new notification then replaces an earlier one with the same title, even
+  another alert's, instead of appearing beside it.
 
 So a group with an Android phone and an iPhone can turn it on for the Android
 phone's member only. Only Material Design icons (`mdi:…`) are sent, since the app
