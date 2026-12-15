@@ -111,11 +111,23 @@ function firesWhen(d: Definition, generator: boolean): string[] {
       break;
     }
     case "on_off": {
-      for (const side of ["on", "off"] as const) {
-        const parts: string[] = [];
-        if (d[`${side}_template`]) parts.push(`template ${oneLine(d[`${side}_template`])}`);
-        if (d[`${side}_triggers`]) parts.push(`triggers ${triggersText(d[`${side}_triggers`])}`);
-        lines.push(`Turns ${side} on: ${parts.join(" and ")}`);
+      // Each side is a template, triggers, or both: then a trigger counts while
+      // the template is true (spec §4.1).
+      for (const [side, verb] of [
+        ["on", "Turns on"],
+        ["off", "Turns off"],
+      ] as const) {
+        const template = d[`${side}_template`] ? oneLine(d[`${side}_template`]) : "";
+        const triggers = d[`${side}_triggers`] ? triggersText(d[`${side}_triggers`]) : "";
+        if (triggers && template) {
+          lines.push(
+            `${verb} when one of these fires while this template is true (${template}): ${triggers}`,
+          );
+        } else if (triggers) {
+          lines.push(`${verb} when one of these fires: ${triggers}`);
+        } else if (template) {
+          lines.push(`${verb} when this template becomes true: ${template}`);
+        }
       }
       break;
     }
