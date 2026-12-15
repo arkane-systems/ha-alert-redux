@@ -8,6 +8,7 @@ import {
   collectAlerts,
   collectGenerators,
   compareName,
+  generatorName,
   isAlertEntity,
   isFiring,
   isGeneratorSensor,
@@ -616,8 +617,7 @@ export class AlertReduxAdminCard extends LitElement {
 
   private _generatorName(alert: Alert): string {
     const sensor = alert.generatedBy ? this.hass?.states[alert.generatedBy] : undefined;
-    const name = String(sensor?.attributes.friendly_name ?? alert.generatedBy ?? alert.name);
-    return name.replace(/^Alert Redux generator /, "");
+    return generatorName(sensor, alert.generatedBy ?? alert.name);
   }
 
   /** Add an alert or generator: the flow's own first step asks what kind. */

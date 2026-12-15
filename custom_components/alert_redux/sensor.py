@@ -30,6 +30,7 @@ from homeassistant.util import slugify
 
 from .const import (
     ATTR_ALERTS,
+    ATTR_GENERATOR_NAME,
     ATTR_PROBLEMS,
     ATTR_SUPERSEDES,
     ATTR_TARGETS,
@@ -40,6 +41,7 @@ from .const import (
     Priority,
 )
 from .definitions import generator_unique_id
+from .entity_names import translated_name
 from .generators import GeneratorManager
 from .summary import Summary, SummaryCoordinator
 
@@ -167,6 +169,10 @@ class SummarySensor(SensorEntity):
         return attributes
 
 
+# The name's English, for before the translations are loaded.
+_GENERATOR_NAME = "Alert Redux generator {name}"
+
+
 class GeneratorSensor(SensorEntity):
     """A generator: how many alerts it has made, and for which targets."""
 
@@ -185,8 +191,16 @@ class GeneratorSensor(SensorEntity):
         # The spec's entity ID (§12.3), whatever the translated name; the
         # registry keeps it if the generator is renamed.
         self.entity_id = f"sensor.{DOMAIN}_generator_{slugify(generator.name)}"
-        # Named directly, not translated: it follows the generator's name.
-        self._attr_name = _generator_sensor_name(generator.name)
+        self._generator_name = generator.name
+
+    @property
+    def name(self) -> str:
+        """Return "Alert Redux generator" and the generator's name, in Home
+        Assistant's language. It follows the generator's renames, which a
+        translation's placeholders wouldn't (entity_names.py)."""
+        return translated_name(
+            self, "generator", _GENERATOR_NAME, name=self._generator_name
+        )
 
     async def async_added_to_hass(self) -> None:
         """Follow the generator, and let its alerts show this sensor as their
@@ -202,7 +216,7 @@ class GeneratorSensor(SensorEntity):
     @callback
     def _async_changed(self) -> None:
         if (generator := self._manager.generators.get(self._subentry_id)) is not None:
-            self._attr_name = _generator_sensor_name(generator.name)
+            self._generator_name = generator.name
         self.async_write_ha_state()
 
     @property
@@ -218,6 +232,7 @@ class GeneratorSensor(SensorEntity):
         if (generator := self._manager.generators.get(self._subentry_id)) is None:
             return None
         return {
+            ATTR_GENERATOR_NAME: generator.name,
             ATTR_TARGETS: generator.targets,
             ATTR_ALERTS: sorted(
                 entity.entity_id
@@ -227,7 +242,3 @@ class GeneratorSensor(SensorEntity):
             ATTR_SUPERSEDES: self._manager.supersedes(self._subentry_id),
             ATTR_PROBLEMS: list(generator.problems),
         }
-
-
-def _generator_sensor_name(name: str) -> str:
-    return f"Alert Redux generator {name}"

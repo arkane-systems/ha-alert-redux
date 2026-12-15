@@ -1643,8 +1643,8 @@ doesn't allow editing them individually.
   part of the declaration.
 - **Generators are entities** [Decided], e.g.
   `sensor.alert_redux_generator_<name>`. State: the number of alerts generated.
-  Attributes: the matching targets, the generated alert IDs, the generator's
-  supersession links, and any problems (e.g. a target whose alert couldn't be
+  Attributes: the generator's name, the matching targets, the generated alert
+  IDs, the generator's supersession links, and any problems (e.g. a target whose alert couldn't be
   created).
 - **Refresh action** [Decided]: `alert_redux.refresh_generator` re-evaluates a
   generator's targets immediately. It's for debugging; generators normally refresh
@@ -1699,9 +1699,11 @@ doesn't allow editing them individually.
     record, and has no data meanwhile (§4.4). Set up while HA is running (a first
     install, or a reload), generators remove alerts straight away.
   - **The generator's sensor** is `sensor.alert_redux_generator_<name>`, named
-    "Alert Redux generator <name>". It has no device and no label (§11.5).
-    Attributes: `targets`, `alerts` (entity IDs), and `problems`; the two lists
-    are kept out of the recorder.
+    "Alert Redux generator <name>" in Home Assistant's language (§12.5), and
+    following the generator's renames. It has no device and no label (§11.5).
+    Attributes: `generator_name` (the generator's own name, so the cards needn't
+    take it out of a translated one; 1.5.0), `targets`, `alerts` (entity IDs),
+    and `problems`; the two lists are kept out of the recorder.
   - Generated alerts get the alerts label (§11.5) and restore their state (§15.1)
     like any other. Their stored records say which generator and target they
     belong to, so a restart doesn't take them for deleted alerts.
@@ -1793,8 +1795,13 @@ To make sure it gets fixed:
   not the user's profile. The admin card's create and edit dialog (§13.2) passes
   the selector translations to its form, as Home Assistant's own flow dialog
   does.
+- **Entity names that follow a rename** (the proxy snooze button, the
+  generator's sensor) are translated too (1.5.0), but not through
+  `translation_placeholders`, which Home Assistant fills in only once: they
+  look up their pattern in the platform's loaded translations, as Home
+  Assistant's own naming does (`entity_names.py`), so a rename still shows.
 - **Still English**, until the i18n infrastructure is built (1.5.0, see
-  `docs/FUTURE.md`): the text Alert Redux makes itself (the default messages
+  `docs/i18n/plan.md`): the text Alert Redux makes itself (the default messages
   and `duration`, the throttling and quiet-hours summaries, the notification
   buttons' labels, the logbook entries, the browser-refresh notification, and
   import problems), and both cards. Voice commands stay English (§14.1), with
@@ -2199,10 +2206,13 @@ on.
 **The proxies themselves.**
 
 - They're a `switch` with the alert's exact name and a `button` named "Snooze
-  *name*", both following the alert's renames. Their entity IDs come from those
-  names when they're created (`switch.workshop_door_left_open`,
-  `button.snooze_workshop_door_left_open`), and then stay put, as an alert's do
-  (§12.2).
+  *name*" (in Home Assistant's language, §12.5), both following the alert's
+  renames. Their entity IDs come from those names when they're created
+  (`switch.workshop_door_left_open`, `button.snooze_workshop_door_left_open`),
+  and then stay put, as an alert's do (§12.2). The button's entity ID is made in
+  the language Home Assistant makes entity IDs in, as its own entities' are:
+  the server's for most languages using the Latin alphabet (Italian gives
+  `button.posticipa_…`), English otherwise. [1.5.0]
 - They have no device (§11.5, "Why not a device").
 - They copy the alert's area and labels (§11.6), but aren't given the alerts
   label (§11.5).
@@ -2607,6 +2617,7 @@ Decisions with their reasons, in the order they were made.
 | A template's missing inputs stay current while it has no data (1.4.0, issue #38) | HA reports only changed results, and two errors are the same result, so the list went stale; following the read entities while there's no data keeps it right [§4.4]. |
 | Update entities can be generator targets, whatever their category (1.4.0, issue #45) | HA files an update entity that can install under configuration, which left most of them out; an update is a status, not a setting. Other configuration entities stay out, so label and area matches don't pull in device settings [§12.3]. |
 | The Alert2 converter reads Alert2's store, best effort, at one version only (1.4.0, issue #40) | Alert2 can't export its UI alerts, and copying them one by one is a real gap for people moving over; the store is internal to Alert2, so a version it wasn't written for is refused, and later changes aren't promised [§20, phase 14]. |
+| Names that follow a rename are translated by looking up their pattern, not with translation placeholders (1.5.0) | HA computes a `translation_key` name once and caches it, so placeholders can't follow the proxy button's or generator sensor's renames; reading the pattern from the platform's loaded translations gives the same name, and the entity ID in HA's entity-ID language, as HA's own naming. The generator sensor gains `generator_name`, so the cards stop taking an English prefix off a translated name [§12.3, §12.5, §14.2]. |
 | The issue work after 1.3.1 is 1.4.0, released with HA 2026.12 | It adds features (notification titles, the alert's icon, Italian, the Alert2 store converter, button variables), so a minor version; releases after the phase plan are timed with HA's [§20]. |
 
 ## 20. Phase plan

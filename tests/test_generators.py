@@ -154,6 +154,7 @@ async def test_one_alert_per_target(
     sensor = hass.states.get(SENSOR)
     assert sensor.state == "2"
     assert sensor.name == "Alert Redux generator Unlocked"
+    assert sensor.attributes["generator_name"] == "Unlocked"
     assert sensor.attributes["targets"] == [BACK, FRONT]
     assert sensor.attributes["alerts"] == [BACK_ALERT, FRONT_ALERT]
     assert sensor.attributes["problems"] == []
@@ -479,7 +480,25 @@ async def test_generator_edited(hass: HomeAssistant, setup_alerts: SetupAlerts) 
     assert hass.states.get(BACK_ALERT) is None
     sensor = hass.states.get(SENSOR)
     assert sensor.name == "Alert Redux generator Insecure"
+    assert sensor.attributes["generator_name"] == "Insecure"
     assert sensor.state == "1"
+
+
+async def test_generator_sensor_translated(
+    hass: HomeAssistant, setup_alerts: SetupAlerts
+) -> None:
+    """The generator's sensor is named in Home Assistant's language, and follows
+    the generator's renames; its entity ID stays the spec's."""
+    hass.config.language = "it"
+    _lock(hass, FRONT, "unlocked")
+    entry = await setup_alerts(_unlocked())
+    assert hass.states.get(SENSOR).name == "Generatore Alert Redux Unlocked"
+    subentry = entry.subentries["gen"]
+    hass.config_entries.async_update_subentry(entry, subentry, title="Insecure")
+    await hass.async_block_till_done()
+    sensor = hass.states.get(SENSOR)
+    assert sensor.name == "Generatore Alert Redux Insecure"
+    assert sensor.attributes["generator_name"] == "Insecure"
 
 
 async def test_generator_deleted(

@@ -227,6 +227,10 @@ recorded in its section and the decision log, tagged with the release it's in.
   - `store.py` — `AlertStore`, the single persistent `Store` (no `RestoreEntity`);
     also remembers the card version the user was last told to refresh for, and the
     alerts label's ID.
+  - `entity_names.py` — `translated_name`: the names that follow a rename (the
+    proxy snooze button, the generator sensor), from the platform's loaded
+    translations, in HA's language (or, for an entity ID, HA's entity-ID
+    language). Translation placeholders can't do it: HA caches the name.
   - `labels.py` — the "Alert Redux" label: created once; each alert is given it
     once, tracked by `labelled` in its stored record; never forced back.
     **Don't give alert entities a device**: since HA 2026.4 the device name is

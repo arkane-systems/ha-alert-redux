@@ -113,7 +113,17 @@ export interface Generator {
   alerts: string[];
 }
 
-const GENERATOR_PREFIX = "Alert Redux generator ";
+/**
+ * A generator's own name, from its sensor's generator_name attribute (1.5.0 on).
+ * The sensor's name is translated, so before then it's the English name with its
+ * prefix taken off.
+ */
+export function generatorName(entity: HassEntity | undefined, fallback: string): string {
+  const name = toText(entity?.attributes.generator_name);
+  if (name) return name;
+  const shown = toText(entity?.attributes.friendly_name);
+  return shown ? shown.replace(/^Alert Redux generator /, "") : fallback;
+}
 
 /**
  * Whether an entity is a generator's sensor: one of ours with the targets and
@@ -135,10 +145,7 @@ export const collectGenerators = (hass: HomeAssistant): Generator[] =>
     .filter((entity) => isGeneratorSensor(hass, entity))
     .map((entity) => ({
       entityId: entity.entity_id,
-      name: (toText(entity.attributes.friendly_name) ?? entity.entity_id).replace(
-        GENERATOR_PREFIX,
-        "",
-      ),
+      name: generatorName(entity, entity.entity_id),
       alerts: textList(entity.attributes.alerts),
     }));
 

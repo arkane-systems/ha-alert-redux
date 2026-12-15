@@ -22,6 +22,7 @@ from .const import (
     DOMAIN,
     SERVICE_SNOOZE,
 )
+from .entity_names import translated_name
 from .proxies import PROXY_SNOOZE, ProxyEntity
 
 
@@ -34,6 +35,10 @@ async def async_setup_entry(
     )
 
 
+# The name's English, for before the translations are loaded.
+_NAME = "Snooze {name}"
+
+
 class ProxySnoozeButton(ProxyEntity, ButtonEntity):
     """Snoozes the alert for its snooze button duration."""
 
@@ -42,8 +47,15 @@ class ProxySnoozeButton(ProxyEntity, ButtonEntity):
 
     @property
     def name(self) -> str:
-        """Return "Snooze" and the alert's name."""
-        return f"Snooze {self.alert_name}"
+        """Return "Snooze" and the alert's name, in Home Assistant's language."""
+        return translated_name(self, "snooze", _NAME, name=self.alert_name)
+
+    @property
+    def suggested_object_id(self) -> str:
+        """Return the name in the language Home Assistant makes entity IDs in."""
+        return translated_name(
+            self, "snooze", _NAME, object_id=True, name=self.alert_name
+        )
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

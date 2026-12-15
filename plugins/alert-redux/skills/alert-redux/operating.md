@@ -118,7 +118,7 @@ By kind:
   and `event_data`.
 
 Generator sensors (`sensor.alert_redux_generator_<name>`): the number of alerts,
-with `targets`, `alerts`, and `problems`.
+with `generator_name`, `targets`, `alerts`, and `problems`.
 
 ## Events
 

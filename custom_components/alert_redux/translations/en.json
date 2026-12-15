@@ -3697,6 +3697,14 @@
       },
       "disabled": {
         "name": "Alert Redux disabled"
+      },
+      "generator": {
+        "name": "Alert Redux generator {name}"
+      }
+    },
+    "button": {
+      "snooze": {
+        "name": "Snooze {name}"
       }
     }
   },
