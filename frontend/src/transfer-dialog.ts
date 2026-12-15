@@ -2,6 +2,7 @@ import { dump, load } from "js-yaml";
 import { LitElement, css, html, nothing } from "lit";
 
 import { describe, type Definition } from "./describe";
+import { actionErrorText } from "./errors";
 import "./dialog";
 import { sharedStyles } from "./styles";
 import type { HomeAssistant } from "./types";
@@ -271,7 +272,7 @@ export class AlertReduxTransferDialog extends LitElement {
         ...(file.generators ?? []).map((definition) => describe(definition, true)),
       ].join("\n\n");
     } catch (err) {
-      this._error = messageOf(err);
+      this._error = await actionErrorText(this.hass, err);
     } finally {
       this._busy = false;
     }
@@ -320,7 +321,7 @@ export class AlertReduxTransferDialog extends LitElement {
       );
       this._result = this._resultText((result?.response ?? {}) as Record<string, unknown>, dryRun);
     } catch (err) {
-      this._error = messageOf(err);
+      this._error = await actionErrorText(this.hass, err);
     } finally {
       this._busy = false;
     }

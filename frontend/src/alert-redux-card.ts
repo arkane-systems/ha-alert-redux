@@ -614,10 +614,8 @@ export class AlertReduxCard extends LitElement {
         entity_id: alert.entityId,
         ...data,
       });
-    } catch (err) {
-      this._fire("hass-notification", {
-        message: (err as { message?: string } | undefined)?.message ?? String(err),
-      });
+    } catch {
+      // Home Assistant has already shown the error, in the user's language.
     } finally {
       const busy = new Set(this._busy);
       busy.delete(alert.entityId);
