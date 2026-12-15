@@ -44,9 +44,9 @@ time, each ending with tests, a run in real HA, green CI, and a release (`0.N.0`
   (mostly newer HA APIs waiting on the minimum version), with what each would
   need. Add to it when deferring one; remove an entry when it's taken up.
 - `docs/i18n/` is the internationalization work (1.5.0, issue #46): `plan.md`,
-  the draft plan and its open decisions, and the string maps it was built from
-  (`strings-map.md`, with `backend-detail.md` and `cards-detail.md`). Once the
-  decisions are made, the plan goes into the spec.
+  the plan and its decisions, and the string maps it was built from
+  (`strings-map.md`, with `backend-detail.md` and `cards-detail.md`). The plan
+  goes into the spec as its phases are built.
 
 ### After the phase plan
 

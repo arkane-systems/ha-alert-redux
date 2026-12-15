@@ -137,6 +137,36 @@ test. The README already shows how to add custom sentences in any language.
 Why it's waiting: it's a whole feature, there isn't time for it before 1.4.0,
 and the forms, where most of the words are, are translated already.
 
+*Update 2026-12-15:* planned in detail in `docs/i18n/plan.md`, with the
+decisions made (Babel for plurals, durations, dates, and lists; partial
+translations allowed; card phrases served by the backend; 1.5.0 pre-releases
+per phase). This entry comes out when phase 16 starts.
+
+## Babel's gaps for Chinese and Arabic
+
+*Found 2026-12-15, trying Babel 2.18.0 for the internationalization plan
+(`docs/i18n/plan.md`). Needed only when someone asks for one of these
+languages.*
+
+The backend's durations and lists come from Babel (plan decision D8). Two of
+its outputs are wrong, in languages we don't have yet:
+
+- **Chinese** (`zh`, `zh-Hans`, `zh-Hans-CN`, …) has no long-form duration
+  units in Babel's data. `format_unit(5, "duration-minute", length="long",
+  locale="zh")` gives "5 duration-minute"; `length="short"` gives "5分钟".
+  Babel doesn't fall back between lengths. The workaround is to fall back to
+  the short form ourselves when the long one comes back as the unit's code.
+- **Arabic** two-item lists repeat the second item:
+  `format_list(["X", "Y"], style="unit-narrow", locale="ar")` gives
+  "X وY وY". Lists of three ("X وY وZ") are right. The workaround is to join
+  two items with the language's two-item pattern ourselves.
+
+Why it's waiting: we add languages on request or when someone sends one, and
+nobody has asked for these yet. Babel may fix both first (the user is
+reporting them upstream). When a Chinese or Arabic phrase file arrives, check
+these again with the Babel version then current, and work around whatever is
+still wrong, with a test.
+
 ## Opt-in strict inputs for templates
 
 *Noted 2026-12-01, from issue #38. Not scheduled.*
