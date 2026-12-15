@@ -3,7 +3,7 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import {
   KIND_NAMES,
   PRIORITIES,
-  PRIORITY_NAMES,
+  priorityName,
   STATE_NAMES,
   collectAlerts,
   collectGenerators,
@@ -391,7 +391,7 @@ export class AlertReduxAdminCard extends LitElement {
       const total = alerts.filter((alert) => alert.priority === priority).length;
       return html`
         <div class="section-title p-${priority}">
-          <span class="dot"></span>${PRIORITY_NAMES[priority]} (${total})
+          <span class="dot"></span>${priorityName(this.hass, priority)} (${total})
         </div>
         <div class="group">${group.map((alert) => this._renderRow(alert))}</div>
       `;
