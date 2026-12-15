@@ -1,8 +1,8 @@
 # Internationalization: the plan
 
 *Drafted 2026-12-15 from `docs/FUTURE.md` ("Translating everything", issue #46,
-milestone 1.5.0) and the three string maps beside this file. Decisions D1–D8
-were made with the user the same day (below); D9 is still open. This is the
+milestone 1.5.0) and the three string maps beside this file. Decisions D1–D9
+were made with the user the same day (below). This is the
 working plan until it goes into the spec (§12.5, the decision log §19, and the
 phase plan §20). Then the FUTURE.md entry comes out, and this file is kept only
 as background, like `spec-notes.md`.*
@@ -192,7 +192,8 @@ none of the new machinery. Each is an ordinary issue-sized PR:
 
 - `phrases.py`: loading `phrases/*.json` once (in the executor), the fallback
   chain, and the Babel calls (plural category, duration, "… ago", lists, clock
-  time), with the language's Babel data loaded in the executor. HA-free apart
+  time, always 24-hour, D9), with the language's Babel data loaded in the
+  executor. HA-free apart
   from the loader.
 - `phrases/en.json` (`backend` section), with every string from sections 1 and
   2 of `strings-map.md` moved into it:
@@ -316,15 +317,12 @@ Made with the user on 2026-12-15:
 - **D8. Babel**, with a minimum version rather than an exact pin. Workarounds
   for Babel's known gaps wait until someone asks for a language that needs
   them.
-
-Still open:
-
 - **D9. Clock times in what the backend writes** (the quiet-hours summary, the
-  logbook). The server doesn't know any user's 12- or 24-hour preference.
-  Either 24-hour in every language (the `Hm` skeleton: today's English
-  unchanged, and most other languages' own style anyway), or each language's
-  own default (English becomes "2:05 PM"). *Recommended: 24-hour everywhere*,
-  since it keeps English output unchanged.
+  logbook) are **24-hour in every language**, with Babel's `Hm` / `EHm`
+  skeletons. The server can't know any reader's 12- or 24-hour preference;
+  this keeps today's English unchanged ("14:05"), and it's most other
+  languages' own style anyway. The cards follow each user's HA setting
+  instead.
 
 ## Left as they are
 
