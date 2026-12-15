@@ -22,6 +22,9 @@ const TITLES: Record<Mode, string> = {
   import: "Import definitions",
 };
 
+/** The copy shortcut, for when the text could only be selected. */
+const COPY_KEYS = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘C" : "Ctrl+C";
+
 const messageOf = (err: unknown): string =>
   (err as { message?: string } | undefined)?.message ?? String(err);
 
@@ -280,7 +283,7 @@ export class AlertReduxTransferDialog extends LitElement {
 
   private _copy = async (): Promise<void> => {
     const field = this.renderRoot.querySelector<HTMLTextAreaElement>("textarea");
-    this._note = (await copyText(this._text(), field)) ? "Copied" : "Press Ctrl+C to copy";
+    this._note = (await copyText(this._text(), field)) ? "Copied" : `Press ${COPY_KEYS} to copy`;
     window.setTimeout(() => (this._note = undefined), 2000);
   };
 
