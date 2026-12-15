@@ -180,6 +180,10 @@ none of the new machinery. Each is an ordinary issue-sized PR:
    IDs don't move: the generator sensor's is set explicitly, and existing
    proxies keep theirs in the registry.
 4. **The admin card's editor** has no labels for `title` and `page_size`.
+   (Checked in HA's `hui-form-editor`: with no label of the card's own, it
+   falls back to HA's translated generic label, "Title", and then to the
+   field's name, "Page size". So `page_size` needed a clearer label and a
+   helper, not a missing name.)
 5. **Small bugs the maps found:** describe.ts writes "Turns on on:" / "Turns off
    on:", and "Press Ctrl+C to copy" is wrong on macOS.
 6. **The edit forms' English placeholders.** These are `{referrers}`'s
@@ -254,6 +258,12 @@ none of the new machinery. Each is an ordinary issue-sized PR:
 - **describe.ts reworked**, not just extracted: one sentence template per line
   of the summary, with named placeholders, so each language orders its own
   sentences; locale decimals instead of `toFixed`.
+- **The visual editors**: `getConfigForm` is static, with no `hass`, but HA
+  calls its `computeLabel` and `computeHelper` with HA's `localize` as the
+  second argument, which can read the frontend's language
+  (`localize("ui.panel.lovelace.editor.card.generic.title")` is one
+  check). The priority options in the main card's editor are built
+  before any of that, so they need another way in.
 - js-yaml's parser messages stay English, after a translated lead-in.
 - The preview page gets `?lang=` (with the pseudo-language), to look at both
   cards in each language, and in languages with long words, for layout.

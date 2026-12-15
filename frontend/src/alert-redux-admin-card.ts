@@ -254,6 +254,13 @@ export class AlertReduxAdminCard extends LitElement {
         { name: "title", selector: { text: {} } },
         { name: "page_size", selector: { number: { min: 1, mode: "box" } } },
       ],
+      // The title takes Home Assistant's own (translated) label.
+      computeLabel: (schema: { name: string }) =>
+        schema.name === "page_size" ? "Alerts per page" : undefined,
+      computeHelper: (schema: { name: string }) =>
+        schema.name === "page_size"
+          ? "The list is paged, by priority, with this many alerts on a page. Leave empty for one page of every alert."
+          : undefined,
     };
   }
 
