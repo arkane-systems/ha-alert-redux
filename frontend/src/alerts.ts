@@ -19,6 +19,23 @@ export const PRIORITY_NAMES: Record<Priority, string> = {
   informational: "Informational",
 };
 
+// The alert entity's translations (strings.json), which the frontend loads for
+// formatEntityState and formatEntityAttributeValue.
+const ALERT_STRINGS = `component.${DOMAIN}.entity.${DOMAIN}.alert`;
+
+/** A priority's name, in the user's language where there's a translation. */
+export function priorityName(hass: HomeAssistant | undefined, priority: Priority): string {
+  return (
+    hass?.localize?.(`${ALERT_STRINGS}.state_attributes.priority.state.${priority}`) ||
+    PRIORITY_NAMES[priority]
+  );
+}
+
+/** A state's name, in the user's language where there's a translation. */
+export function stateName(hass: HomeAssistant | undefined, state: string): string {
+  return hass?.localize?.(`${ALERT_STRINGS}.state.${state}`) || STATE_NAMES[state] || state;
+}
+
 const DEFAULT_ICONS: Record<Priority, string> = {
   emergency: "mdi:alarm-light",
   critical: "mdi:alert-octagon",
@@ -192,7 +209,7 @@ export function compareNoData(a: Alert, b: Alert): number {
   );
 }
 
-/** State names, for a frontend too old to translate them. */
+/** State names, in English: the fallback where there's no translation. */
 export const STATE_NAMES: Record<string, string> = {
   idle: "Idle",
   active: "Active",

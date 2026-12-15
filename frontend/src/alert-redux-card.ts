@@ -4,6 +4,8 @@ import {
   DEFAULT_SNOOZE_DURATIONS,
   PRIORITIES,
   PRIORITY_NAMES,
+  priorityName,
+  stateName,
   asList,
   inScope,
   viewPriorities,
@@ -303,7 +305,7 @@ export class AlertReduxCard extends LitElement {
               aria-pressed=${this._priorities.has(priority) ? "true" : "false"}
               @click=${() => this._togglePriority(priority)}
             >
-              <span class="dot"></span>${PRIORITY_NAMES[priority]}
+              <span class="dot"></span>${priorityName(this.hass, priority)}
             </button>`,
           )
         : nothing}
@@ -368,7 +370,7 @@ export class AlertReduxCard extends LitElement {
           <div class="title">
             <div class="name" @click=${() => this._moreInfo(alert)}>${alert.name}</div>
             <div class="meta">
-              <span>${PRIORITY_NAMES[alert.priority]}</span>
+              <span>${priorityName(this.hass, alert.priority)}</span>
               ${since
                 ? html`<span>·</span>
                     <span title=${since.toLocaleString(language)}
@@ -398,7 +400,7 @@ export class AlertReduxCard extends LitElement {
                     title=${alert.missingInputs.length
                       ? `Missing: ${alert.missingInputs.join(", ")}`
                       : "Waiting for data"}
-                    ><ha-icon icon="mdi:lan-disconnect"></ha-icon>No data</span
+                    ><ha-icon icon="mdi:lan-disconnect"></ha-icon>${stateName(this.hass, "no_data")}</span
                   >`
                 : nothing}
             </div>
@@ -467,7 +469,7 @@ export class AlertReduxCard extends LitElement {
                 title="Remove the acknowledgement"
                 @click=${() => this._call(alert, "unack")}
               >
-                <ha-icon icon="mdi:check-circle"></ha-icon>Acknowledged
+                <ha-icon icon="mdi:check-circle"></ha-icon>${stateName(this.hass, "ack")}
               </button>`
             : html`<button
                 class="primary"
@@ -578,7 +580,8 @@ export class AlertReduxCard extends LitElement {
   private _renderNoData(alerts: Alert[]) {
     return html`
       <div class="section-title">
-        <ha-icon icon="mdi:lan-disconnect"></ha-icon>No data (${alerts.length})
+        <ha-icon icon="mdi:lan-disconnect"></ha-icon>${stateName(this.hass, "no_data")}
+        (${alerts.length})
       </div>
       <div class="no-data">
         ${alerts.map(
