@@ -257,7 +257,8 @@ generator updates the alerts it has made: the labels it adds or removes and the
 area, but not what you set by hand.
 
 Each generator also has a sensor, `sensor.alert_redux_generator_<name>`: the number
-of alerts it has made, with its `targets`, those `alerts`, and any `problems`.
+of alerts it has made, with the generator's name (`generator_name`), its `targets`,
+those `alerts`, and any `problems`.
 `alert_redux.refresh_generator` re-evaluates a generator's targets at once, for
 debugging; they normally follow changes by themselves.
 

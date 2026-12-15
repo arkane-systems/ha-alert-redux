@@ -344,6 +344,7 @@ const GENERATOR: HassEntity = {
   last_changed: ago(0),
   attributes: {
     friendly_name: "Alert Redux generator Battery Low",
+    generator_name: "Battery Low",
     targets: { domains: ["sensor"], device_classes: ["battery"] },
     alerts: ["alert_redux.battery_low"],
     supersedes: [],
@@ -357,6 +358,7 @@ const EMPTY_GENERATOR: HassEntity = {
   last_changed: ago(0),
   attributes: {
     friendly_name: "Alert Redux generator Unlocked Locks",
+    generator_name: "Unlocked Locks",
     targets: { domains: ["lock"] },
     alerts: [],
     supersedes: [],

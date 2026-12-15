@@ -236,6 +236,22 @@ async def test_follows_name_area_and_labels(
     assert hass.states.get(BUTTON).name == "Snooze Kitchen Door"
 
 
+async def test_snooze_button_translated(
+    hass: HomeAssistant, setup_alerts: SetupAlerts
+) -> None:
+    """The snooze button is named in Home Assistant's language, and its entity ID
+    is made in the language Home Assistant makes entity IDs in (Italian's own).
+    It still follows the alert's renames."""
+    hass.config.language = "it"
+    await _setup(hass, setup_alerts)
+    button = "button.posticipa_back_door_open"
+    assert hass.states.get(button).name == "Posticipa Back Door Open"
+    assert hass.states.get(BUTTON) is None
+    er.async_get(hass).async_update_entity(ALERT, name="Kitchen Door")
+    await hass.async_block_till_done()
+    assert hass.states.get(button).name == "Posticipa Kitchen Door"
+
+
 async def test_generated_alerts(hass: HomeAssistant, setup_alerts: SetupAlerts) -> None:
     """A generator's option gives each of its alerts proxies."""
     hass.states.async_set("lock.front_door", "unlocked")

@@ -159,8 +159,9 @@ booleans, off by default; generators take them too, for every alert they make.
 - `proxy_switch`: a `switch` with the alert's name, on while the alert is
   `active`. Turning it off acknowledges the alert; turning it on removes the
   acknowledgement.
-- `proxy_snooze_button`: a `button` named "Snooze" and the alert's name, which
-  snoozes the alert for its `button_snooze_duration` (or the global default).
+- `proxy_snooze_button`: a `button` named "Snooze" and the alert's name (in
+  Home Assistant's language), which snoozes the alert for its
+  `button_snooze_duration` (or the global default).
 
 Turning an option off deletes that proxy. Assist needs no proxies: it has its
 own voice commands (see [operating.md](operating.md)).
@@ -261,7 +262,8 @@ A generator's form is its kind's alert form (`state`, `on_off`, `threshold`,
 
 Generated alerts have entity IDs built from the target and the generator, show
 the generator in `generated_by`, and can't be edited on their own. Each generator
-has a sensor, `sensor.alert_redux_generator_<name>`, with its `targets`, `alerts`,
+has a sensor, `sensor.alert_redux_generator_<name>`, with its `generator_name`
+(the generator's own name; the sensor's name is translated), `targets`, `alerts`,
 and `problems`.
 
 ## Notifier groups
