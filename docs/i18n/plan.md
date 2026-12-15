@@ -320,10 +320,11 @@ Made with the user on 2026-12-15:
 - **D6. The cards' phrases are served by the backend**, not bundled, so a new
   language needs no build step.
 - **D7. Releases:** phases 16 and 17 are 1.5.0 pre-releases, which HACS offers
-  to people who opt in to betas, and phase 18 is 1.5.0. The first pre-release
-  settles the version format (PEP 440's `1.5.0b1` or SemVer's `1.5.0-beta.1`).
-  It has to parse for HA's manifest check, compare correctly in HACS, and match
-  the plugin's version.
+  to people who opt in to betas, and phase 18 is 1.5.0. Pre-releases are
+  SemVer's `1.5.0-beta.N` (tag `v1.5.0-beta.N`), settled at the first one
+  (`1.5.0-beta.1`, the quick wins): it parses for HA's manifest check, orders
+  before 1.5.0 and after the previous beta in HACS, and is a valid plugin
+  version. Soak builds of minor work between phases can be pre-releases too.
 - **D8. Babel**, with a minimum version rather than an exact pin. Workarounds
   for Babel's known gaps wait until someone asks for a language that needs
   them.
