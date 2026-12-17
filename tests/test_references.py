@@ -157,7 +157,7 @@ async def test_reconfigure_lists_referrers(
     for subentry_id, referrers in (
         (
             "open",
-            "Back Door Left Open, Back Door Unacknowledged. Deleting this alert"
+            "Back Door Left Open and Back Door Unacknowledged. Deleting this alert"
             " leaves their references to it broken.",
         ),
         ("left", "none."),

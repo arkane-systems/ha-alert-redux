@@ -8,7 +8,8 @@
 # (the first with the llm tools platform). The venv (.venvs/<version>) gets the
 # Python that HA release needs, every package as it was when the plugin was
 # released (so later releases of HA's dependencies don't break it), and the
-# requirements of HA's voice components, which the voice tests set up.
+# requirements of HA's voice components, which the voice tests set up, and
+# Alert Redux's own requirements at their minimum versions.
 set -euo pipefail
 PLUGIN=$1
 shift
@@ -42,4 +43,9 @@ PY
 )
   uv pip install -q -p "$VENV" --exclude-newer "$WHEN" $REQS
 fi
+# Alert Redux's own requirements, at their floors (the manifest's ">="), so the
+# oldest HA is tested with the oldest versions allowed. Run every time: venvs
+# made before a requirement was added get it too.
+OWN=$(python3 -c "import json; print(' '.join(r.replace('>=', '==') for r in json.load(open('custom_components/alert_redux/manifest.json')).get('requirements', [])))")
+[ -n "$OWN" ] && uv pip install -q -p "$VENV" $OWN
 exec "$VENV/bin/python" -m pytest -p no:cacheprovider "$@"

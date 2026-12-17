@@ -116,7 +116,8 @@ __all__ = [
 
 _LOGGER = logging.getLogger(__name__)
 
-# The built-in fallback, used unless another group is chosen.
+# The built-in fallback, used unless another group is chosen. Its name is the
+# owner's to set (async_configure), in the owner's language.
 FALLBACK_GROUP = GroupConfig("fallback", "Fallback", (PersistentMember(),))
 DEFAULT_RETRY_TIMEOUT = timedelta(minutes=5)
 
@@ -194,6 +195,7 @@ class Notifier:
         )
         self._groups: dict[str, GroupConfig] = {}
         self._fallback_id: str | None = None
+        self._fallback = FALLBACK_GROUP
         self._retry_timeout = DEFAULT_RETRY_TIMEOUT
         # Quiet hours: the global entity and threshold (an urgency).
         self._quiet_entity: str | None = None
@@ -247,10 +249,17 @@ class Notifier:
         retry_timeout: timedelta,
         quiet_entity: str | None = None,
         quiet_threshold: int | None = None,
+        fallback_name: str | None = None,
     ) -> None:
         """Set the fallback group (None for the built-in one), the retry timeout,
-        and the global quiet-hours entity and threshold (None: every urgency)."""
+        the global quiet-hours entity and threshold (None: every urgency), and
+        the built-in fallback's name (None: "Fallback")."""
         self._fallback_id = fallback_group
+        self._fallback = (
+            replace(FALLBACK_GROUP, name=fallback_name)
+            if fallback_name
+            else FALLBACK_GROUP
+        )
         self._retry_timeout = retry_timeout
         self._quiet_entity = quiet_entity
         self._quiet_threshold = quiet_threshold
@@ -320,7 +329,7 @@ class Notifier:
             group := self._groups.get(self._fallback_id)
         ):
             return group
-        return FALLBACK_GROUP
+        return self._fallback
 
     def is_quiet(self, group_id: str) -> bool:
         """Return whether the group is in quiet hours: it's loud, and its

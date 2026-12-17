@@ -21,8 +21,8 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 
 from .const import CONF_ACTION, CONF_LABEL, CONF_REQUIRE_UNLOCK, DATA_ENTITIES, DOMAIN
-from .messages import readable_duration
 from .notifier import Button
+from .phrases import Phrases
 
 if TYPE_CHECKING:
     from .entity import AlertEntity
@@ -47,6 +47,7 @@ def custom_button_key(button: Mapping[str, Any]) -> str:
 
 
 def alert_buttons(
+    phrases: Phrases,
     unique_id: str,
     custom: Sequence[Mapping[str, Any]],
     *,
@@ -67,10 +68,16 @@ def alert_buttons(
     ]
     if acknowledgeable:
         buttons += [
-            Button(_action_id(unique_id, BUTTON_ACK), "Acknowledge"),
+            Button(
+                _action_id(unique_id, BUTTON_ACK),
+                phrases.text("notifications.acknowledge_button"),
+            ),
             Button(
                 _action_id(unique_id, BUTTON_SNOOZE),
-                f"Snooze Alert {readable_duration(snooze.total_seconds())}",
+                phrases.text(
+                    "notifications.snooze_button",
+                    duration=phrases.duration(snooze.total_seconds()),
+                ),
             ),
         ]
     return tuple(buttons)

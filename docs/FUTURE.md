@@ -93,63 +93,14 @@ Why it's waiting: the whole feature needs the phase process, and there isn't
 time for it before 1.4.0. The core alone would only whet people's appetites,
 especially for generators.
 
-## Translating everything: Alert Redux's own text and the cards
-
-*Planned 2026-12-01, from issue #46. Milestone 1.5.0. A whole feature: it goes
-through the phase process, with a real-HA run in another language.*
-
-1.4.0 translates what Home Assistant already translates for an integration
-(spec §12.5), with Italian as the first language. Two layers are still English,
-and each needs its own infrastructure before any language can be added to it.
-
-**Alert Redux's own text**, which `strings.json` can't hold (hassfest allows
-only Home Assistant's own categories):
-
-- the default on, reminder, and done messages and their latched, no-data, and
-  disabled variants (`const.py`), and `readable_duration` (`messages.py`), which
-  is also the `duration` template variable;
-- the throttling summary and its `[Throttling starts]` / `[Throttling ends]`
-  markers, and the quiet-hours summary (`notifications.py`);
-- the notification buttons' labels, *Acknowledge* and *Snooze Alert 1 hour*
-  (`buttons.py`);
-- the logbook entries (`logbook.py`), the browser-refresh notification
-  (`frontend.py`), and the import problems (`portable.py`).
-
-It needs phrase tables per language (for example a JSON file each in the
-package), chosen by `hass.config.language` with English as the fallback, and
-plural and duration rules per language. Things to decide: whether a stored
-setting can pin a language (notifications reach people whose phones may differ
-from the server), whether the markers stay fixed so automations can match them,
-and what changes in the notifier, which must stay free of Alert Redux's text
-(spec §9.1).
-
-**The cards** (roughly 150–200 strings, including the visual editors and
-`describe.ts`, which builds sentences): string tables in the bundle, chosen by
-`hass.locale.language` with English as the fallback, `Intl.PluralRules` for
-plurals, and `describe.ts` reworked so each language can order its own
-sentences. It needs a look on the preview page in each language, and a test
-like `test_translation_matches_en` for the bundle's tables.
-
-**Not planned: voice.** The Assist sentences, spoken replies, spoken durations,
-and name matching are a grammar per language, and need a native speaker to
-test. The README already shows how to add custom sentences in any language.
-
-Why it's waiting: it's a whole feature, there isn't time for it before 1.4.0,
-and the forms, where most of the words are, are translated already.
-
-*Update 2026-12-15:* planned in detail in `docs/i18n/plan.md`, with the
-decisions made (Babel for plurals, durations, dates, and lists; partial
-translations allowed; card phrases served by the backend; 1.5.0 pre-releases
-per phase). This entry comes out when phase 16 starts.
-
 ## Babel's gaps for Chinese and Arabic
 
 *Found 2026-12-15, trying Babel 2.18.0 for the internationalization plan
 (`docs/i18n/plan.md`). Needed only when someone asks for one of these
 languages.*
 
-The backend's durations and lists come from Babel (plan decision D8). Two of
-its outputs are wrong, in languages we don't have yet:
+The backend's durations and lists come from Babel (spec §12.5, plan decision
+D8). Some of its outputs are wrong, in languages we don't have yet:
 
 - **Chinese** (`zh`, `zh-Hans`, `zh-Hans-CN`, …) has no long-form duration
   units in Babel's data. `format_unit(5, "duration-minute", length="long",
@@ -158,8 +109,14 @@ its outputs are wrong, in languages we don't have yet:
   the short form ourselves when the long one comes back as the unit's code.
 - **Arabic** two-item lists repeat the second item:
   `format_list(["X", "Y"], style="unit-narrow", locale="ar")` gives
-  "X وY وY". Lists of three ("X وY وZ") are right. The workaround is to join
-  two items with the language's two-item pattern ourselves.
+  "X وY وY". Lists of three ("X وY وZ") are right. *Update, phase 16:* we no
+  longer use that style (a duration's units are joined by a phrase), and the
+  "and" lists we do use (`style="standard"`) are right in Arabic, so this
+  matters only if a unit list style comes back.
+- *Found in phase 16:* Babel's list styles other than `standard` and `or`
+  are missing for many languages (German, Dutch, and Spanish among them), and
+  `format_list` then raises. We use only those two, and every Babel call falls
+  back to plain output rather than failing; recheck before using another style.
 
 Why it's waiting: we add languages on request or when someone sends one, and
 nobody has asked for these yet. Babel may fix both first (the user is

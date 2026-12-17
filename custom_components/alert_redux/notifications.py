@@ -20,23 +20,13 @@ from homeassistant.util import dt as dt_util
 from .const import (
     DATA_ENTITIES,
     DATA_NOTIFIER,
-    DEFAULT_DONE_DISABLED_MESSAGE,
-    DEFAULT_LATCHED_REMINDER_MESSAGE,
-    LATCHED_DONE_SUFFIX,
-    DEFAULT_DONE_MESSAGE,
-    DEFAULT_DONE_NO_DATA_MESSAGE,
-    DEFAULT_ON_MESSAGE,
-    DEFAULT_REMINDER_MESSAGE,
     DOMAIN,
-    QUIET_SUMMARY_HEADING,
-    QUIET_SUMMARY_TITLE,
-    THROTTLE_ENDS_MARKER,
     AlertState,
     EndReason,
 )
-from .messages import readable_duration
 from .model import Settings, ThrottleSummary
 from .notifier import Button, Notification, Notifier
+from .phrases import Phrases, get_phrases
 
 if TYPE_CHECKING:
     from .entity import AlertEntity
@@ -51,61 +41,77 @@ REASON_THROTTLE_SUMMARY = "throttle_summary"
 
 
 def default_message(
-    reason: str, end_reason: str | None = None, *, latched: bool = False
+    phrases: Phrases,
+    reason: str,
+    end_reason: str | None = None,
+    *,
+    latched: bool = False,
 ) -> str:
-    """Return the built-in template for a notification.
+    """Return the built-in template for a notification, in the language.
 
     A latched alert's reminder, and the done notification of a firing that
     latched, have their own (spec §10).
     """
     if reason == REASON_ON:
-        return DEFAULT_ON_MESSAGE
+        return phrases.message("on")
     if reason == REASON_REMINDER:
-        return DEFAULT_LATCHED_REMINDER_MESSAGE if latched else DEFAULT_REMINDER_MESSAGE
+        return phrases.message("latched_reminder" if latched else "reminder")
     if end_reason == EndReason.NO_DATA:
-        message = DEFAULT_DONE_NO_DATA_MESSAGE
+        message = phrases.message("done_no_data")
     elif end_reason == EndReason.DISABLED:
-        message = DEFAULT_DONE_DISABLED_MESSAGE
+        message = phrases.message("done_disabled")
     else:
-        message = DEFAULT_DONE_MESSAGE
-    return message + LATCHED_DONE_SUFFIX if latched else message
+        message = phrases.message("done")
+    if latched:
+        # A phrase around a template: the template isn't scanned for
+        # {placeholders}, so its own braces are safe.
+        return phrases.text("notifications.latched_done", message=message)
+    return message
+
+
+_STOPPED = {
+    EndReason.NO_DATA: "_no_data",
+    EndReason.DISABLED: "_disabled",
+}
 
 
 def throttle_summary_message(
-    summary: ThrottleSummary, now: datetime, *, firing: bool
+    phrases: Phrases, summary: ThrottleSummary, now: datetime, *, firing: bool
 ) -> str:
     """Return the summary of what was held while an alert was throttled (§9.8).
 
     E.g. "[Throttling ends] Fired 7× while throttled, most recently 12 minutes
     ago; stopped firing 3 minutes ago after 40 seconds."
     """
-    parts: list[str] = []
+    held = state = None
     if summary.held_fires and summary.last_held is not None:
-        parts.append(
-            f"Fired {summary.held_fires}× while throttled, most recently "
-            f"{_ago(summary.last_held, now)}"
+        held = phrases.plural(
+            "throttling.held",
+            summary.held_fires,
+            ago=_ago(phrases, summary.last_held, now),
         )
     if firing:
-        parts.append("still firing")
+        state = phrases.text("throttling.still_firing")
     elif summary.ended is not None:
-        ended = f"stopped firing {_ago(summary.ended, now)}"
+        key = "throttling.stopped"
         if summary.duration_seconds is not None:
-            ended += f" after {readable_duration(summary.duration_seconds)}"
-        if summary.end_reason == EndReason.NO_DATA:
-            ended += " (lost its data)"
-        elif summary.end_reason == EndReason.DISABLED:
-            ended += " (disabled)"
-        parts.append(ended)
-    text = "; ".join(parts)
-    return f"{THROTTLE_ENDS_MARKER} {text[:1].upper()}{text[1:]}."
+            key += "_after"
+        key += _STOPPED.get(summary.end_reason, "")  # type: ignore[call-overload]
+        state = phrases.text(
+            key,
+            ago=_ago(phrases, summary.ended, now),
+            duration=phrases.duration(summary.duration_seconds or 0),
+        )
+    if held and state:
+        text = phrases.text("throttling.held_and_state", held=held, state=state)
+    else:
+        text = held or state or ""
+    return phrases.text("throttling.summary", summary=text[:1].upper() + text[1:])
 
 
-def _ago(when: datetime, now: datetime) -> str:
+def _ago(phrases: Phrases, when: datetime, now: datetime) -> str:
     """Return how long ago something was, e.g. "12 minutes ago"; "just now"."""
-    seconds = (now - when).total_seconds()
-    if seconds < 1:
-        return "just now"
-    return f"{readable_duration(seconds)} ago"
+    return phrases.ago((now - when).total_seconds())
 
 
 def lifecycle_key(entity_id: str) -> str:
@@ -208,7 +214,7 @@ def build_notification(
     variables: Mapping[str, Any],
     title_template: str | None = None,
     buttons: tuple[Button, ...] = (),
-    prefix: str | None = None,
+    throttle_starts: bool = False,
     message: str | None = None,
     final: bool | None = None,
     urgency: int = 0,
@@ -219,9 +225,9 @@ def build_notification(
     title is the alert's name, and a title template, if any, replaces it
     (spec §9.5). A final notification (by default, the done notification,
     unless the firing latched: the alert still wants acknowledging, §10)
-    carries no buttons (spec §9.11). A message given ready-made isn't rendered; a prefix
-    goes in front of the message. The urgency is the alert's priority's, for
-    quiet hours (§9.9). The interruption level is the alert's priority's, and goes
+    carries no buttons (spec §9.11). A message given ready-made isn't
+    rendered; the on notification that starts throttling is marked (spec
+    §9.8). The urgency is the alert's priority's, for quiet hours (§9.9). The interruption level is the alert's priority's, and goes
     only with the notifications that demand attention: the on and reminder ones
     (§9.3).
     """
@@ -233,12 +239,17 @@ def build_notification(
         message = render_message(
             hass,
             template,
-            default_message(reason, variables.get("end_reason"), latched=latched),
+            default_message(
+                get_phrases(hass),
+                reason,
+                variables.get("end_reason"),
+                latched=latched,
+            ),
             variables,
             f"{entity_id} {reason} message",
         )
-    if prefix:
-        message = f"{prefix} {message}"
+    if throttle_starts:
+        message = get_phrases(hass).text("throttling.starts", message=message)
     return Notification(
         title=render_title(
             hass, title_template, title, variables, f"{entity_id} {reason} title"
@@ -333,12 +344,13 @@ def async_quiet_hours_ended(
             elif notification.final:
                 lines.append(f"{notification.title}: {notification.message}")
     now = dt_util.utcnow()
-    lines = [_summary_line(row, now) for row in ended.values()] + lines
+    phrases = get_phrases(hass)
+    lines = [_summary_line(phrases, row, now) for row in ended.values()] + lines
     if lines:
         notifications.append(
             Notification(
-                title=QUIET_SUMMARY_TITLE,
-                message="\n".join([QUIET_SUMMARY_HEADING, *lines]),
+                title=phrases.text("quiet_hours.title"),
+                message="\n".join([phrases.text("quiet_hours.heading"), *lines]),
                 # An ordinary notification (spec §9.9), not a done one: members
                 # that clear instead of showing a done message still show it.
                 key=f"{DOMAIN}_quiet_hours_{group_id}",
@@ -351,26 +363,26 @@ def _parse_time(value: Any) -> datetime | None:
     return dt_util.parse_datetime(value) if isinstance(value, str) else None
 
 
-def _summary_line(row: _Ended, now: datetime) -> str:
+def _summary_line(phrases: Phrases, row: _Ended, now: datetime) -> str:
     """Return a summary's line for an alert, e.g. "Back Door Open: started
     01:12, stopped 01:20, fired for 8 minutes"."""
-    duration = readable_duration(row.seconds)
+    values = {
+        "name": row.name,
+        "started": _clock(phrases, row.started, now),
+        "stopped": _clock(phrases, row.stopped, now),
+        "duration": phrases.duration(row.seconds),
+    }
+    # Once is its own sentence, not a plural form: in some languages, the form
+    # for one is also used for 21, 31, and so on.
     if row.times == 1:
-        return (
-            f"{row.name}: started {_clock(row.started, now)}, stopped "
-            f"{_clock(row.stopped, now)}, fired for {duration}."
-        )
-    return (
-        f"{row.name}: first started {_clock(row.started, now)}, last stopped "
-        f"{_clock(row.stopped, now)}, fired {row.times} times for {duration} in all."
-    )
+        return phrases.text("quiet_hours.once", **values)
+    return phrases.plural("quiet_hours.times", row.times, **values)
 
 
-def _clock(when: datetime | None, now: datetime) -> str:
+def _clock(phrases: Phrases, when: datetime | None, now: datetime) -> str:
     """Return a time as the local clock, with the day if it isn't today."""
     if when is None:
-        return "at an unknown time"
+        return phrases.text("quiet_hours.unknown_time")
     local = dt_util.as_local(when)
-    if local.date() != dt_util.as_local(now).date():
-        return local.strftime("%a %H:%M")
-    return local.strftime("%H:%M")
+    weekday = local.date() != dt_util.as_local(now).date()
+    return phrases.clock(local, weekday=weekday)

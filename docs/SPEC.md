@@ -567,6 +567,9 @@ key's notification, so clearing reaches exactly those (§9.10).
 carries an **urgency**, a number that Alert Redux maps from its priority, and
 thresholds are urgencies too. When a group's quiet hours end, the notifier hands
 its held notifications to its owner, which says what to send instead (§9.9).
+[Decided, 1.5.0, phase 16] The notifier writes no text of its own: the built-in
+fallback group's name, the one word it had, is its owner's to set, in the
+owner's language (§12.5).
 
 The module handles notifier kinds, groups, retries (§15.2), the fallback, quiet-hours
 delivery rules, notification replacing and clearing, and turning buttons into each
@@ -743,11 +746,13 @@ are three messages, each a template with a default:
   - `name`, the alert entity's friendly name [Decided];
   - `subject_entity_name` and `subject_entity_id`, the friendly name and entity ID
     of the alert's **subject entity** (see below) [Decided];
-  - `entity_id` and `priority`;
+  - `entity_id` and `priority`; [Decided, 1.5.0, phase 16] `priority_name`, the
+    priority's name in Alert Redux's language (§12.5), from the same
+    translations as the forms;
   - `icon`, the alert's icon (its own, or its priority's default) [Decided, 1.4.0;
     issue #41];
-  - how long the alert has been firing, as `duration` (readable text) and
-    `duration_seconds`;
+  - how long the alert has been firing, as `duration` (readable text, in Alert
+    Redux's language, §12.5) and `duration_seconds`;
   - the fire count;
   - the trigger or event data (event alerts), and `fire_data` (manual alerts);
     [Decided, phase 5] event alerts' is `trigger`, as in automations (a bus event
@@ -1461,8 +1466,11 @@ triggers:
   [Decided, 1.0.0] HA's logbook leaves out an entity's first state after a
   restart, so a change made while restoring would have no row. A duration that
   ran out while HA was down therefore ends just after the first state is written
-  (§15.1). The
-  messages are English, like the cards (§13.1).
+  (§15.1). [Decided, 1.5.0, phase 16] The
+  messages are in Alert Redux's language (§12.5), which is the server's, not
+  each viewer's: the describer runs on the server. Lists of names are joined
+  with the language's "and", and a time on another day has its date, as CLDR
+  writes it ("Tue, Dec 15, 14:05" in English; it was "Tue 15 Dec 14:05").
 - [Decided, 0.11.1] The messages are **capitalised**, like the translated
   states on the state rows beside them ("Acknowledged", "Idle"), so the
   Activity list reads consistently.
@@ -1783,9 +1791,13 @@ To make sure it gets fixed:
   `translations/<language>.json`, kept by hand. **Italian** is the first, in
   1.4.0, written with an AI model rather than by a native speaker, and open to
   corrections.
-- A translation has exactly `en.json`'s strings, each with the same
-  placeholders (`tests/test_translations.py`), so a change to an English string
-  updates every translation in the same change.
+- [Decided, 1.5.0, phase 16; D5] **Partial translations are welcome.** A
+  translation has no strings that `en.json` doesn't, each with the same
+  placeholders (`tests/test_translations.py`); a missing string falls back to
+  English, as Home Assistant does it. When an English string's meaning
+  changes, the same change updates each translation or deletes the string from
+  it, so it falls back rather than going stale. (In 1.4.0 a translation had to
+  have exactly English's strings.)
 - **List fields** (notification buttons, notifier group members, supersession
   relationships) are labelled through their object selector's `translation_key`
   (`selector.<key>.fields`), not inline English. The dropdowns inside them are
@@ -1800,12 +1812,62 @@ To make sure it gets fixed:
   `translation_placeholders`, which Home Assistant fills in only once: they
   look up their pattern in the platform's loaded translations, as Home
   Assistant's own naming does (`entity_names.py`), so a rename still shows.
-- **Still English**, until the i18n infrastructure is built (1.5.0, see
-  `docs/i18n/plan.md`): the text Alert Redux makes itself (the default messages
-  and `duration`, the throttling and quiet-hours summaries, the notification
-  buttons' labels, the logbook entries, the browser-refresh notification, and
-  import problems), and both cards. Voice commands stay English (§14.1), with
-  custom sentences for other languages.
+- [Decided, 1.5.0, phase 16] **Alert Redux's own text** is in phrase files,
+  `phrases/<language>.json`, beside `translations/`: the default messages, the
+  `duration` variable, the throttling markers and summaries, the quiet-hours
+  summary, the notification buttons, the logbook entries, the browser-refresh
+  notification, import problems, the edit forms' lists of referrers and
+  targets, a Repairs placeholder, the generator sensor's `problems`, and the
+  alerts label's description (stored once, so new installs only). Each file
+  has a `backend` section; the cards' section comes in phase 17. Home
+  Assistant's `strings.json` can't hold them: hassfest allows only its own
+  categories there.
+  - **Phrases** have `{placeholders}`, as in Home Assistant's translations.
+    **Plurals** are objects keyed by CLDR's plural categories (`zero`, `one`,
+    `two`, `few`, `many`, `other`), of which `other` is required. The default
+    messages are **Jinja templates**, as before, in their own section
+    (`messages`). Once is its own phrase, not the `one` form: some languages
+    use that form for 21 too.
+  - **Fallback is one phrase at a time**: the exact language tag (`pt-BR`),
+    its base language (`pt`), then English. A missing phrase is never an
+    error, a raw key, or a blank.
+  - **What isn't a sentence comes from CLDR, through Babel** (`babel>=2.15.0`,
+    a floor rather than a pin, so other integrations can share it; Home
+    Assistant 2026.6's own Holiday integration pins 2.15.0): plural
+    categories, the units of a duration, "and" lists, and clock times, which
+    are **24-hour in every language** (D9), since the server can't know a
+    reader's preference. A duration's two units are joined by a phrase, and
+    "… ago" is a phrase around the duration, not Babel's: Babel's list data is
+    reliable only for the plain "and" and "or" styles, and its relative times
+    give one unit where Alert Redux gives two. Babel's data has gaps; a
+    formatter that fails gives plain output rather than an error. Babel reads
+    a language's data from disk the first time it's used, so a language is
+    loaded in the executor before it's used.
+  - **Which language** [D2]: the option *Language for notifications and
+    messages* (`language`), which defaults to Home Assistant's language and
+    follows it when it changes (the core configuration event). It offers the
+    languages that have a phrase file, by their own names. Its language
+    decides everything the backend writes; a language without phrases of its
+    own (or of its base language) gives English, not English sentences with
+    another language's units and dates. Changing it re-renders the firing
+    alerts' messages at once. A language per notifier group is **[Deferred]**:
+    it would mean rendering each notification once per language in use.
+  - **The template variables follow the language** [D3], `duration` included,
+    in users' own messages too; `duration_seconds` and the codes (`priority`,
+    `reason`, `end_reason`) don't, and are what to test. `priority_name` gives
+    the translated priority. The throttling markers are translated [D4]:
+    automations should use the alert's events and attributes, not text.
+  - Tests: every phrase file is checked (no keys English doesn't have, the
+    same placeholders, plural categories the language's CLDR rules have, valid
+    Jinja), and every phrase the code names exists and every English phrase is
+    used. A **pseudo-language** (every phrase wrapped and accented, with
+    Russian's CLDR data) renders every default message, summary, button,
+    logbook entry, form list, and import problem, and fails on any English
+    left behind.
+- **Still English:** the cards (phase 17), until then. Voice commands stay
+  English (§14.1), with custom sentences for other languages, and so does the
+  text only an LLM reads. Unit abbreviations on form fields (`s`, `min`) stay
+  as Home Assistant leaves them.
 
 ## 13. Cards
 
@@ -2387,7 +2449,12 @@ create or edit actions. Instead:
   defaults; durations may be seconds or `HH:MM:SS`.
 - [Decided; phase 13] `dry_run` checks and reports without changing anything. The
   response lists `created`, `updated`, and `unchanged` definitions; a refusal is
-  one `import_refused` error listing every problem.
+  one `import_refused` error listing every problem. [Decided, 1.5.0, phase 16]
+  Each problem is a line, `<type> '<name>': <sentence> [<code>]`: a sentence in
+  Alert Redux's language (§12.5) for each code, and for the forms' own checks
+  their errors' translated text, with the code last, unchanged, for scripts and
+  agents to act on. Details of our own are translated; voluptuous's own
+  messages stay English, inside the sentence.
 - [Decided] Import is an **admin-only** action, since it changes configuration.
   Export is available to everyone, like reading any other entity data.
 - There's no `alert_redux.delete` action for now. It can be added later if a use
@@ -2620,6 +2687,16 @@ Decisions with their reasons, in the order they were made.
 | Names that follow a rename are translated by looking up their pattern, not with translation placeholders (1.5.0) | HA computes a `translation_key` name once and caches it, so placeholders can't follow the proxy button's or generator sensor's renames; reading the pattern from the platform's loaded translations gives the same name, and the entity ID in HA's entity-ID language, as HA's own naming. The generator sensor gains `generator_name`, so the cards stop taking an English prefix off a translated name [§12.3, §12.5, §14.2]. |
 | 1.5.0 is soaked through pre-releases, `1.5.0-beta.N` (1.5.0-beta.1) | It's a run of phases and minor work, and HACS offers pre-releases only to people who opt in, so each can be soaked as an install. SemVer's form parses for HA's manifest check, orders before 1.5.0 in HACS, and is a valid version for the agent skill's plugin, which follows the manifest's [§20]. |
 | The issue work after 1.3.1 is 1.4.0, released with HA 2026.12 | It adds features (notification titles, the alert's icon, Italian, the Alert2 store converter, button variables), so a minor version; releases after the phase plan are timed with HA's [§20]. |
+| Alert Redux's own text is in phrase files, one per language, beside Home Assistant's translations (1.5.0, phase 16; D6) | hassfest allows only HA's categories in `strings.json`; storing phrases as fake exceptions would bend HA's meaning and break if HA validated them. One file per language holds the backend's and (from phase 17) the cards' text, so a new language is JSON only [§12.5]. |
+| Plurals, units, lists, and clock times come from CLDR through Babel, `babel>=2.15.0` (1.5.0, phase 16; D8) | A plural table of our own would need a rule written by us for every language; Babel has CLDR's. A floor, at HA 2026.6's own Holiday integration's pin, so the two never fight over the installed version [§12.5]. |
+| A duration's units are joined, and "… ago" is said, by phrases, not Babel (1.5.0, phase 16) | Babel's unit list styles are missing for German, Dutch, Spanish, and others, and its relative times give one unit where Alert Redux gives two; phrases keep English exactly as it was and let each language choose [§12.5]. |
+| Alert Redux writes in one language, chosen by an option that defaults to HA's and follows it (1.5.0, phase 16; D2) | A household may read a language other than the server's; a language per group would mean rendering each notification per language, deferred until asked for. A language without phrases gives English, not mixed text [§12.5]. |
+| The template variables, `duration` included, follow the language, even in users' own messages; `priority_name` is added (1.5.0, phase 16; D3) | Text in a message should be in its language; `duration_seconds` and the codes are the stable values to test [§9.5, §12.5]. |
+| The throttling markers are translated (1.5.0, phase 16; D4) | People read them; automations already have the events and attributes [§9.8, §12.5]. |
+| Partial translations are welcome, in HA's translation files and phrase files alike (1.5.0, phase 16; D5) | A language that's 60% done is still useful, and falls back to English phrase by phrase; a test still catches strings English doesn't have and placeholders that differ [§12.5]. |
+| Clock times the backend writes are 24-hour in every language (1.5.0; D9) | The server can't know a reader's preference; it keeps English as it was, and is most languages' own style [§12.5]. |
+| The logbook's lists use "and", and its dates are CLDR's (1.5.0, phase 16) | The only English output that changed: "A, B" becomes "A and B", and "Tue 15 Dec 14:05" becomes "Tue, Dec 15, 14:05" in US English ("Thu 5 Mar, 18:00" in British), because each language's date order is CLDR's [§11.4]. |
+| Import problems are sentences, with their codes kept in brackets (1.5.0, phase 16) | A raw code isn't a message, but scripts and the agent skill act on the codes, so each line keeps its code last [§16]. |
 
 ## 20. Phase plan
 
@@ -3093,6 +3170,33 @@ the firing ones. The converter turns `ack_required` into `latching`. Correcting
 the item above: `ack_reminders_only` isn't latching. In Alert2 it only keeps an
 acknowledged alert's done notification, which Alert Redux always sends (§9.7),
 so it needs nothing.
+
+### Phase 16 — Alert Redux's own text, translatable (1.5.0-beta.2)
+
+[Decided with the user, 2026-12-15, in `docs/i18n/plan.md` (D1–D9)] The
+backend half of translating everything (issue #46): the phrase files and their
+loading, fallback, and checks; every piece of text Alert Redux writes itself
+moved into `phrases/en.json`; the *Language for notifications and messages*
+option; `priority_name`; partial translations allowed; a pseudo-language test.
+English output stays as it was. Phase 17 does the cards, and phase 18 Italian
+and the translators' guide, then 1.5.0 (`docs/i18n/plan.md` until they're
+built).
+
+[Phase 16 as built] `phrases.py` is the module: `Phrases` (lookup with the
+fallback chain, plurals, and Babel's formatting, HA-free) and `PhraseBook` in
+`hass.data` (every file, English, and the current language, set in the
+executor with HA's translations of the priority names and the forms' errors).
+Everything else asks `get_phrases(hass)`; voice keeps its own English
+duration. Choices made while building it, recorded in §12.5, §11.4, and §16:
+a duration's two units are joined, and "… ago" is said, by phrases, since
+Babel's list styles other than "and" and "or" are missing in many languages;
+Babel's floor is 2.15.0 (HA 2026.6's own pin), whose only gap we've seen is
+Polish unit lists, which we no longer use; a regional language (`en-GB`) with
+its base language's phrases keeps its own dates; the logbook's lists say "and",
+and its dates are CLDR's, the only English that changed; import problems are
+sentences with their codes in brackets. `scripts/test-against-ha.sh` installs
+the manifest's requirements at their floors, so the oldest HA is tested with
+the oldest Babel.
 
 **Versions from 1.0.0** [Decided]: a phase that adds integration features is a minor
 release, so phase 12 is 1.1.0, phase 13 1.2.0, and phase 15 1.3.0. Phase 14 ships

@@ -23,6 +23,7 @@ from .const import (
     CONF_DONE_WINDOW,
     CONF_EVENT_DURATIONS,
     CONF_FALLBACK_GROUP,
+    CONF_LANGUAGE,
     CONF_NO_DATA_GRACE,
     CONF_QUIET_ENTITY,
     CONF_QUIET_THRESHOLD,
@@ -137,6 +138,8 @@ class Settings:
     # groups with their own), and the priority from which they don't apply.
     quiet_entity: str | None = None
     quiet_threshold: Priority = Priority(DEFAULT_QUIET_THRESHOLD)
+    # The language Alert Redux writes in; None follows Home Assistant's (§12.5).
+    language: str | None = None
 
     @classmethod
     def from_options(cls, options: Mapping[str, Any]) -> Settings:
@@ -181,6 +184,7 @@ class Settings:
             quiet_threshold=Priority(
                 options.get(CONF_QUIET_THRESHOLD) or DEFAULT_QUIET_THRESHOLD
             ),
+            language=options.get(CONF_LANGUAGE) or None,
         )
 
     def update(self, other: Settings) -> None:

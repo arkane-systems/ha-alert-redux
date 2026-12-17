@@ -357,12 +357,27 @@ async def test_all_or_nothing_lists_every_problem(
         await _import(hass, definitions)
 
     message = str(err.value)
-    assert "alert 'Back Door Open': exists" in message
-    assert "alert 'Bad Group': unknown_group" in message
-    assert "alert 'No Entity': invalid_definition" in message
-    assert "alert 'Limits': limit_required" in message
-    assert "alert 'Odd Field': invalid_definition" in message
-    assert "alert 'SIDE DOOR': name_exists" in message
+    assert (
+        "alert 'Back Door Open': It already exists. Use overwrite to replace it."
+        " [exists]" in message
+    )
+    assert (
+        "alert 'Bad Group': There's no notifier group called Loud. [unknown_group]"
+        in message
+    )
+    assert (
+        "alert 'No Entity': It isn't valid (required key not provided at"
+        " 'entity_id'). [invalid_definition]" in message
+    )
+    assert (
+        "alert 'Limits': Set a minimum, a maximum, or both. [limit_required]"
+        in message
+    )
+    assert (
+        "alert 'Odd Field': It isn't valid (not a valid option at 'colour')."
+        " [invalid_definition]" in message
+    )
+    assert "alert 'SIDE DOOR': Its name is already in use. [name_exists]" in message
     assert set(entry.subentries) == {GROUP, "01MANUAL", "01SIDE"}
 
 
@@ -496,7 +511,7 @@ async def test_problems(
     await setup_alerts()
     with pytest.raises(ServiceValidationError) as err:
         await _import(hass, payload)
-    assert code in str(err.value)
+    assert f"[{code}]" in str(err.value)
 
 
 async def test_kind_cannot_change(
@@ -729,4 +744,8 @@ async def test_latching(hass: HomeAssistant, setup_alerts: SetupAlerts) -> None:
                 }
             ),
         )
-    assert "alert 'Stuck': latching_unacknowledgeable" in str(err.value)
+    assert (
+        "alert 'Stuck': An alert that's kept until acknowledged must be"
+        " acknowledgeable" in str(err.value)
+    )
+    assert "[latching_unacknowledgeable]" in str(err.value)

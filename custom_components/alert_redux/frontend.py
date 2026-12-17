@@ -36,6 +36,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_integration
 
 from .const import CARD_URL, CARD_URL_BASE, DOMAIN
+from .phrases import get_phrases
 from .store import AlertStore
 
 _LOGGER = logging.getLogger(__name__)
@@ -107,13 +108,11 @@ def _async_announce_version(hass: HomeAssistant, store: AlertStore, version: str
     # Unless it's an alert's: the alerts aren't added yet, but are registered.
     if er.async_get(hass).async_get(f"{DOMAIN}.card_updated") is None:
         persistent_notification.async_dismiss(hass, _LEGACY_REFRESH_NOTIFICATION_ID)
+    phrases = get_phrases(hass)
     persistent_notification.async_create(
         hass,
-        f"The Alert Redux card is now version {version}. Refresh your browser "
-        "(or, in the companion app, reload the page or clear its frontend cache) "
-        "to start using it. Until then, dashboards may show an older card, or "
-        "\"Custom element not found\".",
-        title="Alert Redux card updated",
+        phrases.text("card_updated.message", version=version),
+        title=phrases.text("card_updated.title"),
         notification_id=REFRESH_NOTIFICATION_ID,
     )
     store.set_card_version(version)

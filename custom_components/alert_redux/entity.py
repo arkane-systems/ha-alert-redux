@@ -167,7 +167,6 @@ from .const import (
     EVENT_SNOOZED,
     EVENT_SUPERSEDED,
     EVENT_UNACKED,
-    THROTTLE_STARTS_MARKER,
     AlertKind,
     AlertState,
     EndReason,
@@ -205,6 +204,7 @@ from .notifications import (
     group_names,
     throttle_summary_message,
 )
+from .phrases import get_phrases
 from .notifier import Notification
 from .sources import (
     Source,
@@ -891,6 +891,8 @@ class AlertEntity(Entity):
         runtime = self._runtime
         key = (
             (
+                # The default message, and duration, follow the language.
+                get_phrases(self.hass).language,
                 self.name,
                 self._priority,
                 self.subject_entity,
@@ -992,6 +994,7 @@ class AlertEntity(Entity):
             "variables": variables,
             "title_template": self._titles.get(reason),
             "buttons": alert_buttons(
+                get_phrases(self.hass),
                 self.unique_id,
                 self._custom_buttons,
                 acknowledgeable=self._acknowledgeable,
@@ -1066,11 +1069,7 @@ class AlertEntity(Entity):
             REASON_ON,
             self._message,
             self._message_context(REASON_ON),
-            prefix=(
-                THROTTLE_STARTS_MARKER
-                if decision is ThrottleDecision.START
-                else None
-            ),
+            throttle_starts=decision is ThrottleDecision.START,
         )
 
     @callback
@@ -1198,7 +1197,9 @@ class AlertEntity(Entity):
             REASON_THROTTLE_SUMMARY,
             None,
             self._message_context(REASON_THROTTLE_SUMMARY, duration_seconds=duration),
-            message=throttle_summary_message(summary, now, firing=firing),
+            message=throttle_summary_message(
+                get_phrases(self.hass), summary, now, firing=firing
+            ),
             final=not firing and not runtime.latched,
         )
 

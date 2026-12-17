@@ -23,7 +23,7 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.helpers.template import Template
 
-from .const import DEFAULT_ON_MESSAGE
+from .phrases import get_phrases
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -53,6 +53,7 @@ def alert_variables(
     pressed after the firing has ended. extra adds variables of the alert's
     own, such as a generated alert's target.
     """
+    phrases = get_phrases(hass)
     subject_name = name
     if subject_entity is not None and (state := hass.states.get(subject_entity)):
         subject_name = state.name
@@ -61,6 +62,9 @@ def alert_variables(
         "name": name,
         "entity_id": entity_id,
         "priority": priority,
+        "priority_name": phrases.extra(
+            f"selector.priority.options.{priority}", priority
+        ),
         "icon": icon,
         "subject_entity_id": subject_entity,
         "subject_entity_name": subject_name,
@@ -110,7 +114,7 @@ def message_context(
         "fire_data": dict(fire_data or {}),
         "reason": reason,
         "end_reason": end_reason,
-        "duration": readable_duration(duration_seconds),
+        "duration": get_phrases(hass).duration(duration_seconds),
         "duration_seconds": duration_seconds,
         "started": started.isoformat() if started else None,
         "ended": ended.isoformat() if ended else None,
@@ -119,26 +123,6 @@ def message_context(
     if trigger is not None:
         variables["trigger"] = dict(trigger)
     return variables
-
-
-def readable_duration(seconds: float) -> str:
-    """Return a duration as text, e.g. "1 hour 5 minutes"."""
-    seconds = int(seconds)
-    if seconds < 60:
-        return _plural(seconds, "second")
-    minutes, _ = divmod(seconds, 60)
-    hours, minutes = divmod(minutes, 60)
-    days, hours = divmod(hours, 24)
-    parts = [
-        _plural(amount, unit)
-        for amount, unit in ((days, "day"), (hours, "hour"), (minutes, "minute"))
-        if amount
-    ]
-    return " ".join(parts[:2])
-
-
-def _plural(amount: int, unit: str) -> str:
-    return f"{amount} {unit}" if amount == 1 else f"{amount} {unit}s"
 
 
 class MessageTracker:
@@ -159,9 +143,10 @@ class MessageTracker:
     ) -> None:
         """Initialize the tracker; description names the alert in log messages."""
         self.hass = hass
-        self._message = Template(message or DEFAULT_ON_MESSAGE, hass)
+        default = get_phrases(hass).message("on")
+        self._message = Template(message or default, hass)
         self._display = Template(display_message, hass) if display_message else None
-        self._default = Template(DEFAULT_ON_MESSAGE, hass)
+        self._default = Template(default, hass)
         self._variables = variables
         self._description = description
         self._on_update = on_update

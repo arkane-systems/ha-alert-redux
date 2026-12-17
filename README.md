@@ -81,9 +81,11 @@ The on message is sent when the alert starts firing (see
 and otherwise the on message. Leave both empty for the default, "{{ name }} is
 firing." That's deliberately generic, so give real alerts a specific message.
 Templates can use `name`, `subject_entity_name` (the subject entity's name, or else
-the alert's), `subject_entity_id`, `entity_id`, `priority`, `icon`, `fire_count`,
-`fire_data` (manual alerts), `trigger` (trigger and bus event alerts), `duration`,
-and entity states, e.g.
+the alert's), `subject_entity_id`, `entity_id`, `priority` (e.g. `warning`),
+`priority_name` (e.g. "Warning", in Alert Redux's [language](#languages)), `icon`,
+`fire_count`, `fire_data` (manual alerts), `trigger` (trigger and bus event
+alerts), `duration` (e.g. "1 hour 5 minutes", in Alert Redux's language) and
+`duration_seconds`, and entity states, e.g.
 `Server room is {{ states('sensor.server_room') }} °C.` While an alert is firing,
 the rendered messages are in its `message` and `display_message` attributes, and
 they update as the entities they read change.
@@ -932,12 +934,24 @@ follow your Home Assistant language. They're available in **English** and, from
 1.4.0, **Italian**. The Italian translation was written with an AI model, not by a
 native speaker; corrections are welcome as issues or pull requests.
 
-Some text is English whatever your language, for now: the cards; the text Alert
-Redux writes itself, such as the default notification messages, the notification
-buttons' labels, the throttling and quiet-hours summaries, and the logbook
-entries; and the voice commands (see [Voice control](#voice-control) for adding
-sentences in other languages). Translating the rest is planned for a later
-release.
+The text Alert Redux writes itself (the default notification messages, the
+`duration` and `priority_name` in messages, the notification buttons' labels,
+the throttling and quiet-hours summaries, the logbook entries, and import
+problems) is in one language for everyone, set by the option **Language for
+notifications and messages**. It follows Home Assistant's language unless you
+choose another, which suits a household that reads a different language from
+the server's. It offers the languages Alert Redux has this text in: from 1.5.0,
+English; Italian is coming. Anything a translation hasn't reached yet is
+English.
+
+`duration` and `priority_name` follow that language in your own messages too,
+so `{{ duration }}` reads "1 ora 5 minuti" when it's Italian. To test a
+duration or a priority in a template, use `duration_seconds` and `priority`,
+which are the same in every language.
+
+The cards are English for now; translating them is planned for 1.5.0. The voice
+commands stay English (see [Voice control](#voice-control) for adding sentences
+in other languages).
 
 The dropdowns inside list fields (a notifier group's member settings, an alert's
 supersession relationships) follow Home Assistant's own language setting, not

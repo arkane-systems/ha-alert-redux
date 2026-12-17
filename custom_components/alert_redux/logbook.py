@@ -7,8 +7,8 @@ enabled, ended) would show each of those changes twice. A describer can't drop a
 row, so the choice is made by which event types are registered.
 
 The user comes from the event's context, as for the state rows. Messages are
-English, as the cards are (spec §13.1), and capitalised like the translated
-states on the state rows.
+in Alert Redux's language (spec §12.5), which is the server's, not the
+viewer's: the describer runs on the server.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from homeassistant.const import ATTR_ENTITY_ID, ATTR_FRIENDLY_NAME
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
+from .phrases import Phrases, get_phrases
 from .const import (
     ATTR_DISABLED_UNTIL,
     ATTR_MISSING_INPUTS,
@@ -66,34 +67,55 @@ def async_describe_events(
 
         return describe
 
+    def phrase(key: str) -> Callable[[dict[str, Any]], str]:
+        return lambda data: get_phrases(hass).text(f"logbook.{key}")
+
     def superseded(data: dict[str, Any]) -> str:
-        return f"Superseded by {_names(hass, data.get(ATTR_SUPERSEDED_BY))}"
+        phrases = get_phrases(hass)
+        return phrases.text(
+            "logbook.superseded",
+            names=_names(hass, phrases, data.get(ATTR_SUPERSEDED_BY)),
+        )
+
+    def snoozed(data: dict[str, Any]) -> str:
+        phrases = get_phrases(hass)
+        return phrases.text(
+            "logbook.snoozed", time=_when(phrases, data.get(ATTR_SNOOZED_UNTIL))
+        )
+
+    def no_data(data: dict[str, Any]) -> str:
+        phrases = get_phrases(hass)
+        inputs = data.get(ATTR_MISSING_INPUTS)
+        return phrases.text(
+            "logbook.no_data",
+            inputs=(
+                phrases.and_list(inputs)
+                if inputs
+                else phrases.text("logbook.unknown_inputs")
+            ),
+        )
 
     messages: dict[str, Callable[[dict[str, Any]], str]] = {
-        EVENT_SNOOZED: lambda data: (
-            f"Snoozed until {_when(data.get(ATTR_SNOOZED_UNTIL))}"
-        ),
-        EVENT_SNOOZE_EXPIRED: lambda data: "Snooze ran out",
-        EVENT_DISABLED: _disabled,
+        EVENT_SNOOZED: snoozed,
+        EVENT_SNOOZE_EXPIRED: phrase("snooze_expired"),
+        EVENT_DISABLED: lambda data: _disabled(get_phrases(hass), data),
         EVENT_SUPERSEDED: superseded,
-        EVENT_NO_DATA: lambda data: (
-            f"Lost data from {_list(data.get(ATTR_MISSING_INPUTS))}"
-        ),
-        EVENT_DATA_RESTORED: lambda data: "Data restored",
-        EVENT_CREATED: lambda data: "Created",
-        EVENT_DELETED: lambda data: "Deleted",
+        EVENT_NO_DATA: no_data,
+        EVENT_DATA_RESTORED: phrase("data_restored"),
+        EVENT_CREATED: phrase("created"),
+        EVENT_DELETED: phrase("deleted"),
     }
     for event_type, message in messages.items():
         async_describe_event(DOMAIN, event_type, describer(message))
 
 
-def _disabled(data: dict[str, Any]) -> str:
+def _disabled(phrases: Phrases, data: dict[str, Any]) -> str:
     if (until := data.get(ATTR_DISABLED_UNTIL)) is None:
-        return "Disabled"
-    return f"Suspended until {_when(until)}"
+        return phrases.text("logbook.disabled")
+    return phrases.text("logbook.suspended", time=_when(phrases, until))
 
 
-def _when(value: datetime | str | None) -> str:
+def _when(phrases: Phrases, value: datetime | str | None) -> str:
     """Return a time in the local time zone, with the date unless it's today.
 
     Event data read back from the database has its times as strings.
@@ -101,22 +123,18 @@ def _when(value: datetime | str | None) -> str:
     if isinstance(value, str):
         value = dt_util.parse_datetime(value)
     if value is None:
-        return "unknown"
+        return phrases.text("logbook.unknown_time")
     local = dt_util.as_local(value)
     if local.date() == dt_util.now().date():
-        return local.strftime("%H:%M")
-    return local.strftime("%a %d %b %H:%M")
+        return phrases.clock(local)
+    return phrases.date_time(local)
 
 
-def _list(items: list[str] | None) -> str:
-    return ", ".join(items) if items else "unknown inputs"
-
-
-def _names(hass: HomeAssistant, entity_ids: list[str] | None) -> str:
+def _names(hass: HomeAssistant, phrases: Phrases, entity_ids: list[str] | None) -> str:
     """Return the alerts' names, falling back to their entity IDs."""
     names = []
     for entity_id in entity_ids or []:
         state = hass.states.get(entity_id)
         name = state.attributes.get(ATTR_FRIENDLY_NAME) if state else None
         names.append(name or entity_id)
-    return ", ".join(names) if names else "another alert"
+    return phrases.and_list(names) if names else phrases.text("logbook.another_alert")
