@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import re
 from typing import Any
 
 import pytest
@@ -365,17 +366,20 @@ async def test_all_or_nothing_lists_every_problem(
         "alert 'Bad Group': There's no notifier group called Loud. [unknown_group]"
         in message
     )
-    assert (
-        "alert 'No Entity': It isn't valid (required key not provided at"
-        " 'entity_id'). [invalid_definition]" in message
+    # Voluptuous's own messages, whose wording varies by version, stay English.
+    assert re.search(
+        r"alert 'No Entity': It isn't valid \(required key not provided"
+        r"[^\n]*entity_id[^\n]*\)\. \[invalid_definition\]",
+        message,
     )
     assert (
         "alert 'Limits': Set a minimum, a maximum, or both. [limit_required]"
         in message
     )
-    assert (
-        "alert 'Odd Field': It isn't valid (not a valid option at 'colour')."
-        " [invalid_definition]" in message
+    assert re.search(
+        r"alert 'Odd Field': It isn't valid \([^\n]*colour[^\n]*\)\."
+        r" \[invalid_definition\]",
+        message,
     )
     assert "alert 'SIDE DOOR': Its name is already in use. [name_exists]" in message
     assert set(entry.subentries) == {GROUP, "01MANUAL", "01SIDE"}

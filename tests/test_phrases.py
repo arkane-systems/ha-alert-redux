@@ -54,7 +54,7 @@ from custom_components.alert_redux.phrases import (
     load_tables,
     resolve_language,
 )
-from custom_components.alert_redux.portable import Problem, _Invalid
+from custom_components.alert_redux.portable import Problem, _invalid
 
 from .conftest import ENGLISH, SetupAlerts, alert_subentry, group_subentry
 
@@ -446,20 +446,35 @@ def test_pseudo_import_problems(problem: Problem) -> None:
 def test_own_schema_errors_are_phrases() -> None:
     """Our validators' errors carry their phrase, and the path, in any
     language; voluptuous's own stay as they are."""
-    schema = vol.Schema(
-        {"x": [vol.Schema(lambda v: (_ for _ in ()).throw(_Invalid("finite")))]}
-    )
+
+    def finite(value: Any) -> Any:
+        raise _invalid("finite")
+
     try:
-        schema({"x": [1]})
+        vol.Schema({"x": [finite]})({"x": [1]})
     except vol.Invalid as err:
         problem = Problem.invalid("invalid_definition", "alert", NAME, err)
     assert problem.detail_key == "finite"
+    # The path is voluptuous's, whose wording varies by version.
+    path = problem.detail
+    assert path and "x" in path
     assert problem.describe(ENGLISH) == (
-        "alert 'Back Door Open': It isn't valid (expected a finite number"
-        " at 'x[0]'). [invalid_definition]"
+        f"alert 'Back Door Open': It isn't valid (expected a finite number {path})."
+        " [invalid_definition]"
     )
     pseudo_text = problem.describe(PSEUDO_PHRASES)
-    assert not english_left(pseudo_text, NAME, "invalid_definition", "at 'x[0]'")
+    assert not english_left(pseudo_text, NAME, "invalid_definition", path)
+
+
+def test_duration_units_detail() -> None:
+    problem = Problem(
+        "invalid_definition",
+        "alert",
+        NAME,
+        detail_key="duration_units",
+        detail_values={"units": "days, hours"},
+    )
+    assert "a duration's units are days, hours" in problem.describe(ENGLISH)
 
 
 # ------------------------------------------------- pseudo: in Home Assistant

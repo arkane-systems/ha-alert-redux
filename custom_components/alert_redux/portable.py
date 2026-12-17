@@ -218,28 +218,37 @@ def _export_data(
 _DURATION_UNITS = frozenset({"days", "hours", "minutes", "seconds", "milliseconds"})
 
 
-class _Invalid(vol.Invalid):
-    """A validation error of our own, described by a phrase (import.detail.*),
-    so that it's in Alert Redux's language. Voluptuous's own stay English."""
+# Our own validation errors are described by a phrase (import.detail.*), so
+# they're in Alert Redux's language; voluptuous's own stay English. They're
+# known by their message, the phrase's key after this prefix: older voluptuous
+# (HA 2026.6) re-raises a validator's error as a plain Invalid, so a subclass
+# doesn't survive.
+_OWN = "alert_redux:"
+# The values our details' placeholders take.
+_DETAIL_VALUES: dict[str, dict[str, str]] = {
+    "duration_units": {
+        "units": ", ".join(sorted(_DURATION_UNITS))
+    },
+}
 
-    def __init__(self, key: str, **values: Any) -> None:
-        super().__init__(key)
-        self.key = key
-        self.values = values
+
+def _invalid(key: str) -> vol.Invalid:
+    """Return one of our own validation errors."""
+    return vol.Invalid(_OWN + key)
 
 
 def _number(value: Any) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise _Invalid("number")
+        raise _invalid("number")
     # YAML's .nan and .inf are floats, and no setting can use them.
     if not math.isfinite(value):
-        raise _Invalid("finite")
+        raise _invalid("finite")
     return value
 
 
 def _non_negative(value: Any) -> float:
     if _number(value) < 0:
-        raise _Invalid("negative")
+        raise _invalid("negative")
     return value
 
 
@@ -248,14 +257,14 @@ def _duration(value: Any) -> dict[str, Any]:
     kept as it is; a number of seconds or an "HH:MM:SS" string is converted."""
     if isinstance(value, dict):
         if not value or not set(value) <= _DURATION_UNITS:
-            raise _Invalid("duration_units", units=", ".join(sorted(_DURATION_UNITS)))
+            raise _invalid("duration_units")
         return {unit: _non_negative(amount) for unit, amount in value.items()}
     try:
         total = cv.time_period(value).total_seconds()
     except vol.Invalid as err:
-        raise _Invalid("duration") from err
+        raise _invalid("duration") from err
     if total < 0:
-        raise _Invalid("negative")
+        raise _invalid("negative")
     hours, rest = divmod(total, 3600)
     minutes, seconds = divmod(rest, 60)
     return {
@@ -267,7 +276,7 @@ def _duration(value: Any) -> dict[str, Any]:
 
 def _text(value: Any) -> str:
     if not isinstance(value, str):
-        raise _Invalid("text")
+        raise _invalid("text")
     return value.strip()
 
 
@@ -284,20 +293,20 @@ def _entity_list(value: Any) -> list[str]:
 
 def _list(value: Any) -> list[Any]:
     if not isinstance(value, list):
-        raise _Invalid("list")
+        raise _invalid("list")
     return value
 
 
 def _trigger_list(value: Any) -> list[dict[str, Any]]:
     if not all(isinstance(item, dict) for item in _list(value)):
-        raise _Invalid("triggers")
+        raise _invalid("triggers")
     return value
 
 
 def _schedule(value: Any) -> list[float]:
     minutes = [_number(item) for item in _list(value)]
     if any(item <= 0 for item in minutes):
-        raise _Invalid("reminder_intervals")
+        raise _invalid("reminder_intervals")
     return minutes
 
 
@@ -307,10 +316,10 @@ def _throttle(value: Any) -> list[float]:
     if not items:
         return []
     if len(items) != 2:
-        raise _Invalid("throttle_shape")
+        raise _invalid("throttle_shape")
     count, minutes = _number(items[0]), _number(items[1])
     if count < 1 or int(count) != count or minutes <= 0:
-        raise _Invalid("throttle_values")
+        raise _invalid("throttle_values")
     return [int(count), minutes]
 
 
@@ -585,15 +594,18 @@ class Problem:
         """
         if isinstance(err, vol.MultipleInvalid) and err.errors:
             err = err.errors[0]
-        if isinstance(err, _Invalid):
+        message = str(err.error_message)
+        if message.startswith(_OWN):
+            key = message.removeprefix(_OWN)
+            # The path as voluptuous writes it, which varies by version.
             path = str(vol.Invalid("", err.path)).strip()
             return cls(
                 code,
                 kind,
                 name,
                 detail=path or None,
-                detail_key=err.key,
-                detail_values=err.values,
+                detail_key=key,
+                detail_values=_DETAIL_VALUES.get(key, {}),
             )
         return cls(code, kind, name, detail=str(err))
 
