@@ -90,6 +90,7 @@ from .const import (
 from .definitions import AlertDefinition, Placement, generator_unique_id
 from .model import AlertRuntime, Settings
 from .notifications import async_clear_notifications
+from .phrases import get_phrases
 from .store import AlertStore
 
 if TYPE_CHECKING:
@@ -338,8 +339,9 @@ class Generator:
             ).strip()
         except TemplateError as err:
             problems.append(
-                f"{candidate.entity_id}: the name template failed ({err}); "
-                "using the default name"
+                get_phrases(hass).text(
+                    "name_template_failed", entity_id=candidate.entity_id, error=err
+                )
             )
             return default
         return name or default

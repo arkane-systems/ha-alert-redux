@@ -178,7 +178,8 @@ firing alert, `_ended` then `_disabled`. Latching has no event of its own:
   first reminder interval, unless it's latching: then its reminders carry on
   once it has latched.
 - **Throttling:** past the throttle, on and done notifications are held; the one
-  that reaches the limit is marked "[Throttling starts]", and a summary is sent
+  that reaches the limit is marked "[Throttling starts]" (in Alert Redux's
+  language: don't match it in automations), and a summary is sent
   when the rate drops (`throttled_since` shows it's in force).
 - **Quiet hours** (loud groups only): below the threshold priority, notifications
   are held (or softened) while the quiet-hours entity is on; when it turns off,
@@ -328,8 +329,11 @@ forms.
   An alert's runtime state, its area, and its labels aren't touched.
 - **All or nothing.** Everything is checked first, including supersession cycles
   across the whole file, and if anything is wrong nothing is imported and the
-  error (`import_refused`) lists each problem as `<type> '<name>': <code>
-  (<detail>)`. `dry_run` does the checks, returns what would happen, and changes
+  error (`import_refused`) lists each problem on its own line, as
+  `<type> '<name>': <sentence> [<code>]`, the sentence in Alert Redux's
+  language and the code always last, in brackets: act on the code. A detail
+  from Home Assistant's own validation (an unknown field, a missing required
+  one) stays English, in the sentence. `dry_run` does the checks, returns what would happen, and changes
   nothing.
 
 | Problem code | Meaning |

@@ -97,6 +97,8 @@ from .const import (
     CONF_HYSTERESIS,
     CONF_ICON,
     CONF_KIND,
+    CONF_LANGUAGE,
+    LANGUAGE_DEFAULT,
     CONF_LOUD,
     CONF_MAXIMUM,
     CONF_MESSAGE,
@@ -175,6 +177,7 @@ from .model import (
     to_timedelta,
 )
 from .notifier import MobileFeatures, QuietBehaviour
+from .phrases import DATA_PHRASES, PhraseBook, get_phrases, language_name
 from .supersession import relationship_targets
 from .validation import (
     PLACEHOLDER_TARGET,
@@ -230,6 +233,30 @@ class AlertReduxConfigFlow(ConfigFlow, domain=DOMAIN):
 class AlertReduxOptionsFlow(OptionsFlow):
     """Edit the global defaults."""
 
+    async def _async_language_selector(self) -> SelectSelector:
+        """Return the choice of language (spec §12.5): Home Assistant's, or one
+        with a phrase file, by its own name."""
+        book: PhraseBook = self.hass.data[DOMAIN][DATA_PHRASES]
+
+        def _names() -> list[SelectOptionDict]:
+            # Babel reads each language's data from disk.
+            return [
+                SelectOptionDict(value=language, label=language_name(language))
+                for language in book.languages
+            ]
+
+        options = await self.hass.async_add_executor_job(_names)
+        return SelectSelector(
+            SelectSelectorConfig(
+                options=[
+                    SelectOptionDict(value=LANGUAGE_DEFAULT, label=LANGUAGE_DEFAULT),
+                    *options,
+                ],
+                translation_key=CONF_LANGUAGE,
+                mode=SelectSelectorMode.DROPDOWN,
+            )
+        )
+
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -273,6 +300,7 @@ class AlertReduxOptionsFlow(OptionsFlow):
                         CONF_BUTTON_SNOOZE_DURATION: user_input[
                             CONF_BUTTON_SNOOZE_DURATION
                         ],
+                        CONF_LANGUAGE: _stored_language(user_input.get(CONF_LANGUAGE)),
                         CONF_EVENT_DURATIONS: user_input.get(CONF_EVENT_DURATIONS)
                         or _event_durations(settings),
                         **(
@@ -300,7 +328,9 @@ class AlertReduxOptionsFlow(OptionsFlow):
             CONF_BUTTON_SNOOZE_DURATION: _duration_dict(
                 settings.button_snooze_duration
             ),
+            CONF_LANGUAGE: settings.language or LANGUAGE_DEFAULT,
         }
+        languages = await self._async_language_selector()
         quiet_defaults = defaults.get(SECTION_QUIET_HOURS) or _quiet_hours_options(
             None, settings
         )
@@ -343,6 +373,10 @@ class AlertReduxOptionsFlow(OptionsFlow):
                         CONF_BUTTON_SNOOZE_DURATION,
                         default=defaults[CONF_BUTTON_SNOOZE_DURATION],
                     ): DurationSelector(),
+                    vol.Required(
+                        CONF_LANGUAGE,
+                        default=defaults.get(CONF_LANGUAGE, LANGUAGE_DEFAULT),
+                    ): languages,
                     # No default: the frontend then builds the section's value from
                     # its fields' defaults (see the alert form's section).
                     vol.Optional(CONF_EVENT_DURATIONS): section(
@@ -425,6 +459,11 @@ def _quiet_entity_selector() -> EntitySelector:
             domain=["input_boolean", "schedule", "binary_sensor", "switch"]
         )
     )
+
+
+def _stored_language(value: str | None) -> str | None:
+    """Return the chosen language as stored: None for Home Assistant's."""
+    return None if not value or value == LANGUAGE_DEFAULT else value
 
 
 def _priority_selector(
@@ -1388,18 +1427,20 @@ def _referrers(hass: HomeAssistant, entry: ConfigEntry, subentry_id: str) -> str
             or own in relationship_targets(other.data.get(CONF_SUPERSEDES, []))
         )
     )
-    return _referrers_text(
-        names, "Deleting this alert leaves their references to it broken."
-    )
+    return _referrers_text(hass, names, "forms.alert_referrers")
 
 
-def _referrers_text(names: list[str], warning: str) -> str:
+def _referrers_text(hass: HomeAssistant, names: list[str], key: str) -> str:
     """Return an edit form's referrers: "none.", or their names and a warning.
 
     Translations can't be conditional, so the warning about deleting, which
-    only makes sense when there are referrers, comes with their names.
+    only makes sense when there are referrers, comes with their names, in Alert
+    Redux's language (spec §12.5).
     """
-    return f"{', '.join(names)}. {warning}" if names else "none."
+    phrases = get_phrases(hass)
+    if not names:
+        return phrases.text("forms.no_referrers")
+    return phrases.text(key, names=phrases.and_list(names))
 
 
 def _legacy_notifiers(hass: HomeAssistant) -> list[str]:
@@ -1780,7 +1821,7 @@ def _generator_referrers(
             [],
         )
     )
-    return _referrers_text(names, "Deleting it leaves their references broken.")
+    return _referrers_text(hass, names, "forms.generator_referrers")
 
 
 def _generator_targets(hass: HomeAssistant, subentry_id: str) -> str:
@@ -1788,12 +1829,13 @@ def _generator_targets(hass: HomeAssistant, subentry_id: str) -> str:
     manager: GeneratorManager | None = hass.data.get(DOMAIN, {}).get(DATA_GENERATORS)
     generator = manager.generators.get(subentry_id) if manager else None
     targets = generator.targets if generator else []
+    phrases = get_phrases(hass)
     if not targets:
-        return "none"
-    shown = ", ".join(targets[:10])
+        return phrases.text("forms.no_targets")
+    shown = list(targets[:10])
     if len(targets) > 10:
-        shown += f", and {len(targets) - 10} more"
-    return shown
+        shown.append(phrases.plural("forms.more_targets", len(targets) - 10))
+    return phrases.and_list(shown)
 
 
 class NotifierGroupSubentryFlowHandler(ConfigSubentryFlow):

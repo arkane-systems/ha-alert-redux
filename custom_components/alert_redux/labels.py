@@ -16,7 +16,8 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 
-from .const import ALERTS_LABEL_DESCRIPTION, ALERTS_LABEL_ICON, ALERTS_LABEL_NAME
+from .const import ALERTS_LABEL_ICON, ALERTS_LABEL_NAME
+from .phrases import get_phrases
 from .store import AlertStore
 
 _LOGGER = logging.getLogger(__name__)
@@ -35,7 +36,8 @@ def async_setup_label(hass: HomeAssistant, store: AlertStore) -> str | None:
     label = labels.async_get_label_by_name(ALERTS_LABEL_NAME) or labels.async_create(
         ALERTS_LABEL_NAME,
         icon=ALERTS_LABEL_ICON,
-        description=ALERTS_LABEL_DESCRIPTION,
+        # Stored once, in the language at the time.
+        description=get_phrases(hass).text("label_description"),
     )
     store.set_label_id(label.label_id)
     return label.label_id

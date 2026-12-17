@@ -190,7 +190,8 @@ lists:
 
 The logbook (Activity) shows each state change of an alert with who made it, plus
 rows for snoozes, snoozes running out, suspensions, supersession, lost and
-restored data, and creation and deletion. Point an Activity card at the Alert
+restored data, and creation and deletion. Those rows are in Alert Redux's
+language (the `language` option), not each viewer's. Point an Activity card at the Alert
 Redux label for an alert history of the alerts that exist. A deleted alert drops
 out of any view filtered by label, area, or entity, because HA finds those
 entities through the entity registry; that's intended for dashboards. To see a

@@ -194,6 +194,11 @@ none of the new machinery. Each is an ordinary issue-sized PR:
 
 ### Phase 16 — Alert Redux's own text, translatable (backend) (1.5.0 pre-release)
 
+*Built: see the spec's §12.5 and its phase plan, which now hold it. Two
+choices differ from the list below: a duration's units are joined, and "… ago"
+is said, by phrases rather than Babel (whose unit list styles are missing in
+many languages), and the logbook's lists say "and".*
+
 - `phrases.py`: loading `phrases/*.json` once (in the executor), the fallback
   chain, and the Babel calls (plural category, duration, "… ago", lists, clock
   time, always 24-hour, D9), with the language's Babel data loaded in the

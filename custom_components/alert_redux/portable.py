@@ -100,6 +100,7 @@ from .const import (
     Priority,
     Propagation,
 )
+from .phrases import Phrases
 from .validation import (
     Definitions,
     Member,
@@ -217,18 +218,37 @@ def _export_data(
 _DURATION_UNITS = frozenset({"days", "hours", "minutes", "seconds", "milliseconds"})
 
 
+# Our own validation errors are described by a phrase (import.detail.*), so
+# they're in Alert Redux's language; voluptuous's own stay English. They're
+# known by their message, the phrase's key after this prefix: older voluptuous
+# (HA 2026.6) re-raises a validator's error as a plain Invalid, so a subclass
+# doesn't survive.
+_OWN = "alert_redux:"
+# The values our details' placeholders take.
+_DETAIL_VALUES: dict[str, dict[str, str]] = {
+    "duration_units": {
+        "units": ", ".join(sorted(_DURATION_UNITS))
+    },
+}
+
+
+def _invalid(key: str) -> vol.Invalid:
+    """Return one of our own validation errors."""
+    return vol.Invalid(_OWN + key)
+
+
 def _number(value: Any) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise vol.Invalid("expected a number")
+        raise _invalid("number")
     # YAML's .nan and .inf are floats, and no setting can use them.
     if not math.isfinite(value):
-        raise vol.Invalid("expected a finite number")
+        raise _invalid("finite")
     return value
 
 
 def _non_negative(value: Any) -> float:
     if _number(value) < 0:
-        raise vol.Invalid("must not be negative")
+        raise _invalid("negative")
     return value
 
 
@@ -237,16 +257,14 @@ def _duration(value: Any) -> dict[str, Any]:
     kept as it is; a number of seconds or an "HH:MM:SS" string is converted."""
     if isinstance(value, dict):
         if not value or not set(value) <= _DURATION_UNITS:
-            raise vol.Invalid(
-                f"a duration's units are {', '.join(sorted(_DURATION_UNITS))}"
-            )
+            raise _invalid("duration_units")
         return {unit: _non_negative(amount) for unit, amount in value.items()}
     try:
         total = cv.time_period(value).total_seconds()
     except vol.Invalid as err:
-        raise vol.Invalid("expected a duration") from err
+        raise _invalid("duration") from err
     if total < 0:
-        raise vol.Invalid("must not be negative")
+        raise _invalid("negative")
     hours, rest = divmod(total, 3600)
     minutes, seconds = divmod(rest, 60)
     return {
@@ -258,7 +276,7 @@ def _duration(value: Any) -> dict[str, Any]:
 
 def _text(value: Any) -> str:
     if not isinstance(value, str):
-        raise vol.Invalid("expected text")
+        raise _invalid("text")
     return value.strip()
 
 
@@ -275,20 +293,20 @@ def _entity_list(value: Any) -> list[str]:
 
 def _list(value: Any) -> list[Any]:
     if not isinstance(value, list):
-        raise vol.Invalid("expected a list")
+        raise _invalid("list")
     return value
 
 
 def _trigger_list(value: Any) -> list[dict[str, Any]]:
     if not all(isinstance(item, dict) for item in _list(value)):
-        raise vol.Invalid("expected a list of triggers")
+        raise _invalid("triggers")
     return value
 
 
 def _schedule(value: Any) -> list[float]:
     minutes = [_number(item) for item in _list(value)]
     if any(item <= 0 for item in minutes):
-        raise vol.Invalid("reminder intervals must be positive")
+        raise _invalid("reminder_intervals")
     return minutes
 
 
@@ -298,12 +316,10 @@ def _throttle(value: Any) -> list[float]:
     if not items:
         return []
     if len(items) != 2:
-        raise vol.Invalid("a throttle is [count, minutes]")
+        raise _invalid("throttle_shape")
     count, minutes = _number(items[0]), _number(items[1])
     if count < 1 or int(count) != count or minutes <= 0:
-        raise vol.Invalid(
-            "a throttle needs a whole count of at least 1 and positive minutes"
-        )
+        raise _invalid("throttle_values")
     return [int(count), minutes]
 
 
@@ -551,26 +567,71 @@ def _stored(data: dict[str, Any]) -> dict[str, Any]:
 
 @dataclass(frozen=True)
 class Problem:
-    """Something that stops an import."""
+    """Something that stops an import.
+
+    detail is data (a name, an entity ID) or voluptuous's own English;
+    detail_key is one of our own details instead, a phrase (import.detail.*)
+    with detail_values. phrase overrides the code's phrase (import.problem.*),
+    for a code that says more than one thing.
+    """
 
     code: str
     # "alert", "generator", or "file".
     kind: str
     name: str | None = None
     detail: str | None = None
+    detail_key: str | None = None
+    detail_values: Mapping[str, Any] = field(default_factory=dict)
+    phrase: str | None = None
 
-    def as_dict(self) -> dict[str, str]:
-        """Return the problem for a response."""
-        problem = {"code": self.code, "type": self.kind}
+    @classmethod
+    def invalid(
+        cls, code: str, kind: str, name: str | None, err: vol.Invalid
+    ) -> Problem:
+        """Return the problem of a definition or file that failed its schema.
+
+        Of several errors, the first is reported, as voluptuous does.
+        """
+        if isinstance(err, vol.MultipleInvalid) and err.errors:
+            err = err.errors[0]
+        message = str(err.error_message)
+        if message.startswith(_OWN):
+            key = message.removeprefix(_OWN)
+            # The path as voluptuous writes it, which varies by version.
+            path = str(vol.Invalid("", err.path)).strip()
+            return cls(
+                code,
+                kind,
+                name,
+                detail=path or None,
+                detail_key=key,
+                detail_values=_DETAIL_VALUES.get(key, {}),
+            )
+        return cls(code, kind, name, detail=str(err))
+
+    def describe(self, phrases: Phrases) -> str:
+        """Return the problem as a line of text, with its code (spec §16)."""
         if self.name:
-            problem["name"] = self.name
-        if self.detail:
-            problem["detail"] = self.detail
-        return problem
-
-    def __str__(self) -> str:
-        subject = f"{self.kind} '{self.name}'" if self.name else self.kind
-        return f"{subject}: {self.code}" + (f" ({self.detail})" if self.detail else "")
+            subject = phrases.text(f"import.subject.{self.kind}", name=self.name)
+        else:
+            subject = phrases.text(f"import.subject.{self.kind}")
+        detail = self.detail
+        if self.detail_key:
+            detail = phrases.text(
+                f"import.detail.{self.detail_key}", **self.detail_values
+            ) + (f" {self.detail}" if self.detail else "")
+        key = f"import.problem.{self.phrase or self.code}"
+        if phrases.has(key):
+            problem = phrases.text(key, detail=detail or "")
+        else:
+            # The forms' own checks: their errors' text in Home Assistant's
+            # translations.
+            problem = phrases.extra(
+                f"config_subentries.{self.kind}.error.{self.code}", ""
+            ) + (f" ({detail})" if detail else "")
+        return phrases.text(
+            "import.line", subject=subject, problem=problem.strip(), code=self.code
+        )
 
 
 @dataclass
@@ -640,7 +701,7 @@ async def async_plan_import(
     try:
         file = _FILE_SCHEMA(payload)
     except vol.Invalid as err:
-        plan.problems.append(Problem(PROBLEM_FILE, "file", detail=str(err)))
+        plan.problems.append(Problem.invalid(PROBLEM_FILE, "file", None, err))
         return plan
 
     # First pass: who each definition is, and whether it exists already.
@@ -696,7 +757,6 @@ async def async_plan_import(
                         PROBLEM_EXISTS,
                         _TYPE_NAMES[item.subentry_type],
                         item.name,
-                        "use overwrite to replace it",
                     )
                 )
                 item.invalid = True
@@ -726,7 +786,9 @@ def _identify(
     name = definition.get(KEY_NAME)
     if not isinstance(name, str) or not name.strip():
         plan.problems.append(
-            Problem(PROBLEM_INVALID, type_name, f"#{index + 1}", "a name is required")
+            Problem(
+                PROBLEM_INVALID, type_name, f"#{index + 1}", detail_key="name_required"
+            )
         )
         return None
     name = name.strip()
@@ -741,11 +803,13 @@ def _identify(
     if subentry_id is not None:
         if not isinstance(subentry_id, str) or not subentry_id:
             plan.problems.append(
-                Problem(PROBLEM_INVALID, type_name, name, "the id must be text")
+                Problem(PROBLEM_INVALID, type_name, name, detail_key="id_not_text")
             )
             return None
         if subentry_id in seen_ids:
-            plan.problems.append(Problem(PROBLEM_DUPLICATE, type_name, name, "id"))
+            plan.problems.append(
+                Problem(PROBLEM_DUPLICATE, type_name, name, phrase="duplicate_id")
+            )
             return None
         existing = entry.subentries.get(subentry_id)
         if existing is not None and existing.subentry_type != subentry_type:
@@ -797,7 +861,8 @@ def _normalise(
                 PROBLEM_INVALID,
                 type_name,
                 item.name,
-                f"kind must be one of {', '.join(sorted(k.value for k in kinds))}",
+                detail_key="kind",
+                detail_values={"kinds": ", ".join(sorted(k.value for k in kinds))},
             )
         )
         item.invalid = True
@@ -845,7 +910,9 @@ def _normalise(
     try:
         item.data = _stored(_schema(kind, generator)(fields))
     except vol.Invalid as err:
-        plan.problems.append(Problem(PROBLEM_INVALID, type_name, item.name, str(err)))
+        plan.problems.append(
+            Problem.invalid(PROBLEM_INVALID, type_name, item.name, err)
+        )
         item.invalid = True
         return
     # Targets are required for a generator, and have no blanks.
@@ -935,6 +1002,6 @@ def async_apply_import(
             )
 
 
-def describe_problems(problems: Iterable[Problem]) -> str:
+def describe_problems(phrases: Phrases, problems: Iterable[Problem]) -> str:
     """Return problems as lines of text, for an error message."""
-    return "\n".join(f"- {problem}" for problem in problems)
+    return "\n".join(f"- {problem.describe(phrases)}" for problem in problems)

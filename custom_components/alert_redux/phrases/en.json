@@ -1,0 +1,114 @@
+{
+  "backend": {
+    "messages": {
+      "on": "{{ name }} is firing.",
+      "reminder": "{{ name }} is still firing ({{ duration }}).",
+      "done": "{{ name }} stopped firing after {{ duration }}.",
+      "done_no_data": "{{ name }} lost its data; stopped firing after {{ duration }}.",
+      "done_disabled": "{{ name }} was disabled; stopped firing after {{ duration }}.",
+      "latched_reminder": "{{ name }} stopped firing {{ duration }} ago and hasn't been acknowledged{% if fire_count > 1 %} (fired {{ fire_count }} times){% endif %}."
+    },
+    "time": {
+      "two_units": "{larger} {smaller}",
+      "ago": "{duration} ago",
+      "just_now": "just now"
+    },
+    "notifications": {
+      "latched_done": "{message} It's kept until acknowledged.",
+      "fallback_group": "Fallback",
+      "acknowledge_button": "Acknowledge",
+      "snooze_button": "Snooze Alert {duration}"
+    },
+    "throttling": {
+      "starts": "[Throttling starts] {message}",
+      "summary": "[Throttling ends] {summary}.",
+      "held_and_state": "{held}; {state}",
+      "held": {
+        "other": "fired {count}× while throttled, most recently {ago}"
+      },
+      "still_firing": "still firing",
+      "stopped": "stopped firing {ago}",
+      "stopped_after": "stopped firing {ago} after {duration}",
+      "stopped_no_data": "stopped firing {ago} (lost its data)",
+      "stopped_after_no_data": "stopped firing {ago} after {duration} (lost its data)",
+      "stopped_disabled": "stopped firing {ago} (disabled)",
+      "stopped_after_disabled": "stopped firing {ago} after {duration} (disabled)"
+    },
+    "quiet_hours": {
+      "title": "Quiet hours summary",
+      "heading": "While quiet hours were on:",
+      "once": "{name}: started {started}, stopped {stopped}, fired for {duration}.",
+      "times": {
+        "other": "{name}: first started {started}, last stopped {stopped}, fired {count} times for {duration} in all."
+      },
+      "unknown_time": "at an unknown time"
+    },
+    "logbook": {
+      "superseded": "Superseded by {names}",
+      "another_alert": "another alert",
+      "snoozed": "Snoozed until {time}",
+      "snooze_expired": "Snooze ran out",
+      "no_data": "Lost data from {inputs}",
+      "unknown_inputs": "unknown inputs",
+      "data_restored": "Data restored",
+      "created": "Created",
+      "deleted": "Deleted",
+      "disabled": "Disabled",
+      "suspended": "Suspended until {time}",
+      "unknown_time": "unknown"
+    },
+    "card_updated": {
+      "title": "Alert Redux card updated",
+      "message": "The Alert Redux card is now version {version}. Refresh your browser (or, in the companion app, reload the page or clear its frontend cache) to start using it. Until then, dashboards may show an older card, or \"Custom element not found\"."
+    },
+    "label_description": "Every Alert Redux alert. New alerts get it automatically.",
+    "forms": {
+      "no_referrers": "none.",
+      "alert_referrers": "{names}. Deleting this alert leaves their references to it broken.",
+      "generator_referrers": "{names}. Deleting it leaves their references broken.",
+      "no_targets": "none",
+      "more_targets": {
+        "other": "{count} more"
+      }
+    },
+    "deleted_generator": "a deleted generator",
+    "name_template_failed": "{entity_id}: the name template failed ({error}); using the default name",
+    "import": {
+      "line": "{subject}: {problem} [{code}]",
+      "subject": {
+        "alert": "alert '{name}'",
+        "generator": "generator '{name}'",
+        "file": "file"
+      },
+      "problem": {
+        "invalid_file": "It isn't an Alert Redux export file ({detail}).",
+        "invalid_definition": "It isn't valid ({detail}).",
+        "duplicate_in_file": "It's in the file twice.",
+        "duplicate_id": "Its id is in the file twice.",
+        "exists": "It already exists. Use overwrite to replace it.",
+        "id_in_use": "Its id belongs to something of another type.",
+        "name_exists": "Its name is already in use.",
+        "kind_changed": "Its kind can't be changed.",
+        "entity_id_clash": "Its entity ID, {detail}, is already taken.",
+        "unknown_group": "There's no notifier group called {detail}.",
+        "unknown_generator": "There's no generator called {detail}."
+      },
+      "detail": {
+        "name_required": "a name is required",
+        "id_not_text": "the id must be text",
+        "kind": "kind must be one of {kinds}",
+        "number": "expected a number",
+        "finite": "expected a finite number",
+        "negative": "must not be negative",
+        "duration_units": "a duration's units are {units}",
+        "duration": "expected a duration",
+        "text": "expected text",
+        "list": "expected a list",
+        "triggers": "expected a list of triggers",
+        "reminder_intervals": "reminder intervals must be positive",
+        "throttle_shape": "a throttle is [count, minutes]",
+        "throttle_values": "a throttle needs a whole count of at least 1 and positive minutes"
+      }
+    }
+  }
+}

@@ -33,7 +33,7 @@ from custom_components.alert_redux.notifier.model import (
     notification_to_dict,
 )
 
-from .conftest import SetupAlerts, alert_subentry, group_subentry
+from .conftest import ENGLISH, SetupAlerts, alert_subentry, group_subentry
 
 DOOR = "alert_redux.garage_door_left_open"
 UID = "01GARAGE"
@@ -75,6 +75,7 @@ def test_alert_buttons_order() -> None:
     """Custom buttons first, then Acknowledge and Snooze."""
     key = custom_button_key(CLOSE)
     assert alert_buttons(
+        ENGLISH,
         UID,
         [{**CLOSE, "require_unlock": True}],
         acknowledgeable=True,
@@ -86,7 +87,7 @@ def test_alert_buttons_order() -> None:
     )
     # No built-in buttons for unacknowledgeable alerts.
     assert alert_buttons(
-        UID, [], acknowledgeable=False, snooze=timedelta(hours=1)
+        ENGLISH, UID, [], acknowledgeable=False, snooze=timedelta(hours=1)
     ) == ()
 
 

@@ -78,10 +78,30 @@ def _structure(value, path=""):
         yield path, sorted(PLACEHOLDER.findall(value))
 
 
-@pytest.mark.parametrize("language", ["it"])
+@pytest.mark.parametrize(
+    "language",
+    sorted(
+        path.stem
+        for path in (COMPONENT / "translations").glob("*.json")
+        if path.stem != "en"
+    ),
+)
 def test_translation_matches_en(language: str) -> None:
-    """A translation has every string en.json has, and no others, each with the
-    same placeholders: a string added or changed in English needs translating."""
-    en = json.loads((COMPONENT / "translations" / "en.json").read_text())
+    """A translation has no strings en.json doesn't, each with the same
+    placeholders (spec §12.5). It may leave strings out: they fall back to
+    English. A string whose meaning changes in English is updated or deleted
+    in each translation in the same change."""
+    en_json = json.loads((COMPONENT / "translations" / "en.json").read_text())
+    en = dict(_structure(en_json))
     other = json.loads((COMPONENT / "translations" / f"{language}.json").read_text())
-    assert dict(_structure(other)) == dict(_structure(en))
+    for path, placeholders in _structure(other):
+        assert path in en, f"{language}: {path} isn't in English"
+        assert placeholders == en[path], f"{language}: {path}"
+
+
+def test_italian_is_complete() -> None:
+    """Italian is whole for now; a partial translation is allowed, but this one
+    shouldn't drift."""
+    en = json.loads((COMPONENT / "translations" / "en.json").read_text())
+    it = json.loads((COMPONENT / "translations" / "it.json").read_text())
+    assert {path for path, _ in _structure(it)} == {path for path, _ in _structure(en)}

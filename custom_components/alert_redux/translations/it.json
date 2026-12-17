@@ -3840,6 +3840,11 @@
         "no_buttons": "Sostituzione ed eliminazione; niente pulsanti",
         "none": "Nessuna"
       }
+    },
+    "language": {
+      "options": {
+        "default": "Lingua di Home Assistant"
+      }
     }
   },
   "services": {
@@ -3993,7 +3998,8 @@
           "fallback_group": "Gruppo di riserva",
           "retry_timeout": "Tempo massimo per i nuovi tentativi",
           "snooze_reminder_window": "Finestra del promemoria a fine posticipo",
-          "button_snooze_duration": "Durata del pulsante Snooze Alert"
+          "button_snooze_duration": "Durata del pulsante Snooze Alert",
+          "language": "Lingua di notifiche e messaggi"
         },
         "data_description": {
           "no_data_grace": "Per quanto tempo un avviso attivo resta attivo mentre i suoi ingressi non hanno dati, a meno che l'avviso non imposti un valore proprio.",
@@ -4006,7 +4012,8 @@
           "fallback_group": "Riceve una notifica quando nessun membro di nessuno dei gruppi a cui era destinata ha potuto essere avvisato. Lascia vuoto per usare una notifica persistente.",
           "retry_timeout": "Per quanto tempo un servizio di notifica mancante o che non funziona viene ritentato prima di rinunciare.",
           "snooze_reminder_window": "Quando un posticipo scade, viene inviato subito un promemoria, a meno che il prossimo promemoria pianificato dell'avviso non sia più vicino di questo tempo. Il promemoria di un avviso soppiantato attende anche un avviso che lo soppianta e che deve attivarsi entro questo tempo.",
-          "button_snooze_duration": "Per quanto tempo il pulsante *Snooze Alert* di una notifica posticipa un avviso, a meno che l'avviso non imposti un valore proprio."
+          "button_snooze_duration": "Per quanto tempo il pulsante *Snooze Alert* di una notifica posticipa un avviso, a meno che l'avviso non imposti un valore proprio.",
+          "language": "La lingua del testo che Alert Redux scrive da sé: i messaggi predefiniti, `duration` e `priority_name` nei messaggi, i pulsanti delle notifiche, i riepiloghi e le voci del registro attività. Si usa la lingua di Home Assistant, a meno che tu non ne scelga un'altra. Le lingue senza il testo di Alert Redux non sono elencate; le parti di una lingua ancora in traduzione sono in inglese."
         },
         "sections": {
           "event_durations": {

@@ -16,7 +16,12 @@ from custom_components.alert_redux.const import (
     SUBENTRY_NOTIFIER_GROUP,
 )
 
+from custom_components.alert_redux.phrases import Phrases, load_tables
+
 pytest_plugins = "pytest_homeassistant_custom_component"
+
+# The English phrases, for tests of functions that take them.
+ENGLISH = Phrases("en", load_tables())
 
 
 @pytest.fixture(autouse=True)

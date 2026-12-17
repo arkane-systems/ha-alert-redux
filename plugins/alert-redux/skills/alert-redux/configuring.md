@@ -129,13 +129,17 @@ A title that fails to render, or renders blank, is the name. Titles don't
 change the card, which shows the name; nor the throttling and quiet-hours
 summaries, which name alerts by their names.
 
-Title and message templates can use `name`, `entity_id`, `priority`, `icon`, `subject_entity_id`,
+Title and message templates can use `name`, `entity_id`, `priority` (the code,
+e.g. `warning`), `priority_name` (its name in Alert Redux's language, e.g.
+"Warning"), `icon`, `subject_entity_id`,
 `subject_entity_name`, `fire_count`, `fire_data` (manual), `trigger` (trigger and
-event kinds), `duration` (how long it has been firing, as text, e.g. "1 hour 5
-minutes") and `duration_seconds`, `reason` (`on`, `reminder`, `done`), and in the
+event kinds), `duration` (how long it has been firing, as text in Alert Redux's
+language, e.g. "1 hour 5 minutes") and `duration_seconds` (a number, the same in
+every language), `reason` (`on`, `reminder`, `done`), and in the
 done notification `end_reason` (`resolved`, `dismissed`, `no_data`, `disabled`),
 `started`, and `ended` (ISO times); for generated alerts, also `target` and
-`target_name`.
+`target_name`. Compare and test the codes (`priority`, `reason`, `end_reason`)
+and `duration_seconds`, never the text, which changes with the language.
 
 ## The `supersession` section
 
@@ -299,9 +303,18 @@ A group needs at least one member.
 The entry's options flow (one step, `init`): `no_data_grace`, `startup_delay`,
 `generator_grace`, `default_groups` (group IDs), `default_reminder_schedule`,
 `throttle_count`, `throttle_minutes`, `fallback_group`, `retry_timeout`,
-`snooze_reminder_window`, `button_snooze_duration`; sections `event_durations`
+`snooze_reminder_window`, `button_snooze_duration`, `language`; sections `event_durations`
 (one duration per priority), `quiet_hours` (`quiet_entity`, `quiet_threshold`),
 and `supersession` (`supersession_debounce`, `done_window`, in seconds).
+
+`language` is the language Alert Redux writes its own text in: the default
+messages, `duration` and `priority_name`, notification buttons, the throttling
+and quiet-hours summaries, the logbook, the edit forms' lists, and import
+problems. `default` (stored as nothing) follows Home Assistant's language, and
+changes with it; the other choices are the languages Alert Redux has text for.
+A language Alert Redux has no text for gives English. Anything a translation
+leaves out is English, phrase by phrase. Voice commands and replies stay English
+whatever it is.
 
 ## Validation errors
 

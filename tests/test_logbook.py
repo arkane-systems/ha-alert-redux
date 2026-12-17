@@ -32,6 +32,7 @@ from custom_components.alert_redux.const import (
     EVENT_UNACKED,
 )
 from custom_components.alert_redux.logbook import async_describe_events
+from custom_components.alert_redux.phrases import async_setup_phrases
 
 from .conftest import SetupAlerts, alert_subentry
 
@@ -46,7 +47,10 @@ def auto_enable_custom_integrations(recorder_db_url, enable_custom_integrations)
 
 
 @pytest.fixture
-def describers(hass: HomeAssistant) -> dict[str, Callable[..., dict[str, Any]]]:
+async def describers(
+    hass: HomeAssistant,
+) -> dict[str, Callable[..., dict[str, Any]]]:
+    await async_setup_phrases(hass)
     found: dict[str, Callable[..., dict[str, Any]]] = {}
 
     def _describe(domain: str, event_type: str, describe) -> None:
@@ -97,13 +101,13 @@ async def test_messages(hass: HomeAssistant, describers) -> None:
     # Read back from the database, times are strings.
     assert (
         _message(describers, EVENT_SNOOZED, snoozed_until=later.isoformat())
-        == "Snoozed until Tue 05 Mar 18:00"
+        == "Snoozed until Tue, Mar 5, 18:00"
     )
     assert _message(describers, EVENT_SNOOZE_EXPIRED) == "Snooze ran out"
     assert _message(describers, EVENT_DISABLED, disabled_until=None) == "Disabled"
     assert (
         _message(describers, EVENT_DISABLED, disabled_until=later)
-        == "Suspended until Tue 05 Mar 18:00"
+        == "Suspended until Tue, Mar 5, 18:00"
     )
     hass.states.async_set(
         "alert_redux.door_left_open", "active", {"friendly_name": "Door Left Open"}
@@ -114,11 +118,11 @@ async def test_messages(hass: HomeAssistant, describers) -> None:
             EVENT_SUPERSEDED,
             superseded_by=["alert_redux.door_left_open", "alert_redux.gone"],
         )
-        == "Superseded by Door Left Open, alert_redux.gone"
+        == "Superseded by Door Left Open and alert_redux.gone"
     )
     assert (
         _message(describers, EVENT_NO_DATA, missing_inputs=["sensor.a", "sensor.b"])
-        == "Lost data from sensor.a, sensor.b"
+        == "Lost data from sensor.a and sensor.b"
     )
     assert _message(describers, EVENT_DATA_RESTORED) == "Data restored"
     assert _message(describers, EVENT_CREATED) == "Created"

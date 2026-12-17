@@ -9,7 +9,7 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-from homeassistant.const import ATTR_ENTITY_ID, Platform
+from homeassistant.const import ATTR_ENTITY_ID, EVENT_CORE_CONFIG_UPDATE, Platform
 from homeassistant.core import (
     CoreState,
     Event,
@@ -94,6 +94,7 @@ from .portable import (
     describe_problems,
     export_definitions,
 )
+from .phrases import DATA_PHRASES, PhraseBook, async_setup_phrases, get_phrases
 from .proxies import ProxyManager
 from .issues import async_check_broken_references, async_check_default_groups
 from .store import AlertStore
@@ -112,6 +113,9 @@ PLATFORMS = [Platform.BUTTON, Platform.SENSOR, Platform.SWITCH]
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the alert entity component and its actions."""
+    # Alert Redux's own text (spec §12.5), in English until an entry sets the
+    # language.
+    await async_setup_phrases(hass)
     component = EntityComponent[AlertEntity](_LOGGER, DOMAIN, hass)
     hass.data.setdefault(DOMAIN, {})[DATA_COMPONENT] = component
 
@@ -249,7 +253,9 @@ async def _import(hass: HomeAssistant, call: ServiceCall) -> ServiceResponse:
         raise ServiceValidationError(
             translation_domain=DOMAIN,
             translation_key="import_refused",
-            translation_placeholders={"problems": describe_problems(plan.problems)},
+            translation_placeholders={
+                "problems": describe_problems(get_phrases(hass), plan.problems)
+            },
         )
     if not call.data[ATTR_DRY_RUN]:
         async_apply_import(hass, entry, plan)
@@ -326,9 +332,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         store = data[DATA_STORE] = AlertStore(hass)
         await store.async_load()
 
-    await async_register_frontend(hass, store)
-
     settings = data[DATA_SETTINGS] = Settings.from_options(entry.options)
+    book: PhraseBook = data[DATA_PHRASES]
+    await book.async_set_language(hass, settings.language or hass.config.language)
     # The startup delay holds back condition alerts' first evaluation, but only
     # while Home Assistant is starting, not on later reloads (spec §15.3).
     data[DATA_STARTUP_UNTIL] = (
@@ -337,6 +343,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         else None
     )
 
+    await async_register_frontend(hass, store)
     data[DATA_LABEL] = async_setup_label(hass, store)
 
     @callback
@@ -352,7 +359,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         on_quiet_ended=_quiet_hours_ended,
     )
     await notifier.async_load()
-    _async_configure_notifier(notifier, settings)
+    _async_configure_notifier(hass, notifier, settings)
     groups = data[DATA_GROUPS] = _subentries(entry, SUBENTRY_NOTIFIER_GROUP)
     notifier.async_set_groups(_group_configs(groups))
     notifier.async_start()
@@ -412,7 +419,30 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.async_on_unload(async_setup_buttons(hass))
     # Voice commands through Assist (spec §14.1).
     entry.async_on_unload(async_setup_voice(hass))
+
+    async def _async_core_config_updated(_event: Event) -> None:
+        # Following Home Assistant's language, which may have changed.
+        if settings.language is None:
+            await _async_set_language(hass, hass.config.language)
+
+    entry.async_on_unload(
+        hass.bus.async_listen(EVENT_CORE_CONFIG_UPDATE, _async_core_config_updated)
+    )
     return True
+
+
+async def _async_set_language(hass: HomeAssistant, language: str) -> None:
+    """Write in a language from now on (spec §12.5), and redo what's showing:
+    the firing alerts' messages, and the fallback group's name."""
+    data = hass.data[DOMAIN]
+    book: PhraseBook = data[DATA_PHRASES]
+    if not await book.async_set_language(hass, language):
+        return
+    _LOGGER.debug("Writing in %s", book.current.language)
+    _async_configure_notifier(hass, data[DATA_NOTIFIER], data[DATA_SETTINGS])
+    for entity in data[DATA_ENTITIES].values():
+        if entity.hass is not None:
+            entity.async_write_ha_state()
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -482,7 +512,10 @@ async def _async_entry_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
     if dict(entry.options) != data[DATA_OPTIONS]:
         data[DATA_OPTIONS] = dict(entry.options)
         data[DATA_SETTINGS].update(Settings.from_options(entry.options))
-        _async_configure_notifier(data[DATA_NOTIFIER], data[DATA_SETTINGS])
+        _async_configure_notifier(hass, data[DATA_NOTIFIER], data[DATA_SETTINGS])
+        await _async_set_language(
+            hass, data[DATA_SETTINGS].language or hass.config.language
+        )
         for entity in entities.values():
             entity.async_settings_changed()
     elif groups_changed:
@@ -589,12 +622,15 @@ def _async_forget_deleted_groups(
         hass.config_entries.async_update_entry(entry, options=options)
 
 
-def _async_configure_notifier(notifier: Notifier, settings: Settings) -> None:
+def _async_configure_notifier(
+    hass: HomeAssistant, notifier: Notifier, settings: Settings
+) -> None:
     notifier.async_configure(
         fallback_group=settings.fallback_group,
         retry_timeout=settings.retry_timeout,
         quiet_entity=settings.quiet_entity,
         quiet_threshold=settings.quiet_threshold.urgency,
+        fallback_name=get_phrases(hass).text("notifications.fallback_group"),
     )
 
 

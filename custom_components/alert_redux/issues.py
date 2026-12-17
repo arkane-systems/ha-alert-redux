@@ -19,6 +19,7 @@ from .const import (
     SUBENTRY_GENERATOR,
 )
 from .model import Settings
+from .phrases import get_phrases
 from .supersession import relationship_targets
 
 
@@ -105,7 +106,10 @@ def _broken_generator_references(
                 if partner is None or partner.subentry_type != SUBENTRY_GENERATOR:
                     wanted[
                         f"{ISSUE_BROKEN_GENERATOR_REFERENCE}_{subentry_id}_{other}"
-                    ] = {"generator": subentry.title, "missing": "a deleted generator"}
+                    ] = {
+                        "generator": subentry.title,
+                        "missing": get_phrases(hass).text("deleted_generator"),
+                    }
             elif (target := rel.get(CONF_ALERT)) and (
                 (found := registry.async_get(target)) is None
                 or found.platform != DOMAIN

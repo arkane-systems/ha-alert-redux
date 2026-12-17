@@ -3840,6 +3840,11 @@
         "no_buttons": "Replace and clear; no buttons",
         "none": "None"
       }
+    },
+    "language": {
+      "options": {
+        "default": "Home Assistant's language"
+      }
     }
   },
   "services": {
@@ -3993,7 +3998,8 @@
           "fallback_group": "Fallback group",
           "retry_timeout": "Retry timeout",
           "snooze_reminder_window": "Snooze-end reminder window",
-          "button_snooze_duration": "Snooze button duration"
+          "button_snooze_duration": "Snooze button duration",
+          "language": "Language for notifications and messages"
         },
         "data_description": {
           "no_data_grace": "How long a firing alert keeps firing while its inputs have no data, unless the alert sets its own.",
@@ -4006,7 +4012,8 @@
           "fallback_group": "Receives a notification when no member of any group it was sent to could be notified. Leave empty to use a persistent notification.",
           "retry_timeout": "How long a notifier that is missing or failing keeps being retried before it's given up on.",
           "snooze_reminder_window": "When a snooze runs out, a reminder is sent straight away, unless the alert's next scheduled reminder is closer than this. A superseded alert's reminder also waits for a superseding alert due to fire within this long.",
-          "button_snooze_duration": "How long a notification's *Snooze Alert* button snoozes an alert, unless the alert sets its own."
+          "button_snooze_duration": "How long a notification's *Snooze Alert* button snoozes an alert, unless the alert sets its own.",
+          "language": "The language of the text Alert Redux writes itself: its default messages, `duration` and `priority_name` in messages, notification buttons, summaries, and logbook entries. Home Assistant's language is used unless you choose another. Languages without Alert Redux's text are left out; parts of a language that's still being translated are in English."
         },
         "sections": {
           "event_durations": {

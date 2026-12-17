@@ -409,6 +409,7 @@ async def test_options_flow(hass: HomeAssistant, setup_alerts: SetupAlerts) -> N
         "retry_timeout": {"hours": 0, "minutes": 5, "seconds": 0},
         "snooze_reminder_window": {"hours": 0, "minutes": 5, "seconds": 0},
         "button_snooze_duration": {"hours": 1, "minutes": 0, "seconds": 0},
+        "language": "default",
     }
     assert _suggested(schema) == {"default_reminder_schedule": "10, 20, 30, 60"}
 

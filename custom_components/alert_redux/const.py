@@ -36,7 +36,6 @@ DATA_PROXIES = "proxies"
 # The label applied to every alert (spec §11.5).
 ALERTS_LABEL_NAME = "Alert Redux"
 ALERTS_LABEL_ICON = "mdi:alert-rhombus"
-ALERTS_LABEL_DESCRIPTION = "Every Alert Redux alert. New alerts get it automatically."
 
 # Persistent alert state (spec §15.1).
 STORAGE_KEY = DOMAIN
@@ -313,6 +312,11 @@ CONF_DEFAULT_GROUPS = "default_groups"
 CONF_DEFAULT_REMINDER_SCHEDULE = "default_reminder_schedule"
 DEFAULT_REMINDER_SCHEDULE: tuple[float, ...] = (10, 20, 30, 60)
 CONF_FALLBACK_GROUP = "fallback_group"
+# The language Alert Redux writes in (spec §12.5): a language tag, or absent or
+# empty for Home Assistant's language.
+CONF_LANGUAGE = "language"
+# The options form's language choice that means Home Assistant's.
+LANGUAGE_DEFAULT = "default"
 CONF_RETRY_TIMEOUT = "retry_timeout"
 # The default throttle (spec §9.8): [count, minutes], or absent or [] for none.
 CONF_DEFAULT_THROTTLE = "default_throttle"

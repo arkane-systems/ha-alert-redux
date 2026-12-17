@@ -258,11 +258,24 @@ recorded in its section and the decision log, tagged with the release it's in.
     `test_en_matches_strings` fails if they drift.
   - `translations/it.json` — Italian (spec §12.5), kept by hand and fully
     resolved like `en.json`. **Any change to an English string changes it too**,
-    in the same change: `test_translation_matches_en` fails when its strings or
-    placeholders differ from `en.json`'s. Write new Italian in the existing
+    in the same change. A translation may leave strings out (they fall back to
+    English), but `test_translation_matches_en` fails on strings English lacks
+    or placeholders that differ, and `test_italian_is_complete` keeps Italian
+    whole. Write new Italian in the existing
     file's terms (*avviso*, *riconoscere*, *posticipare*, *soppiantare*,
     *modello*, *attivazione*, …). The cards and Alert Redux's own text
     (messages, buttons, logbook) are still English (docs/FUTURE.md).
+  - `phrases.py`, `phrases/<language>.json` — Alert Redux's **own text**
+    (spec §12.5, phase 16): the default messages, `duration`, summaries,
+    buttons, logbook, import problems, and so on. **Never write user-visible
+    text in Python**: add a phrase to `phrases/en.json` and get it from
+    `get_phrases(hass)` (`text`, `plural`, `message`, `duration`, `ago`,
+    `and_list`, `clock`, `date_time`). Plurals and units come from Babel
+    (`babel>=2.15.0`); each phrase falls back to English on its own.
+    `PhraseBook` in `hass.data` holds the files and the current language
+    (the `language` option, or HA's). Voice stays English (`speech.py` has its
+    own duration). `tests/test_phrases.py` checks every file and renders
+    everything in a pseudo-language that fails on English left behind.
   - `brand/icon.png`, `brand/icon@2x.png` — integration icon (256 and 512 px),
     rendered from `assets/alert-redux-icon.svg`.
 - **`frontend/`** — card source (TypeScript + Lit), bundled with esbuild.

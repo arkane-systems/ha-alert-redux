@@ -11,7 +11,6 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import timedelta
 
-from .messages import readable_duration
 
 # The query names this many alerts, then says how many more there are.
 QUERY_LIMIT = 5
@@ -206,7 +205,7 @@ def not_acknowledged(name: str) -> str:
 
 def snoozed(name: str, duration: timedelta) -> str:
     """Reply to an alert snoozed."""
-    return f"Snoozed {name} for {readable_duration(duration.total_seconds())}."
+    return f"Snoozed {name} for {spoken_duration(duration.total_seconds())}."
 
 
 def not_firing(name: str) -> str:
@@ -288,10 +287,34 @@ def _firing(alerts: Sequence[Firing]) -> str:
 def _describe(alert: Firing) -> str:
     if alert.snoozed_for is not None:
         seconds = max(alert.snoozed_for.total_seconds(), 1)
-        return f"{alert.name}, snoozed for another {readable_duration(seconds)}"
+        return f"{alert.name}, snoozed for another {spoken_duration(seconds)}"
     if alert.acknowledged:
         return f"{alert.name}, acknowledged"
     return alert.name
+
+
+def spoken_duration(seconds: float) -> str:
+    """Return a duration as spoken, e.g. "1 hour 5 minutes".
+
+    Voice is English (spec §14.1), so this doesn't follow Alert Redux's
+    language, as the duration in messages does.
+    """
+    seconds = int(seconds)
+    if seconds < 60:
+        return _plural(seconds, "second")
+    minutes = seconds // 60
+    hours, minutes = divmod(minutes, 60)
+    days, hours = divmod(hours, 24)
+    parts = [
+        _plural(amount, unit)
+        for amount, unit in ((days, "day"), (hours, "hour"), (minutes, "minute"))
+        if amount
+    ]
+    return " ".join(parts[:2])
+
+
+def _plural(amount: int, unit: str) -> str:
+    return f"{amount} {unit}" if amount == 1 else f"{amount} {unit}s"
 
 
 def _join(parts: Sequence[str], word: str, separator: str = ", ") -> str:
