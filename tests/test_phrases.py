@@ -294,6 +294,15 @@ def test_phrase_file_sections() -> None:
     assert "en" in TABLES and "en" in CARD_TABLES
 
 
+def test_italian_is_complete() -> None:
+    """Italian is whole for now, as its translations/it.json is; a partial
+    language is allowed, but this one shouldn't drift."""
+    assert {key for key, _ in _leaves(TABLES["it"])} == {key for key, _ in _leaves(EN)}
+    assert {key for key, _ in _leaves(CARD_TABLES["it"])} == {
+        key for key, _ in _leaves(EN_CARDS)
+    }
+
+
 def test_checks_catch_mistakes() -> None:
     with pytest.raises(AssertionError, match="isn't in English"):
         check_table("it", {"logbook": {"nope": "x"}})

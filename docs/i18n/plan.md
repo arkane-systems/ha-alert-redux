@@ -286,6 +286,9 @@ Assistant waits for `getConfigForm`; and the cards got tests of their own
 
 ### Phase 18 — Italian, and the way in for translators (1.5.0)
 
+*Italian's phrases were brought forward into 1.5.0-beta.3, for issue #46's
+opener to test; the rest is still to do.*
+
 - Italian for both sections of `phrases/it.json`, in the terms `it.json`
   already uses (*avviso*, *riconoscere*, *posticipare*, …). It's written with
   an AI model, as 1.4.0's was, and open to corrections.

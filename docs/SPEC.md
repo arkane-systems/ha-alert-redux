@@ -3260,6 +3260,17 @@ defaults. The pseudo-language on the preview page found two rows that long words
 pushed out of the card, now wrapped: the admin card's buttons, and the update
 banner.
 
+[Decided with the user, 2026-12-21] Phase 17 passed its real-HA run, with a
+partial Italian, on a desktop browser and in the companion app. **Italian's
+phrases** (`phrases/it.json`, both sections, complete) were brought forward from
+phase 18 into 1.5.0-beta.3, so that the person who opened issue #46 can test
+them. Like the 1.4.0 forms, they were written with an AI model and are open to
+corrections. Sentences avoid agreeing with an alert's name, whose gender can't
+be known ("Avviso attivo: …"), and words before a time suit both a time and a
+date ("inizio 14:05"). The Italian forms now name the buttons and markers in
+Italian. The rest of phase 18 (the translators' guide, the issue template, and
+the final documentation) stays.
+
 **Versions from 1.0.0** [Decided]: a phase that adds integration features is a minor
 release, so phase 12 is 1.1.0, phase 13 1.2.0, and phase 15 1.3.0. Phase 14 ships
 tools that aren't part of the integration, so it doesn't bump the minor version: the

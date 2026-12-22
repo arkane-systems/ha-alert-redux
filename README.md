@@ -941,8 +941,7 @@ problems) is in one language for everyone, set by the option **Language for
 notifications and messages**. It follows Home Assistant's language unless you
 choose another, which suits a household that reads a different language from
 the server's. It offers the languages Alert Redux has this text in: from 1.5.0,
-English; Italian is coming. Anything a translation hasn't reached yet is
-English.
+English and Italian. Anything a translation hasn't reached yet is English.
 
 `duration` and `priority_name` follow that language in your own messages too,
 so `{{ duration }}` reads "1 ora 5 minuti" when it's Italian. To test a
@@ -951,9 +950,8 @@ which are the same in every language.
 
 The cards are in **your own** language, the one in your Home Assistant profile,
 and show dates and times by your profile's settings: 12 or 24 hours, the date
-format, and your time zone or the server's. From 1.5.0 they can be translated;
-for now that's English, with Italian coming, and the priorities, states, and
-kinds already in Italian.
+format, and your time zone or the server's. From 1.5.0 they're available in
+English and Italian.
 
 The voice commands stay English (see [Voice control](#voice-control) for adding sentences
 in other languages).
