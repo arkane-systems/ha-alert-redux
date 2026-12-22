@@ -3,9 +3,62 @@
 import * as mdi from "@mdi/js";
 
 import "../src/main";
+import { cards as enCards } from "../../custom_components/alert_redux/phrases/en.json";
 import en from "../../custom_components/alert_redux/translations/en.json";
 import { collectAlerts } from "../src/alerts";
 import type { HassEntity, HomeAssistant } from "../src/types";
+import { PSEUDO_LANGUAGE, pseudo } from "../test/pseudo";
+
+// ?lang=it shows a language: Home Assistant's words from translations/it.json and the
+// cards' from phrases/it.json, as far as each goes, with English beneath. ?lang=pseudo
+// is the pseudo-language. ?time=12 or 24, and ?date=DMY, MDY, or YMD, set the user's
+// formats, and ?server shows times in the (mock) server's time zone, Tokyo.
+const options = new URLSearchParams(location.search);
+const lang = options.get("lang") ?? "en-GB";
+type Json = { [key: string]: string | Json };
+
+/** A language's file over its base language's and English, as the backend lays them. */
+async function layered(read: (tag: string) => Promise<Json>, english: Json): Promise<Json> {
+  const lay = (under: Json, over: Json): Json => {
+    const merged = { ...under };
+    for (const [key, value] of Object.entries(over)) {
+      const beneath = merged[key];
+      const whole = typeof value === "string" || "other" in value;
+      merged[key] = whole || typeof beneath !== "object" ? value : lay(beneath, value);
+    }
+    return merged;
+  };
+  let table = english;
+  for (const tag of new Set([lang.split("-")[0], lang])) {
+    try {
+      table = lay(table, await read(tag));
+    } catch {
+      // No file for it.
+    }
+  }
+  return table;
+}
+
+let haStrings = en as Json;
+let phrases: { language: string; phrases: unknown } = { language: "en", phrases: enCards };
+if (lang === "pseudo") {
+  phrases = { language: PSEUDO_LANGUAGE, phrases: pseudo(enCards) };
+  haStrings = pseudo(en as Json);
+} else {
+  // Paths esbuild can see, so that every language's files are in the bundle.
+  haStrings = await layered(
+    async (tag) =>
+      (await import(`../../custom_components/alert_redux/translations/${tag}.json`)).default,
+    en as Json,
+  );
+  const table = await layered(async (tag) => {
+    const file = await import(`../../custom_components/alert_redux/phrases/${tag}.json`);
+    if (!file.default.cards) throw new Error("No cards section");
+    phrases = { ...phrases, language: lang };
+    return file.default.cards;
+  }, enCards);
+  phrases = { ...phrases, phrases: table };
+}
 
 // --- Stand-ins for the frontend's own elements ------------------------------------
 
@@ -57,9 +110,14 @@ class StubIcon extends HTMLElement {
 }
 customElements.define("ha-icon", StubIcon);
 
-/** The frontend's localize, answered from the integration's own English strings. */
+/** The frontend's localize, answered from the integration's own strings. */
 function localize(key: string, values?: Record<string, string | number>): string {
-  let node: unknown = en;
+  if (key.startsWith("ui.common.")) {
+    // Home Assistant's own words, which aren't here: the cards' English fallback, but
+    // marked in the pseudo-language so that they aren't taken for English left behind.
+    return lang === "pseudo" ? pseudo(key.slice("ui.common.".length)) : "";
+  }
+  let node: unknown = haStrings;
   for (const part of key.replace(/^component\.alert_redux\./, "").split(".")) {
     node = (node as Record<string, unknown> | undefined)?.[part];
   }
@@ -423,6 +481,14 @@ const REGISTRY: Record<string, { area_id: string | null; labels: string[] }> = {
   leak_bathroom: { area_id: "bathroom", labels: ["safety"] },
 };
 
+// One object, as in the frontend: a new one means that the user changed something.
+const LOCALE = {
+  language: lang === "pseudo" ? PSEUDO_LANGUAGE : lang,
+  time_format: options.get("time") ?? "language",
+  date_format: options.get("date") ?? "language",
+  time_zone: options.has("server") ? "server" : "local",
+} as HomeAssistant["locale"];
+
 function hassFor(dark: boolean): HomeAssistant {
   return {
     states: empty ? {} : states,
@@ -436,9 +502,16 @@ function hassFor(dark: boolean): HomeAssistant {
       ]),
     ),
     themes: { darkMode: dark },
-    locale: { language: "en-GB" },
+    locale: LOCALE,
+    config: { time_zone: "Asia/Tokyo" },
     user: { is_admin: !params.has("user") },
     localize,
+    formatEntityState: (entity) =>
+      localize(`component.alert_redux.entity.alert_redux.alert.state.${entity.state}`),
+    formatEntityAttributeValue: (entity, attribute) =>
+      localize(
+        `component.alert_redux.entity.alert_redux.alert.state_attributes.${attribute}.state.${entity.attributes[attribute]}`,
+      ),
     async loadBackendTranslation() {
       return localize;
     },
@@ -453,6 +526,7 @@ function hassFor(dark: boolean): HomeAssistant {
         console.log("delete", message);
         return null as T;
       }
+      if (message.type === "alert_redux/phrases") return phrases as T;
       return { version: stale ? "9.9.9" : __CARD_VERSION__ } as T;
     },
     async callApi<T>(method: string, path: string, body?: Record<string, unknown>) {

@@ -18,7 +18,16 @@ import "./dialog";
 import "./flow-dialog";
 import { deleteSubentry, entryId, subentryOf, type SubentryType } from "./flow-client";
 import "./transfer-dialog";
-import { clockTime, elapsed, span } from "./format";
+import { clockTime, elapsed, inputTime, span, tomorrowMorning } from "./format";
+import {
+  Localizer,
+  common,
+  currentHass,
+  loadPhrases,
+  localeChanged,
+  phrasesFor,
+  type Phrases,
+} from "./localize";
 import { sharedStyles } from "./styles";
 import type { Alert, AlertReduxAdminCardConfig, HomeAssistant } from "./types";
 
@@ -77,6 +86,7 @@ export class AlertReduxAdminCard extends LitElement {
   declare _transfer?: { mode: "summary" | "export" | "import"; entityId?: string };
 
   private _tick?: number;
+  private _localizer = new Localizer(this);
 
   static styles = [
     sharedStyles,
@@ -175,6 +185,8 @@ export class AlertReduxAdminCard extends LitElement {
       }
       .controls {
         display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
         gap: 6px;
         margin-left: auto;
       }
@@ -248,7 +260,9 @@ export class AlertReduxAdminCard extends LitElement {
     return {};
   }
 
-  static getConfigForm() {
+  /** The visual editor's form, in the user's language (Home Assistant waits for it). */
+  static async getConfigForm() {
+    const p = await loadPhrases(currentHass());
     return {
       schema: [
         { name: "title", selector: { text: {} } },
@@ -256,12 +270,17 @@ export class AlertReduxAdminCard extends LitElement {
       ],
       // The title takes Home Assistant's own (translated) label.
       computeLabel: (schema: { name: string }) =>
-        schema.name === "page_size" ? "Alerts per page" : undefined,
+        schema.name === "page_size" ? p.text("admin_editor.page_size") : undefined,
       computeHelper: (schema: { name: string }) =>
         schema.name === "page_size"
-          ? "The list is paged, by priority, with this many alerts on a page. Leave empty for one page of every alert."
+          ? p.text("admin_editor.page_size_help")
           : undefined,
     };
+  }
+
+  /** The card's text, in the user's language. */
+  private get _p(): Phrases {
+    return this._localizer.phrases;
   }
 
   setConfig(config: AlertReduxAdminCardConfig): void {
@@ -309,6 +328,7 @@ export class AlertReduxAdminCard extends LitElement {
       return true;
     }
     const hass = this.hass;
+    if (localeChanged(old, hass)) return true;
     const states = hass.states;
     const oldStates = old.states;
     const ours = (entityId: string) =>
@@ -343,22 +363,23 @@ export class AlertReduxAdminCard extends LitElement {
     const shown = size ? ordered.slice(page * size, (page + 1) * size) : ordered;
     const title = this._config.title;
     const admin = this.hass.user?.is_admin ?? false;
+    const p = this._p;
     return html`
       <ha-card .header=${title || undefined}>
         <div class="content ${title ? "has-header" : ""}">
           <div class="toolbar">
             <button @click=${() => (this._transfer = { mode: "export" })}>
-              <ha-icon icon="mdi:export"></ha-icon>Export
+              <ha-icon icon="mdi:export"></ha-icon>${p.text("admin.export")}
             </button>
             ${admin
               ? html`<button @click=${() => (this._transfer = { mode: "import" })}>
-                    <ha-icon icon="mdi:import"></ha-icon>Import
+                    <ha-icon icon="mdi:import"></ha-icon>${p.text("admin.import")}
                   </button>
                   <button @click=${() => this._add("alert")}>
-                    <ha-icon icon="mdi:plus"></ha-icon>Add alert
+                    <ha-icon icon="mdi:plus"></ha-icon>${p.text("admin.add_alert")}
                   </button>
                   <button @click=${() => this._add("generator")}>
-                    <ha-icon icon="mdi:plus"></ha-icon>Add generator
+                    <ha-icon icon="mdi:plus"></ha-icon>${p.text("admin.add_generator")}
                   </button>`
               : nothing}
           </div>
@@ -391,7 +412,9 @@ export class AlertReduxAdminCard extends LitElement {
   }
 
   private _renderGroups(alerts: Alert[], shown: Alert[]) {
-    if (!shown.length) return html`<div class="empty">No alerts are configured.</div>`;
+    if (!shown.length) {
+      return html`<div class="empty">${this._p.text("admin.none_configured")}</div>`;
+    }
     return PRIORITIES.map((priority) => {
       const group = shown.filter((alert) => alert.priority === priority);
       if (!group.length) return nothing;
@@ -415,7 +438,10 @@ export class AlertReduxAdminCard extends LitElement {
     if (!empty.length) return nothing;
     return html`
       <div class="section-title generators">
-        <ha-icon icon="mdi:creation"></ha-icon>Generators with no alerts (${empty.length})
+        <ha-icon icon="mdi:creation"></ha-icon>${this._p.text(
+          "admin.empty_generators",
+        )}
+        (${empty.length})
       </div>
       <div class="group">${empty.map((generator) => this._renderGenerator(generator))}</div>
     `;
@@ -424,34 +450,35 @@ export class AlertReduxAdminCard extends LitElement {
   private _renderGenerator(generator: Generator) {
     const admin = this.hass?.user?.is_admin ?? false;
     const busy = this._busy.has(generator.entityId);
+    const p = this._p;
     return html`
       <div class="row generator">
         <div class="line">
           <ha-icon icon="mdi:creation" @click=${() => this._moreInfo(generator)}></ha-icon>
           <div class="text">
             <div class="name" @click=${() => this._moreInfo(generator)}>${generator.name}</div>
-            <div class="meta">Generator · no matching entities</div>
+            <div class="meta">${p.text("admin.empty_generator")}</div>
           </div>
           <div class="controls">
             <button
-              aria-label=${`Settings summary of ${generator.name}`}
-              title="Settings summary"
+              aria-label=${p.text("admin.summary_of", { name: generator.name })}
+              title=${p.text("admin.summary")}
               @click=${() => (this._transfer = { mode: "summary", entityId: generator.entityId })}
             >
               <ha-icon icon="mdi:text-box-outline"></ha-icon>
             </button>
             ${admin
               ? html`<button
-                    aria-label=${`Edit ${generator.name}`}
-                    title="Edit"
+                    aria-label=${p.text("admin.edit_name", { name: generator.name })}
+                    title=${common(this.hass, "edit")}
                     ?disabled=${busy}
                     @click=${() => this._editGenerator(generator)}
                   >
                     <ha-icon icon="mdi:pencil-outline"></ha-icon>
                   </button>
                   <button
-                    aria-label=${`Delete ${generator.name}`}
-                    title="Delete"
+                    aria-label=${p.text("admin.delete_name", { name: generator.name })}
+                    title=${common(this.hass, "delete")}
                     ?disabled=${busy}
                     @click=${() => this._confirmDeleteGenerator(generator)}
                   >
@@ -465,20 +492,21 @@ export class AlertReduxAdminCard extends LitElement {
   }
 
   private _renderPager(page: number, pages: number) {
+    const p = this._p;
     return html`
       <div class="pager">
         <button
           class="chip-button"
-          aria-label="Previous page"
+          aria-label=${p.text("admin.previous_page")}
           ?disabled=${page === 0}
           @click=${() => (this._page = page - 1)}
         >
           <ha-icon icon="mdi:chevron-left"></ha-icon>
         </button>
-        <span>Page ${page + 1} of ${pages}</span>
+        <span>${p.text("admin.page", { page: page + 1, pages })}</span>
         <button
           class="chip-button"
-          aria-label="Next page"
+          aria-label=${p.text("admin.next_page")}
           ?disabled=${page >= pages - 1}
           @click=${() => (this._page = page + 1)}
         >
@@ -492,6 +520,7 @@ export class AlertReduxAdminCard extends LitElement {
     const admin = this.hass?.user?.is_admin ?? false;
     const busy = this._busy.has(alert.entityId);
     const disabled = alert.state === "disabled";
+    const p = this._p;
     return html`
       <div class="row p-${alert.priority} ${alert.state}">
         <div class="line">
@@ -499,23 +528,23 @@ export class AlertReduxAdminCard extends LitElement {
           <div class="text">
             <div class="name" @click=${() => this._moreInfo(alert)}>${alert.name}</div>
             <div class="meta">
-              ${this._kind(alert)}${this._generated(alert)} ·
+              ${this._kindMeta(alert)} ·
               <span class="state ${alert.state}">${this._state(alert)}</span>
               ${this._detail(alert)}${this._superseded(alert)}
             </div>
           </div>
           <div class="controls">
             <button
-              aria-label=${`Settings summary of ${alert.name}`}
-              title="Settings summary"
+              aria-label=${p.text("admin.summary_of", { name: alert.name })}
+              title=${p.text("admin.summary")}
               @click=${() => (this._transfer = { mode: "summary", entityId: alert.entityId })}
             >
               <ha-icon icon="mdi:text-box-outline"></ha-icon>
             </button>
             ${admin
               ? html`<button
-                    aria-label=${`Edit ${alert.name}`}
-                    title="Edit"
+                    aria-label=${p.text("admin.edit_name", { name: alert.name })}
+                    title=${common(this.hass, "edit")}
                     ?disabled=${busy}
                     @click=${() => this._edit(alert)}
                   >
@@ -527,24 +556,24 @@ export class AlertReduxAdminCard extends LitElement {
                         ?disabled=${busy}
                         @click=${() => this._call(alert, "enable")}
                       >
-                        <ha-icon icon="mdi:bell-outline"></ha-icon>Enable
+                        <ha-icon icon="mdi:bell-outline"></ha-icon>${common(this.hass, "enable")}
                       </button>`
                     : html`<button ?disabled=${busy} @click=${() => this._call(alert, "disable")}>
-                        <ha-icon icon="mdi:bell-off-outline"></ha-icon>Disable
+                        <ha-icon icon="mdi:bell-off-outline"></ha-icon>${common(this.hass, "disable")}
                       </button>`}
                   <button
                     ?disabled=${busy}
                     aria-expanded=${this._menu === alert.entityId ? "true" : "false"}
                     @click=${() => this._toggleMenu(alert)}
                   >
-                    <ha-icon icon="mdi:timer-pause-outline"></ha-icon>Suspend<ha-icon
+                    <ha-icon icon="mdi:timer-pause-outline"></ha-icon>${p.text("admin.suspend")}<ha-icon
                       class="caret"
                       icon=${this._menu === alert.entityId ? "mdi:menu-up" : "mdi:menu-down"}
                     ></ha-icon>
                   </button>
                   <button
-                    aria-label=${`Delete ${alert.name}`}
-                    title="Delete"
+                    aria-label=${p.text("admin.delete_name", { name: alert.name })}
+                    title=${common(this.hass, "delete")}
                     ?disabled=${busy}
                     @click=${() => this._confirmDelete(alert)}
                   >
@@ -560,16 +589,17 @@ export class AlertReduxAdminCard extends LitElement {
 
   /** How long to suspend for, or until when; for a suspended alert, a new end. */
   private _renderMenu(alert: Alert, busy: boolean) {
+    const p = this._p;
     return html`
-      <div class="choices" role="group" aria-label="Suspend for">
-        <span class="label">Suspend for</span>
+      <div class="choices" role="group" aria-label=${p.text("admin.suspend_for")}>
+        <span class="label">${p.text("admin.suspend_for")}</span>
         ${SUSPEND_DURATIONS.map(
           (minutes) => html`<button
             class="chip-button"
             ?disabled=${busy}
             @click=${() => this._suspend(alert, { duration: { minutes } })}
           >
-            ${minutes === 10080 ? "1 week" : span(minutes * 60_000)}
+            ${minutes === 10080 ? p.unit(1, "week", "long") : span(p, minutes * 60_000)}
           </button>`,
         )}
         <button
@@ -578,17 +608,17 @@ export class AlertReduxAdminCard extends LitElement {
           aria-expanded=${this._untilOpen ? "true" : "false"}
           @click=${() => (this._untilOpen = !this._untilOpen)}
         >
-          Until…
+          ${p.text("admin.until_choice")}
         </button>
         ${this._untilOpen
           ? html`<div class="until">
               <input
                 type="datetime-local"
-                aria-label="Suspend until"
-                .value=${this._defaultUntil()}
+                aria-label=${p.text("admin.suspend_until")}
+                .value=${tomorrowMorning(this.hass)}
               />
               <button class="primary chip-button" ?disabled=${busy} @click=${() =>
-                this._suspendUntil(alert)}>Suspend</button>
+                this._suspendUntil(alert)}>${p.text("admin.suspend")}</button>
             </div>`
           : nothing}
       </div>
@@ -597,26 +627,27 @@ export class AlertReduxAdminCard extends LitElement {
 
   private _renderDelete(pending: NonNullable<AlertReduxAdminCard["_delete"]>) {
     const { name, generator, referrers } = pending;
+    const p = this._p;
     return html`
       <alert-redux-dialog
-        .heading=${generator ? "Delete generator?" : "Delete alert?"}
+        .heading=${p.text(generator ? "admin.delete_generator_title" : "admin.delete_alert_title")}
         @closed=${() => (this._delete = undefined)}
       >
         <div>
-          ${generator
-            ? html`This deletes <b>${name}</b> and all the alerts it makes.`
-            : html`This deletes <b>${name}</b>.`}
-          Its history stays in the logbook.
+          ${p.rich(generator ? "admin.delete_generator" : "admin.delete_alert", {
+            name: html`<b>${name}</b>`,
+          })}
         </div>
         ${referrers.length
           ? html`<div>
-              Alerts that refer to it will keep working but get a Repairs issue:
-              ${referrers.join(", ")}.
+              ${p.text("admin.delete_referrers", { names: p.list(referrers) })}
             </div>`
           : nothing}
-        <button slot="actions" @click=${() => (this._delete = undefined)}>Cancel</button>
+        <button slot="actions" @click=${() => (this._delete = undefined)}>
+          ${common(this.hass, "cancel")}
+        </button>
         <button slot="actions" class="primary" @click=${() => this._deleteNow(pending)}>
-          Delete
+          ${common(this.hass, "delete")}
         </button>
       </alert-redux-dialog>
     `;
@@ -727,12 +758,19 @@ export class AlertReduxAdminCard extends LitElement {
     return text && text !== alert.kind ? text : (KIND_NAMES[alert.kind] ?? alert.kind);
   }
 
-  /** Marks a generated alert, which is edited through its generator (§12.3). */
-  private _generated(alert: Alert) {
-    if (!alert.generatedBy) return nothing;
+  /** The kind, marking a generated alert, which is edited through its generator (§12.3). */
+  private _kindMeta(alert: Alert): unknown {
+    const kind = this._kind(alert);
+    if (!alert.generatedBy) return kind;
+    const p = this._p;
     const generator = this.hass?.states[alert.generatedBy];
-    const name = generator?.attributes.friendly_name ?? alert.generatedBy;
-    return html`, <span class="generated" title=${`Generated by ${name}`}>generated</span>`;
+    const name = String(generator?.attributes.friendly_name ?? alert.generatedBy);
+    return p.rich("admin.generated_kind", {
+      kind,
+      generated: html`<span class="generated" title=${p.text("admin.generated_by", { name })}
+        >${p.text("admin.generated")}</span
+      >`,
+    });
   }
 
   private _state(alert: Alert): string {
@@ -743,23 +781,22 @@ export class AlertReduxAdminCard extends LitElement {
 
   /** A few words about the state: since when, until when, or for how long. */
   private _detail(alert: Alert) {
-    const language = this.hass?.locale?.language;
+    const p = this._p;
+    const time = (date: Date) => ({ time: clockTime(this.hass, date) });
     if (alert.state === "disabled") {
-      return alert.disabledUntil
-        ? html`until ${clockTime(alert.disabledUntil, language)}`
-        : nothing;
+      return alert.disabledUntil ? p.text("admin.until", time(alert.disabledUntil)) : nothing;
     }
     if ((alert.state === "ack" || alert.state === "latched") && alert.snoozedUntil) {
-      return html`snoozed until ${clockTime(alert.snoozedUntil, language)}`;
+      return p.text("admin.snoozed_until", time(alert.snoozedUntil));
     }
     if (alert.state === "latched" && alert.lastEnded) {
-      return html`stopped ${clockTime(alert.lastEnded, language)}`;
+      return p.text("admin.stopped", time(alert.lastEnded));
     }
     if (isFiring(alert) && alert.firingSince) {
-      return html`since ${clockTime(alert.firingSince, language)}`;
+      return p.text("admin.since", time(alert.firingSince));
     }
     if (alert.state === "no_data" && alert.noDataSince) {
-      return html`for ${elapsed(alert.noDataSince)}`;
+      return p.text("admin.no_data_for", { duration: elapsed(p, alert.noDataSince) });
     }
     return nothing;
   }
@@ -770,25 +807,20 @@ export class AlertReduxAdminCard extends LitElement {
    */
   private _superseded(alert: Alert) {
     if (!isFiring(alert) || !alert.supersededBy.length) return nothing;
-    const names = alert.supersededBy.map(
-      (id) => this.hass?.states[id]?.attributes.friendly_name ?? id,
+    const p = this._p;
+    const names = alert.supersededBy.map((id) =>
+      String(this.hass?.states[id]?.attributes.friendly_name ?? id),
     );
-    const more = names.length > 1 ? ` +${names.length - 1}` : "";
-    return html` · <span class="superseded" title=${`Superseded by ${names.join(", ")}`}
-        >superseded by ${names[0]}${more}</span
+    const [name] = names;
+    const text =
+      names.length > 1
+        ? p.text("admin.superseded_by_more", { name, more: names.length - 1 })
+        : p.text("admin.superseded_by", { name });
+    return html` · <span
+        class="superseded"
+        title=${p.text("admin.superseded_by_all", { names: p.list(names) })}
+        >${text}</span
       >`;
-  }
-
-  /** Tomorrow at 08:00, local time, in the form a datetime-local input takes. */
-  private _defaultUntil(): string {
-    const date = new Date();
-    date.setDate(date.getDate() + 1);
-    date.setHours(8, 0, 0, 0);
-    const pad = (value: number) => String(value).padStart(2, "0");
-    return (
-      `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
-      `T${pad(date.getHours())}:${pad(date.getMinutes())}`
-    );
   }
 
   private _toggleMenu(alert: Alert): void {
@@ -801,8 +833,8 @@ export class AlertReduxAdminCard extends LitElement {
       'input[type="datetime-local"]',
     );
     if (!input?.value) return;
-    // The browser's local time, sent with its offset so there's no doubt which.
-    const until = new Date(input.value);
+    // In the time zone the card shows, sent as UTC so there's no doubt which.
+    const until = inputTime(this.hass, input.value);
     if (Number.isNaN(until.getTime())) return;
     this._suspend(alert, { until: until.toISOString() });
   }
@@ -848,7 +880,12 @@ if (!customElements.get("alert-redux-admin-card")) {
   window.customCards = window.customCards ?? [];
   window.customCards.push({
     type: "alert-redux-admin-card",
-    name: "Alert Redux admin",
-    description: "Lists every Alert Redux alert, shows its settings, exports and imports definitions, and lets admins add, edit, delete, disable, enable, and suspend alerts.",
+    // Read when the card picker opens, by when the user's language is known.
+    get name() {
+      return phrasesFor(currentHass()).text("admin.name");
+    },
+    get description() {
+      return phrasesFor(currentHass()).text("admin.description");
+    },
   });
 }

@@ -4,6 +4,7 @@ import { LitElement, css, html, nothing } from "lit";
 import { describe, type Definition } from "./describe";
 import { actionErrorText } from "./errors";
 import "./dialog";
+import { Localizer, common, type Phrases, type TextKey } from "./localize";
 import { sharedStyles } from "./styles";
 import type { HomeAssistant } from "./types";
 
@@ -16,11 +17,11 @@ interface ExportFile {
 type Mode = "summary" | "export" | "import";
 type View = "summary" | "yaml";
 
-const TITLES: Record<Mode, string> = {
-  summary: "Settings summary",
-  export: "Export definitions",
-  import: "Import definitions",
-};
+const TITLES = {
+  summary: "transfer.summary_title",
+  export: "transfer.export_title",
+  import: "transfer.import_title",
+} as const satisfies Record<Mode, TextKey>;
 
 /** The copy shortcut, for when the text could only be selected. */
 const COPY_KEYS = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘C" : "Ctrl+C";
@@ -63,7 +64,7 @@ export class AlertReduxTransferDialog extends LitElement {
     mode: { type: String },
     entityId: { type: String },
     _yaml: { state: true },
-    _summary: { state: true },
+    _file: { state: true },
     _view: { state: true },
     _error: { state: true },
     _busy: { state: true },
@@ -78,7 +79,8 @@ export class AlertReduxTransferDialog extends LitElement {
   /** The alert or generator sensor to export; unset is every definition. */
   declare entityId?: string;
   declare _yaml: string;
-  declare _summary: string;
+  /** What the export action returned. */
+  declare _file?: ExportFile;
   declare _view: View;
   declare _error?: string;
   declare _busy: boolean;
@@ -138,15 +140,21 @@ export class AlertReduxTransferDialog extends LitElement {
     `,
   ];
 
+  private _localizer = new Localizer(this);
+
   constructor() {
     super();
     this.mode = "export";
     this._yaml = "";
-    this._summary = "";
     this._view = "yaml";
     this._busy = false;
     this._input = "";
     this._overwrite = false;
+  }
+
+  /** The dialog's text, in the user's language. */
+  private get _p(): Phrases {
+    return this._localizer.phrases;
   }
 
   connectedCallback(): void {
@@ -158,14 +166,15 @@ export class AlertReduxTransferDialog extends LitElement {
   }
 
   render() {
+    const p = this._p;
     return html`
-      <alert-redux-dialog .heading=${TITLES[this.mode]} @closed=${this._close}>
+      <alert-redux-dialog .heading=${p.text(TITLES[this.mode])} @closed=${this._close}>
         ${this.mode === "import" ? this._renderImport() : this._renderExport()}
-        <button slot="actions" @click=${this._close}>Close</button>
+        <button slot="actions" @click=${this._close}>${common(this.hass, "close")}</button>
         ${this.mode === "import"
           ? html`
               <button slot="actions" ?disabled=${this._busy || !this._input.trim()} @click=${() => this._import(true)}>
-                Check
+                ${p.text("transfer.check")}
               </button>
               <button
                 slot="actions"
@@ -173,16 +182,16 @@ export class AlertReduxTransferDialog extends LitElement {
                 ?disabled=${this._busy || !this._input.trim()}
                 @click=${() => this._import(false)}
               >
-                Import
+                ${p.text("transfer.import")}
               </button>
             `
           : html`
               <button slot="actions" ?disabled=${!this._text()} @click=${this._copy}>
-                ${this._note ?? "Copy"}
+                ${this._note ?? common(this.hass, "copy")}
               </button>
               ${this._view === "yaml"
                 ? html`<button slot="actions" class="primary" ?disabled=${!this._yaml} @click=${this._download}>
-                    Download
+                    ${common(this.hass, "download")}
                   </button>`
                 : nothing}
             `}
@@ -191,6 +200,7 @@ export class AlertReduxTransferDialog extends LitElement {
   }
 
   private _renderExport() {
+    const p = this._p;
     return html`
       ${this.mode === "summary"
         ? html`<div class="views">
@@ -200,7 +210,7 @@ export class AlertReduxTransferDialog extends LitElement {
                 aria-pressed=${this._view === view ? "true" : "false"}
                 @click=${() => (this._view = view)}
               >
-                ${view === "summary" ? "Summary" : "Definition (YAML)"}
+                ${p.text(view === "summary" ? "transfer.summary" : "transfer.definition")}
               </button>`,
             )}
           </div>`
@@ -209,26 +219,21 @@ export class AlertReduxTransferDialog extends LitElement {
         ? html`<pre class="error">${this._error}</pre>`
         : html`<textarea
             readonly
-            aria-label=${TITLES[this.mode]}
-            .value=${this._busy ? "Loading…" : this._text()}
+            aria-label=${p.text(TITLES[this.mode])}
+            .value=${this._busy ? p.text("forms.loading") : this._text()}
           ></textarea>`}
       ${this._view === "yaml"
-        ? html`<div class="hint">
-            This is what the import action takes. Notifier groups are written by name and
-            aren't included.
-          </div>`
+        ? html`<div class="hint">${p.text("transfer.export_hint")}</div>`
         : nothing}
     `;
   }
 
   private _renderImport() {
+    const p = this._p;
     return html`
-      <div class="hint">
-        Paste definitions exported from Alert Redux (YAML or JSON), or choose a file. Everything is
-        checked first: if anything is wrong, nothing is imported.
-      </div>
+      <div class="hint">${p.text("transfer.import_hint")}</div>
       <textarea
-        aria-label="Definitions to import"
+        aria-label=${p.text("transfer.definitions")}
         placeholder="format: alert_redux&#10;version: 1&#10;alerts: []&#10;generators: []"
         .value=${this._input}
         @input=${(event: Event) => {
@@ -236,7 +241,7 @@ export class AlertReduxTransferDialog extends LitElement {
           this._result = this._error = undefined;
         }}
       ></textarea>
-      <input type="file" accept=".yaml,.yml,.json,text/yaml,application/json" @change=${this._file} />
+      <input type="file" accept=".yaml,.yml,.json,text/yaml,application/json" @change=${this._chooseFile} />
       <label class="check">
         <input
           type="checkbox"
@@ -244,7 +249,7 @@ export class AlertReduxTransferDialog extends LitElement {
           @change=${(event: Event) =>
             (this._overwrite = (event.target as HTMLInputElement).checked)}
         />
-        Replace alerts and generators that already exist
+        ${p.text("transfer.overwrite")}
       </label>
       ${this._error ? html`<pre class="error">${this._error}</pre>` : nothing}
       ${this._result ? html`<pre class="result">${this._result}</pre>` : nothing}
@@ -253,7 +258,15 @@ export class AlertReduxTransferDialog extends LitElement {
 
   /** The text shown, copied, and downloaded. */
   private _text(): string {
-    return this._view === "summary" ? this._summary : this._yaml;
+    return this._view === "summary" ? this._summary() : this._yaml;
+  }
+
+  private _summary(): string {
+    const p = this._p;
+    return [
+      ...(this._file?.alerts ?? []).map((definition) => describe(p, definition)),
+      ...(this._file?.generators ?? []).map((definition) => describe(p, definition, true)),
+    ].join("\n\n");
   }
 
   private async _load(): Promise<void> {
@@ -269,11 +282,8 @@ export class AlertReduxTransferDialog extends LitElement {
         true,
       );
       const file = (result?.response ?? {}) as ExportFile;
+      this._file = file;
       this._yaml = dump(file, { lineWidth: -1, noRefs: true });
-      this._summary = [
-        ...(file.alerts ?? []).map((definition) => describe(definition)),
-        ...(file.generators ?? []).map((definition) => describe(definition, true)),
-      ].join("\n\n");
     } catch (err) {
       this._error = await actionErrorText(this.hass, err);
     } finally {
@@ -283,7 +293,9 @@ export class AlertReduxTransferDialog extends LitElement {
 
   private _copy = async (): Promise<void> => {
     const field = this.renderRoot.querySelector<HTMLTextAreaElement>("textarea");
-    this._note = (await copyText(this._text(), field)) ? "Copied" : `Press ${COPY_KEYS} to copy`;
+    this._note = (await copyText(this._text(), field))
+      ? common(this.hass, "copied")
+      : this._p.text("transfer.press_to_copy", { keys: COPY_KEYS });
     window.setTimeout(() => (this._note = undefined), 2000);
   };
 
@@ -293,7 +305,7 @@ export class AlertReduxTransferDialog extends LitElement {
     downloadText(this._yaml, `alert-redux-${name}.yaml`);
   };
 
-  private _file = async (event: Event): Promise<void> => {
+  private _chooseFile = async (event: Event): Promise<void> => {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
     this._input = await file.text();
@@ -309,7 +321,7 @@ export class AlertReduxTransferDialog extends LitElement {
       // JSON is YAML too, so either can be pasted.
       definitions = load(this._input);
     } catch (err) {
-      this._error = `This isn't valid YAML or JSON: ${messageOf(err)}`;
+      this._error = this._p.text("transfer.invalid_yaml", { error: messageOf(err) });
       return;
     }
     this._busy = true;
@@ -331,14 +343,15 @@ export class AlertReduxTransferDialog extends LitElement {
   }
 
   private _resultText(response: Record<string, unknown>, dryRun: boolean): string {
-    const lines = [dryRun ? "Checked. Nothing has been changed." : "Imported."];
-    for (const [key, label] of [
-      ["created", dryRun ? "Would create" : "Created"],
-      ["updated", dryRun ? "Would replace" : "Replaced"],
-      ["unchanged", "Already the same"],
+    const p = this._p;
+    const lines = [p.text(dryRun ? "transfer.checked" : "transfer.imported")];
+    for (const [key, phrase] of [
+      ["created", dryRun ? "transfer.would_create" : "transfer.created"],
+      ["updated", dryRun ? "transfer.would_replace" : "transfer.replaced"],
+      ["unchanged", "transfer.unchanged"],
     ] as const) {
       const items = (response[key] as { name: string }[] | undefined) ?? [];
-      if (items.length) lines.push(`${label}: ${items.map((item) => item.name).join(", ")}`);
+      if (items.length) lines.push(p.text(phrase, { names: p.list(items.map((item) => item.name)) }));
     }
     return lines.join("\n");
   }

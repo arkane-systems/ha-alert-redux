@@ -15,6 +15,10 @@ the executor (async_load_language) before it's used.
 
 Voice stays English (spec §14.1): speech uses the English phrases.
 
+Each file has two sections: `backend`, for all of that, and `cards`, for the
+dashboard cards, which get theirs from here, merged with English, through a
+websocket command (frontend.py).
+
 Phrases is HA-free; the loading at the bottom isn't.
 """
 
@@ -43,6 +47,7 @@ _LOGGER = logging.getLogger(__name__)
 PHRASES_DIR = Path(__file__).parent / "phrases"
 SOURCE_LANGUAGE = "en"
 SECTION = "backend"
+CARDS_SECTION = "cards"
 # The section of default messages, which are Jinja templates, not phrases with
 # {placeholders}.
 MESSAGES = "messages"
@@ -81,21 +86,75 @@ def resolve_language(wanted: str | None, available: Iterable[str]) -> str:
     return SOURCE_LANGUAGE
 
 
-def load_tables(directory: Path = PHRASES_DIR) -> dict[str, Table]:
+def load_files(directory: Path = PHRASES_DIR) -> dict[str, Table]:
     """Read every phrase file, by language. Blocking: run it in the executor.
 
     A file that can't be read is logged and left out.
     """
-    tables: dict[str, Table] = {}
+    files: dict[str, Table] = {}
     for path in sorted(directory.glob("*.json")):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as err:
             _LOGGER.error("Can't read the phrase file %s: %s", path.name, err)
             continue
-        if isinstance(data, dict) and isinstance(data.get(SECTION), dict):
-            tables[path.stem] = data[SECTION]
-    return tables
+        if isinstance(data, dict):
+            files[path.stem] = data
+    return files
+
+
+def section_tables(files: Mapping[str, Table], section: str) -> dict[str, Table]:
+    """Return one section of each file that has it, by language."""
+    return {
+        language: data[section]
+        for language, data in files.items()
+        if isinstance(data.get(section), dict)
+    }
+
+
+def load_tables(
+    directory: Path = PHRASES_DIR, section: str = SECTION
+) -> dict[str, Table]:
+    """Read one section of every phrase file. Blocking: run it in the executor."""
+    return section_tables(load_files(directory), section)
+
+
+def is_plural(value: Any) -> bool:
+    """Return whether a value is a plural phrase: forms keyed by category."""
+    return (
+        isinstance(value, Mapping)
+        and bool(value)
+        and set(value) <= set(PLURAL_CATEGORIES)
+    )
+
+
+def merge_tables(language: str, tables: Mapping[str, Table]) -> dict[str, Any]:
+    """Return a language's phrases laid over its base language's and English's.
+
+    A phrase replaces the one beneath whole, all of a plural's forms together,
+    as Phrases looks them up; one of the wrong shape, or a plural without
+    "other", is left out.
+    """
+
+    def lay(under: dict[str, Any], over: Table) -> dict[str, Any]:
+        merged = dict(under)
+        for key, value in over.items():
+            beneath = merged.get(key)
+            if is_plural(beneath) or is_plural(value):
+                usable = is_plural(value) and "other" in value
+                if usable and (beneath is None or is_plural(beneath)):
+                    merged[key] = dict(value)
+            elif isinstance(value, Mapping):
+                if beneath is None or isinstance(beneath, Mapping):
+                    merged[key] = lay(beneath or {}, value)
+            elif isinstance(value, str) and not isinstance(beneath, Mapping):
+                merged[key] = value
+        return merged
+
+    merged: dict[str, Any] = {}
+    for tag in reversed(language_chain(language)):
+        merged = lay(merged, tables.get(tag, {}))
+    return merged
 
 
 def babel_locale(language: str) -> Locale:
@@ -308,12 +367,16 @@ class PhraseBook:
     """Every phrase file, and the language Alert Redux writes in, in hass.data.
 
     english is for what stays English (voice, the import action's response);
-    current is the language chosen (spec §12.5).
+    current is the language chosen (spec §12.5). cards is the cards' section,
+    which follows each user's language instead.
     """
 
-    def __init__(self, tables: Mapping[str, Table]) -> None:
+    def __init__(
+        self, tables: Mapping[str, Table], cards: Mapping[str, Table] | None = None
+    ) -> None:
         """Initialize with the tables; current is English until a language is set."""
         self.tables = dict(tables)
+        self.cards = dict(cards or {})
         self.english = Phrases(SOURCE_LANGUAGE, self.tables)
         self.current = self.english
 
@@ -321,6 +384,12 @@ class PhraseBook:
     def languages(self) -> list[str]:
         """Return the languages that have a phrase file."""
         return sorted(self.tables)
+
+    def card_phrases(self, wanted: str) -> tuple[str, dict[str, Any]]:
+        """Return the language the cards write in for a user's language, and its
+        phrases, whole: with English for any it lacks."""
+        language = resolve_language(wanted, self.cards)
+        return language, merge_tables(language, self.cards)
 
     async def async_set_language(self, hass: HomeAssistant, wanted: str | None) -> bool:
         """Write in a language from now on, or English if it has no phrases.
@@ -359,8 +428,11 @@ async def async_setup_phrases(hass: HomeAssistant) -> PhraseBook:
     """Load the phrase files once, and English, into hass.data."""
     data = hass.data.setdefault(DOMAIN, {})
     if (book := data.get(DATA_PHRASES)) is None:
-        tables = await hass.async_add_executor_job(load_tables)
-        book = data[DATA_PHRASES] = PhraseBook(tables)
+        files = await hass.async_add_executor_job(load_files)
+        tables = section_tables(files, SECTION)
+        book = data[DATA_PHRASES] = PhraseBook(
+            tables, section_tables(files, CARDS_SECTION)
+        )
         book.english = book.current = await async_load_language(
             hass, SOURCE_LANGUAGE, tables
         )

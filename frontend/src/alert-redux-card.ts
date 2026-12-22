@@ -3,7 +3,6 @@ import { LitElement, html, nothing, type PropertyValues } from "lit";
 import {
   DEFAULT_SNOOZE_DURATIONS,
   PRIORITIES,
-  PRIORITY_NAMES,
   priorityName,
   stateName,
   asList,
@@ -21,7 +20,16 @@ import {
   snoozeDurations,
   type AlertGroup,
 } from "./alerts";
-import { clockTime, elapsed, remaining, span } from "./format";
+import { clockTime, elapsed, fullTime, remaining, span } from "./format";
+import {
+  Localizer,
+  common,
+  currentHass,
+  loadPhrases,
+  localeChanged,
+  phrasesFor,
+  type Phrases,
+} from "./localize";
 import { cardStyles, sharedStyles } from "./styles";
 import type { Alert, AlertReduxCardConfig, HomeAssistant, Priority } from "./types";
 
@@ -74,6 +82,7 @@ export class AlertReduxCard extends LitElement {
   /** Whether the last render showed a progress bar, which needs frequent updates. */
   private _hasProgress = false;
   private _versionChecked = false;
+  private _localizer = new Localizer(this);
 
   static styles = [sharedStyles, cardStyles];
 
@@ -89,19 +98,27 @@ export class AlertReduxCard extends LitElement {
     return {};
   }
 
-  static getConfigForm() {
+  /**
+   * The visual editor's form. Home Assistant waits for it, so it can wait for the
+   * user's language.
+   */
+  static async getConfigForm() {
+    const hass = currentHass();
+    const p = await loadPhrases(hass);
+    const durations = p.list(DEFAULT_SNOOZE_DURATIONS.map(String));
+    // The title takes Home Assistant's own (translated) label.
     const labels: Record<string, string> = {
-      snooze_durations: "Snooze durations",
-      areas: "Only these areas",
-      labels: "Only these labels",
-      hide_acknowledged: "Start with acknowledged alerts hidden",
-      priorities: "Start with only these priorities shown",
+      snooze_durations: p.text("main_editor.snooze_durations"),
+      areas: p.text("main_editor.areas"),
+      labels: p.text("main_editor.labels"),
+      hide_acknowledged: p.text("main_editor.hide_acknowledged"),
+      priorities: p.text("main_editor.priorities"),
     };
     const helpers: Record<string, string> = {
-      snooze_durations: `The snooze menu, in minutes. Leave empty for ${DEFAULT_SNOOZE_DURATIONS.join(", ")}.`,
-      areas: "The card shows only alerts in these areas. Leave empty for every alert.",
-      labels: "The card shows only alerts with one of these labels. Leave empty for every alert.",
-      priorities: "The priorities shown when the card loads; the card's own buttons change them. Leave empty for all.",
+      snooze_durations: p.text("main_editor.snooze_durations_help", { durations }),
+      areas: p.text("main_editor.areas_help"),
+      labels: p.text("main_editor.labels_help"),
+      priorities: p.text("main_editor.priorities_help"),
     };
     return {
       schema: [
@@ -119,7 +136,10 @@ export class AlertReduxCard extends LitElement {
             select: {
               multiple: true,
               mode: "list",
-              options: PRIORITIES.map((value) => ({ value, label: PRIORITY_NAMES[value] })),
+              options: PRIORITIES.map((value) => ({
+                value,
+                label: priorityName(hass, value),
+              })),
             },
           },
         },
@@ -133,6 +153,11 @@ export class AlertReduxCard extends LitElement {
     this._config = config;
     this._hideAcknowledged = config.hide_acknowledged === true;
     this._priorities = viewPriorities(config.priorities);
+  }
+
+  /** The card's text, in the user's language. */
+  private get _p(): Phrases {
+    return this._localizer.phrases;
   }
 
   /** The alerts in the card's scope: its areas and labels (spec §13.1). */
@@ -187,6 +212,7 @@ export class AlertReduxCard extends LitElement {
     if (!old || !this.hass || old.themes?.darkMode !== this.hass.themes?.darkMode) {
       return true;
     }
+    if (localeChanged(old, this.hass)) return true;
     if (old.entities !== this.hass.entities && (this._config?.areas || this._config?.labels)) {
       return true;
     }
@@ -241,6 +267,7 @@ export class AlertReduxCard extends LitElement {
     const disabled = alerts.filter((alert) => alert.state === "disabled").length;
     const title = this._config.title;
     const dark = this.hass.themes?.darkMode ?? false;
+    const p = this._p;
 
     return html`
       <ha-card .header=${title || undefined}>
@@ -250,19 +277,20 @@ export class AlertReduxCard extends LitElement {
           ${groups.length
             ? groups.map((group) => this._renderGroup(group))
             : html`<div class="empty">
-                ${firing.length ? "No firing alerts match the filters." : "No alerts are firing."}
+                ${p.text(firing.length ? "main.none_match" : "main.none_firing")}
               </div>`}
           ${hidden && groups.length
             ? html`<div class="disabled-line">
-                <ha-icon icon="mdi:filter-outline"></ha-icon>${hidden}
-                ${hidden === 1 ? "alert" : "alerts"} hidden by the filters
+                <ha-icon icon="mdi:filter-outline"></ha-icon>${p.plural("main.hidden", hidden)}
               </div>`
             : nothing}
           ${noData.length ? this._renderNoData(noData) : nothing}
           ${disabled
             ? html`<div class="disabled-line">
-                <ha-icon icon="mdi:bell-off-outline"></ha-icon>${disabled}
-                ${disabled === 1 ? "alert" : "alerts"} disabled
+                <ha-icon icon="mdi:bell-off-outline"></ha-icon>${p.plural(
+                  "main.disabled",
+                  disabled,
+                )}
               </div>`
             : nothing}
         </div>
@@ -288,14 +316,14 @@ export class AlertReduxCard extends LitElement {
     const present = PRIORITIES.filter((p) => firing.some((alert) => alert.priority === p));
     const anyAcknowledged = firing.some((alert) => alert.state === "ack");
     if (present.length < 2 && !anyAcknowledged && !this._hideAcknowledged) return nothing;
-    return html`<div class="filters" role="group" aria-label="Filters">
+    return html`<div class="filters" role="group" aria-label=${this._p.text("main.filters")}>
       ${anyAcknowledged || this._hideAcknowledged
         ? html`<button
             class="chip-button"
             aria-pressed=${this._hideAcknowledged ? "true" : "false"}
             @click=${() => (this._hideAcknowledged = !this._hideAcknowledged)}
           >
-            <ha-icon icon="mdi:eye-off-outline"></ha-icon>Hide acknowledged
+            <ha-icon icon="mdi:eye-off-outline"></ha-icon>${this._p.text("main.hide_acknowledged")}
           </button>`
         : nothing}
       ${present.length > 1
@@ -322,8 +350,10 @@ export class AlertReduxCard extends LitElement {
     return html`
       <div class="banner" role="status">
         <ha-icon icon="mdi:update"></ha-icon>
-        <span>Alert Redux has been updated to ${version}. Reload to use the new card.</span>
-        <button class="primary" @click=${() => location.reload()}>Reload</button>
+        <span>${this._p.text("main.updated", { version })}</span>
+        <button class="primary" @click=${() => location.reload()}>
+          ${this._p.text("main.reload")}
+        </button>
       </div>
     `;
   }
@@ -342,8 +372,10 @@ export class AlertReduxCard extends LitElement {
           aria-expanded=${open ? "true" : "false"}
           @click=${() => this._toggleExpanded(id)}
         >
-          <ha-icon icon=${open ? "mdi:chevron-down" : "mdi:chevron-right"}></ha-icon>${count}
-          superseded ${count === 1 ? "alert" : "alerts"}
+          <ha-icon icon=${open ? "mdi:chevron-down" : "mdi:chevron-right"}></ha-icon>${this._p.plural(
+            "main.superseded",
+            count,
+          )}
         </button>
         ${open ? group.superseded.map((alert) => this._renderAlert(alert)) : nothing}
       </div>
@@ -357,8 +389,8 @@ export class AlertReduxCard extends LitElement {
   }
 
   private _renderAlert(alert: Alert) {
+    const p = this._p;
     const message = cardMessage(alert);
-    const language = this.hass?.locale?.language;
     const since = alert.firingSince;
     const latched = isLatched(alert);
     return html`
@@ -373,33 +405,36 @@ export class AlertReduxCard extends LitElement {
               <span>${priorityName(this.hass, alert.priority)}</span>
               ${since
                 ? html`<span>·</span>
-                    <span title=${since.toLocaleString(language)}
-                      >firing for ${elapsed(since)} (since ${clockTime(since, language)})</span
+                    <span title=${fullTime(this.hass, since)}
+                      >${p.text("main.firing_for", {
+                        duration: elapsed(p, since),
+                        time: this._time(since),
+                      })}</span
                     >`
                 : nothing}
               ${latched && alert.lastEnded
                 ? html`<span>·</span>
-                    <span title=${alert.lastEnded.toLocaleString(language)}
-                      >stopped ${elapsed(alert.lastEnded)} ago (at
-                      ${clockTime(alert.lastEnded, language)})</span
+                    <span title=${fullTime(this.hass, alert.lastEnded)}
+                      >${p.text("main.stopped_ago", {
+                        duration: elapsed(p, alert.lastEnded),
+                        time: this._time(alert.lastEnded),
+                      })}</span
                     >`
                 : nothing}
               ${alert.fireCount > 1
-                ? html`<span>·</span><span>fired ${alert.fireCount}×</span>`
+                ? html`<span>·</span><span>${p.plural("main.fired", alert.fireCount)}</span>`
                 : nothing}
               ${latched
                 ? html`<span
                     class="badge latched"
-                    title="Stopped firing without being acknowledged; kept until it is"
-                    ><ha-icon icon="mdi:pin-outline"></ha-icon>Unacknowledged</span
+                    title=${p.text("main.unacknowledged_hint")}
+                    ><ha-icon icon="mdi:pin-outline"></ha-icon>${p.text("main.unacknowledged")}</span
                   >`
                 : nothing}
               ${alert.noDataSince
                 ? html`<span
                     class="badge"
-                    title=${alert.missingInputs.length
-                      ? `Missing: ${alert.missingInputs.join(", ")}`
-                      : "Waiting for data"}
+                    title=${this._missing(alert)}
                     ><ha-icon icon="mdi:lan-disconnect"></ha-icon>${stateName(this.hass, "no_data")}</span
                   >`
                 : nothing}
@@ -418,9 +453,9 @@ export class AlertReduxCard extends LitElement {
     const fraction = remainingFraction(alert);
     if (fraction === null || !alert.eventExpires) return nothing;
     this._hasProgress = true;
-    const ends = clockTime(alert.eventExpires, this.hass?.locale?.language);
+    const ends = this._p.text("main.ends_at", { time: this._time(alert.eventExpires) });
     return html`
-      <div class="progress" title="Ends at ${ends}">
+      <div class="progress" title=${ends}>
         <div class="progress-fill" style="width: ${(fraction * 100).toFixed(2)}%"></div>
       </div>
     `;
@@ -434,6 +469,7 @@ export class AlertReduxCard extends LitElement {
     // A snoozed latched alert isn't acknowledged: it still offers Acknowledge.
     const snoozed = (alert.state === "ack" || latched) && alert.snoozedUntil;
     const menuOpen = this._snoozeMenu === alert.entityId;
+    const p = this._p;
     return html`
       <div class="controls">
         ${alert.buttons.map((label) => this._renderButton(alert, label, busy))}
@@ -442,7 +478,7 @@ export class AlertReduxCard extends LitElement {
               ?disabled=${busy}
               @click=${() => this._call(alert, "dismiss")}
             >
-              <ha-icon icon="mdi:close"></ha-icon>Dismiss
+              <ha-icon icon="mdi:close"></ha-icon>${p.text("main.dismiss")}
             </button>`
           : nothing}
         ${!alert.acknowledgeable
@@ -451,12 +487,14 @@ export class AlertReduxCard extends LitElement {
               class=${snoozed ? "snoozed" : ""}
               ?disabled=${busy}
               aria-expanded=${menuOpen ? "true" : "false"}
-              title=${snoozed ? `Snoozed until ${this._time(alert.snoozedUntil!)}` : "Snooze"}
+              title=${snoozed
+                ? p.text("main.snoozed_until", { time: this._time(alert.snoozedUntil!) })
+                : p.text("main.snooze")}
               @click=${() => this._toggleSnoozeMenu(alert)}
             >
               <ha-icon icon="mdi:alarm-snooze"></ha-icon>${snoozed
-                ? `Snoozed · ${remaining(alert.snoozedUntil!)}`
-                : "Snooze"}<ha-icon
+                ? p.text("main.snoozed", { duration: remaining(p, alert.snoozedUntil!) })
+                : p.text("main.snooze")}<ha-icon
                 class="caret"
                 icon=${menuOpen ? "mdi:menu-up" : "mdi:menu-down"}
               ></ha-icon>
@@ -466,7 +504,7 @@ export class AlertReduxCard extends LitElement {
           : alert.state === "ack"
             ? html`<button
                 ?disabled=${busy}
-                title="Remove the acknowledgement"
+                title=${p.text("main.unacknowledge_hint")}
                 @click=${() => this._call(alert, "unack")}
               >
                 <ha-icon icon="mdi:check-circle"></ha-icon>${stateName(this.hass, "ack")}
@@ -476,7 +514,7 @@ export class AlertReduxCard extends LitElement {
                 ?disabled=${busy}
                 @click=${() => this._call(alert, "ack")}
               >
-                <ha-icon icon="mdi:check"></ha-icon>Acknowledge
+                <ha-icon icon="mdi:check"></ha-icon>${p.text("main.acknowledge")}
               </button>`}
       </div>
       ${menuOpen ? this._renderSnoozeMenu(alert, busy) : nothing}
@@ -493,11 +531,13 @@ export class AlertReduxCard extends LitElement {
       this._confirm?.entityId === alert.entityId && this._confirm.label === label;
     if (confirming) {
       return html`<span class="confirm">
-        Run "${label}"?
+        ${this._p.text("main.confirm_button", { label })}
         <button class="primary" ?disabled=${busy} @click=${() => this._press(alert, label)}>
-          Confirm
+          ${this._p.text("main.confirm")}
         </button>
-        <button @click=${() => (this._confirm = undefined)}>Cancel</button>
+        <button @click=${() => (this._confirm = undefined)}>
+          ${common(this.hass, "cancel")}
+        </button>
       </span>`;
     }
     return html`<button
@@ -524,16 +564,19 @@ export class AlertReduxCard extends LitElement {
   private _renderSnoozeMenu(alert: Alert, busy: boolean) {
     const snoozed = alert.state === "ack" && alert.snoozedUntil;
     const latchedSnoozed = isLatched(alert) && alert.snoozedUntil;
+    const p = this._p;
     return html`
-      <div class="choices" role="group" aria-label="Snooze for">
-        <span class="label">${snoozed || latchedSnoozed ? "Snooze again for" : "Snooze for"}</span>
+      <div class="choices" role="group" aria-label=${p.text("main.snooze_for")}>
+        <span class="label">${p.text(
+            snoozed || latchedSnoozed ? "main.snooze_again_for" : "main.snooze_for",
+          )}</span>
         ${snoozeDurations(this._config?.snooze_durations).map(
           (minutes) => html`<button
             class="chip-button"
             ?disabled=${busy}
             @click=${() => this._snooze(alert, minutes)}
           >
-            ${span(minutes * 60_000)}
+            ${span(p, minutes * 60_000)}
           </button>`,
         )}
         ${snoozed
@@ -541,18 +584,20 @@ export class AlertReduxCard extends LitElement {
               <button
                 class="chip-button"
                 ?disabled=${busy}
-                title="Stay acknowledged until the alert stops firing"
+                title=${p.text("main.keep_acknowledged_hint")}
                 @click=${() => this._menuCall(alert, "ack")}
               >
-                <ha-icon icon="mdi:check-circle"></ha-icon>Keep acknowledged
+                <ha-icon icon="mdi:check-circle"></ha-icon>${p.text(
+                  "main.keep_acknowledged",
+                )}
               </button>
               <button
                 class="chip-button"
                 ?disabled=${busy}
-                title="Remove the snooze and the acknowledgement"
+                title=${p.text("main.unsnooze_hint")}
                 @click=${() => this._menuCall(alert, "unack")}
               >
-                <ha-icon icon="mdi:alarm-off"></ha-icon>Unsnooze
+                <ha-icon icon="mdi:alarm-off"></ha-icon>${p.text("main.unsnooze")}
               </button>`
           : nothing}
       </div>
@@ -574,7 +619,15 @@ export class AlertReduxCard extends LitElement {
   }
 
   private _time(date: Date): string {
-    return clockTime(date, this.hass?.locale?.language);
+    return clockTime(this.hass, date);
+  }
+
+  /** What an alert with no data is waiting for. */
+  private _missing(alert: Alert): string {
+    const p = this._p;
+    return alert.missingInputs.length
+      ? p.text("main.missing", { inputs: p.list(alert.missingInputs) })
+      : p.text("main.waiting");
   }
 
   private _renderNoData(alerts: Alert[]) {
@@ -591,10 +644,10 @@ export class AlertReduxCard extends LitElement {
               <div class="text">
                 <div class="name">${alert.name}</div>
                 <div class="meta">
-                  ${alert.missingInputs.length
-                    ? `Missing: ${alert.missingInputs.join(", ")}`
-                    : "Waiting for data"}${alert.noDataSince
-                    ? ` · for ${elapsed(alert.noDataSince)}`
+                  ${this._missing(alert)}${alert.noDataSince
+                    ? ` · ${this._p.text("main.no_data_for", {
+                        duration: elapsed(this._p, alert.noDataSince),
+                      })}`
                     : ""}
                 </div>
               </div>
@@ -641,7 +694,10 @@ if (!customElements.get("alert-redux-card")) {
   window.customCards.push({
     type: "alert-redux-card",
     name: "Alert Redux",
-    description: "Shows firing Alert Redux alerts, and lets you acknowledge them.",
+    // Read when the card picker opens, by when the user's language is known.
+    get description() {
+      return phrasesFor(currentHass()).text("main.description");
+    },
   });
   console.info(`%c ALERT-REDUX-CARD %c ${__CARD_VERSION__} `, "color:white;background:#b71c1c", "");
 }

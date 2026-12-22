@@ -1,33 +1,40 @@
 // A plain-text summary of an alert's or generator's settings, made from its exported
 // definition (the alert_redux.export action's alerts and generators, spec §16), to
-// copy when setting up a matching alert. Pure: no Home Assistant, no DOM.
+// copy when setting up a matching alert. Pure: no Home Assistant, no DOM. Each line
+// is a whole phrase, so that each language can order its own sentences.
+import type { Phrases, TextKey } from "./localize";
 
 /** One definition as the export action returns it: its id, name, and stored data. */
 export type Definition = { id?: string; name: string; kind: string } & Record<string, unknown>;
 
 type Duration = Record<string, number>;
 
-const PRIORITY_NOTES: Record<string, string> = {
-  emergency: "emergency",
-  critical: "critical",
-  warning: "warning",
-  notice: "notice",
-  informational: "informational",
-};
+const PRIORITIES = {
+  emergency: "settings.priority.emergency",
+  critical: "settings.priority.critical",
+  warning: "settings.priority.warning",
+  notice: "settings.priority.notice",
+  informational: "settings.priority.informational",
+} as const satisfies Record<string, TextKey>;
 
-const KIND_TEXT: Record<string, string> = {
-  manual: "manual",
-  state: "state",
-  on_off: "on/off",
-  threshold: "threshold",
-  template: "template",
-  alert_state: "alert state",
-  trigger: "trigger",
-  event: "bus event",
-};
+const KINDS = {
+  manual: "settings.kind.manual",
+  state: "settings.kind.state",
+  on_off: "settings.kind.on_off",
+  threshold: "settings.kind.threshold",
+  template: "settings.kind.template",
+  alert_state: "settings.kind.alert_state",
+  trigger: "settings.kind.trigger",
+  event: "settings.kind.event",
+} as const satisfies Record<string, TextKey>;
+
+/** A code's phrase, or a code we don't know as it is. */
+function named(p: Phrases, names: Record<string, TextKey>, code: string): string {
+  return Object.keys(names).includes(code) ? p.text(names[code]) : code;
+}
 
 /** A duration object ({hours, minutes, seconds}) as words, e.g. "1 h 30 min". */
-export function durationText(value: unknown): string {
+export function durationText(p: Phrases, value: unknown): string {
   if (value === null || typeof value !== "object") return String(value ?? "");
   const d = value as Duration;
   const seconds =
@@ -36,29 +43,34 @@ export function durationText(value: unknown): string {
     (d.minutes ?? 0) * 60 +
     (d.seconds ?? 0) +
     (d.milliseconds ?? 0) / 1000;
-  if (seconds === 0) return "0 s";
-  const parts: string[] = [];
+  if (seconds === 0) return p.unit(0, "second");
+  const parts: Parameters<Phrases["units"]>[0] = [];
   let rest = seconds;
   for (const [size, unit] of [
-    [86400, "d"],
-    [3600, "h"],
-    [60, "min"],
+    [86400, "day"],
+    [3600, "hour"],
+    [60, "minute"],
   ] as const) {
     const count = Math.floor(rest / size);
-    if (count) parts.push(`${count} ${unit}`);
+    if (count) parts.push([count, unit]);
     rest -= count * size;
   }
-  if (rest) parts.push(`${Number(rest.toFixed(3))} s`);
-  return parts.join(" ");
+  if (rest) parts.push([rest, "second"]);
+  return p.units(parts);
 }
 
-const quote = (text: unknown): string => `"${String(text)}"`;
-
 const list = (items: unknown): string[] => (Array.isArray(items) ? items.map(String) : []);
+
+/** Clauses that can have commas of their own, set apart: "a, b; c". */
+const clauses = (p: Phrases, items: string[]): string =>
+  items.length
+    ? items.reduceRight((rest, first) => p.text("settings.clauses", { first, rest }))
+    : "";
 
 /** A template or free text, kept to one line. */
 const oneLine = (text: unknown): string => String(text).replace(/\s*\n\s*/g, " ").trim();
 
+/** A trigger as its definition has it: data, not a sentence. */
 function triggerText(trigger: unknown): string {
   if (trigger === null || typeof trigger !== "object") return String(trigger);
   const { trigger: platform, platform: legacy, ...rest } = trigger as Record<string, unknown>;
@@ -68,197 +80,227 @@ function triggerText(trigger: unknown): string {
   return `${platform ?? legacy ?? "trigger"}${details ? ` (${details})` : ""}`;
 }
 
-function triggersText(triggers: unknown): string {
-  return list(Array.isArray(triggers) ? triggers.map(triggerText) : []).join("; ");
-}
+const triggersText = (p: Phrases, triggers: unknown): string =>
+  clauses(p, Array.isArray(triggers) ? triggers.map(triggerText) : []);
 
 /** What makes the alert fire, for each kind; null for kinds that say it elsewhere. */
-function firesWhen(d: Definition, generator: boolean): string[] {
-  const target = generator ? "the target entity" : String(d.entity_id ?? "");
+function firesWhen(p: Phrases, d: Definition, generator: boolean): string[] {
+  const entity = generator ? p.text("settings.target_entity") : String(d.entity_id ?? "");
   const lines: string[] = [];
   switch (d.kind) {
     case "manual":
-      lines.push("Fired and dismissed by actions (fire, dismiss)");
-      if (d.user_dismissable) lines.push("Dismissable from the card");
+      lines.push(p.text("settings.manual"));
+      if (d.user_dismissable) lines.push(p.text("settings.dismissable"));
       // A duration is kept with the option off, but then it isn't used.
       if (d.ends_by_itself) {
-        lines.push(`Ends by itself${d.duration ? ` after ${durationText(d.duration)}` : ""}`);
+        lines.push(
+          d.duration
+            ? p.text("settings.ends_by_itself_after", { duration: durationText(p, d.duration) })
+            : p.text("settings.ends_by_itself"),
+        );
       }
       return lines;
     case "state":
-      lines.push(`${target} is ${quote(d.target_state)}`);
+      lines.push(p.text("settings.state", { entity, state: String(d.target_state) }));
       break;
     case "template":
-      lines.push(`This template is true: ${oneLine(d.template)}`);
+      lines.push(p.text("settings.template", { template: oneLine(d.template) }));
       break;
-    case "alert_state": {
-      const watched = generator ? "the target alert" : String(d.alert ?? "");
-      lines.push(`${watched} is in state ${list(d.alert_states).join(" or ")}`);
-      break;
-    }
-    case "threshold": {
-      const value = d.value_template
-        ? `the value of this template: ${oneLine(d.value_template)}`
-        : `${target}${d.attribute ? ` attribute ${d.attribute}` : ""}`;
-      const limits: string[] = [];
-      if (d.maximum !== undefined) limits.push(`above ${oneLine(d.maximum)}`);
-      if (d.minimum !== undefined) limits.push(`below ${oneLine(d.minimum)}`);
-      const hysteresis = Number(d.hysteresis ?? 0);
+    case "alert_state":
       lines.push(
-        `${value} is ${limits.join(" or ")}` +
-          (hysteresis ? ` (ends ${hysteresis} inside the limit)` : ""),
+        p.text("settings.alert_state", {
+          alert: generator ? p.text("settings.target_alert") : String(d.alert ?? ""),
+          states: p.orList(list(d.alert_states)),
+        }),
       );
       break;
-    }
-    case "on_off": {
+    case "threshold":
+      lines.push(thresholdText(p, d, entity));
+      break;
+    case "on_off":
       // Each side is a template, triggers, or both: then a trigger counts while
       // the template is true (spec §4.1).
-      for (const [side, verb] of [
-        ["on", "Turns on"],
-        ["off", "Turns off"],
-      ] as const) {
+      for (const side of ["on", "off"] as const) {
         const template = d[`${side}_template`] ? oneLine(d[`${side}_template`]) : "";
-        const triggers = d[`${side}_triggers`] ? triggersText(d[`${side}_triggers`]) : "";
+        const triggers = d[`${side}_triggers`] ? triggersText(p, d[`${side}_triggers`]) : "";
         if (triggers && template) {
-          lines.push(
-            `${verb} when one of these fires while this template is true (${template}): ${triggers}`,
-          );
+          lines.push(p.text(`settings.turns_${side}_both`, { template, triggers }));
         } else if (triggers) {
-          lines.push(`${verb} when one of these fires: ${triggers}`);
+          lines.push(p.text(`settings.turns_${side}_triggers`, { triggers }));
         } else if (template) {
-          lines.push(`${verb} when this template becomes true: ${template}`);
+          lines.push(p.text(`settings.turns_${side}_template`, { template }));
         }
       }
       break;
-    }
     case "trigger":
-      lines.push(`Fires on: ${triggersText(d.triggers)}`);
+      lines.push(p.text("settings.triggers", { triggers: triggersText(p, d.triggers) }));
       break;
     case "event": {
-      let text = `Fires on the event ${d.event_type}`;
-      if (d.event_data && typeof d.event_data === "object") {
-        text += ` with data ${JSON.stringify(d.event_data)}`;
-      }
-      lines.push(text);
+      const event = String(d.event_type);
+      lines.push(
+        d.event_data && typeof d.event_data === "object"
+          ? p.text("settings.event_with_data", { event, data: JSON.stringify(d.event_data) })
+          : p.text("settings.event", { event }),
+      );
       break;
     }
   }
-  if (d.condition) lines.push(`Only while this template is true: ${oneLine(d.condition)}`);
-  if (d.delay_on) lines.push(`Fires after the condition has held for ${durationText(d.delay_on)}`);
-  if (d.delay_off) lines.push(`Ends after it has been false for ${durationText(d.delay_off)}`);
-  if (d.no_data_grace) lines.push(`No-data grace period: ${durationText(d.no_data_grace)}`);
+  if (d.condition) lines.push(p.text("settings.only_while", { template: oneLine(d.condition) }));
+  for (const key of ["delay_on", "delay_off", "no_data_grace"] as const) {
+    if (d[key]) lines.push(p.text(`settings.${key}`, { duration: durationText(p, d[key]) }));
+  }
   if (d.kind === "trigger" || d.kind === "event") {
     lines.push(
       d.duration
-        ? `Stays firing for ${durationText(d.duration)}`
-        : "Stays firing for the priority's default duration",
+        ? p.text("settings.stays_firing", { duration: durationText(p, d.duration) })
+        : p.text("settings.stays_firing_default"),
     );
   }
   return lines;
 }
 
-function targetsText(targets: unknown): string[] {
+function thresholdText(p: Phrases, d: Definition, entity: string): string {
+  const value = d.value_template
+    ? p.text("settings.template_value", { template: oneLine(d.value_template) })
+    : d.attribute
+      ? p.text("settings.attribute_value", { entity, attribute: String(d.attribute) })
+      : entity;
+  // The limits can be templates, so they're shown as they're written.
+  const maximum = oneLine(d.maximum);
+  const minimum = oneLine(d.minimum);
+  const condition =
+    d.maximum !== undefined && d.minimum !== undefined
+      ? p.text("settings.above_or_below", { value, maximum, minimum })
+      : d.minimum !== undefined
+        ? p.text("settings.below", { value, minimum })
+        : p.text("settings.above", { value, maximum });
+  const hysteresis = Number(d.hysteresis ?? 0);
+  return hysteresis ? p.text("settings.hysteresis", { condition, hysteresis }) : condition;
+}
+
+function targetsText(p: Phrases, targets: unknown): string[] {
   if (targets === null || typeof targets !== "object") return [];
   const t = targets as Record<string, unknown>;
   const lines: string[] = [];
-  for (const [key, label] of [
-    ["labels", "labels"],
-    ["areas", "areas"],
-    ["domains", "domains"],
-    ["device_classes", "device classes"],
-  ] as const) {
-    if (list(t[key]).length) lines.push(`${label}: ${list(t[key]).join(", ")}`);
+  for (const key of ["labels", "areas", "domains", "device_classes"] as const) {
+    const items = list(t[key]);
+    if (items.length) lines.push(p.text(`settings.target_${key}`, { items: p.list(items) }));
   }
-  if (t.pattern) lines.push(`entity ID matches ${t.pattern}`);
-  if (list(t.exclude).length) lines.push(`excluding ${list(t.exclude).join(", ")}`);
+  if (t.pattern) lines.push(p.text("settings.target_pattern", { pattern: String(t.pattern) }));
+  const excluded = list(t.exclude);
+  if (excluded.length) lines.push(p.text("settings.target_exclude", { items: p.list(excluded) }));
   return lines;
 }
 
-function relationshipText(rel: unknown): string {
+function relationshipText(p: Phrases, rel: unknown): string {
   const r = (rel ?? {}) as Record<string, unknown>;
-  const other = String(r.alert ?? r.generator ?? "");
-  const what =
-    r.propagation === "acknowledge"
-      ? "acknowledging it also acknowledges this alert"
-      : r.propagation === "snooze"
-        ? `acknowledging it also snoozes this alert for ${durationText(r.snooze_duration)}`
-        : "";
-  return `${other}${r.generator ? " (generator)" : ""}${what ? ` — ${what}` : ""}`;
+  const name = String(r.alert ?? r.generator ?? "");
+  const other = r.generator ? p.text("settings.other_generator", { name }) : name;
+  if (r.propagation === "acknowledge") return p.text("settings.propagates_acknowledge", { other });
+  if (r.propagation === "snooze") {
+    const duration = durationText(p, r.snooze_duration);
+    return p.text("settings.propagates_snooze", { other, duration });
+  }
+  return other;
 }
 
-function notificationLines(d: Definition): string[] {
+function notificationLines(p: Phrases, d: Definition): string[] {
   const lines: string[] = [];
+  const groups = list(d.notifier_groups);
   lines.push(
     d.notifier_groups === undefined
-      ? "Notifies: the default groups"
-      : list(d.notifier_groups).length
-        ? `Notifies: ${list(d.notifier_groups).join(", ")}`
-        : "Notifies: no groups",
+      ? p.text("settings.notifies_default")
+      : groups.length
+        ? p.text("settings.notifies", { groups: p.list(groups) })
+        : p.text("settings.notifies_none"),
   );
-  if (d.reminder_schedule !== undefined) {
-    const schedule = list(d.reminder_schedule);
-    lines.push(
-      schedule.length
-        ? `Reminders: gaps of ${schedule.join(", ")} min, the last gap repeating`
-        : "Reminders: none",
-    );
-  } else {
-    lines.push("Reminders: the default schedule");
-  }
+  const gaps = list(d.reminder_schedule);
+  lines.push(
+    d.reminder_schedule === undefined
+      ? p.text("settings.reminders_default")
+      : gaps.length
+        ? p.text("settings.reminders", { gaps: p.list(gaps) })
+        : p.text("settings.reminders_none"),
+  );
   if (d.throttle !== undefined) {
     const [count, minutes] = Array.isArray(d.throttle) ? d.throttle : [];
     lines.push(
-      count ? `Throttle: at most ${count} per ${minutes} min` : "Throttle: not throttled",
+      count
+        ? p.plural("settings.throttle", count, { minutes })
+        : p.text("settings.throttle_none"),
     );
   }
   return lines;
 }
 
 /** Return the text summary of a definition; generator is whether it is a generator's. */
-export function describe(d: Definition, generator = false): string {
-  const kind = KIND_TEXT[d.kind] ?? d.kind;
-  const lines: string[] = [`${d.name} (${generator ? "generator of " : ""}${kind} alert)`];
-  const priority = PRIORITY_NOTES[String(d.priority)] ?? String(d.priority ?? "warning");
+export function describe(p: Phrases, d: Definition, generator = false): string {
+  const kind = named(p, KINDS, d.kind);
+  const lines: string[] = [
+    p.text(generator ? "settings.heading_generator" : "settings.heading", { name: d.name, kind }),
+  ];
   lines.push(
-    `Priority: ${priority}, ${d.acknowledgeable === false ? "can't be acknowledged" : "acknowledgeable"}`,
+    p.text(
+      d.acknowledgeable === false
+        ? "settings.priority_not_acknowledgeable"
+        : "settings.priority_acknowledgeable",
+      { priority: named(p, PRIORITIES, String(d.priority ?? "warning")) },
+    ),
   );
-  if (d.latching) lines.push("Kept until acknowledged, even once it stops firing");
+  if (d.latching) lines.push(p.text("settings.latching"));
   if (generator) {
-    if (d.name_template) lines.push(`Alert names: ${oneLine(d.name_template)}`);
-    lines.push(`Targets: ${targetsText(d.targets).join("; ") || "none"}`);
+    if (d.name_template) {
+      lines.push(p.text("settings.alert_names", { template: oneLine(d.name_template) }));
+    }
+    const targets = targetsText(p, d.targets);
+    lines.push(
+      targets.length
+        ? p.text("settings.targets", { targets: clauses(p, targets) })
+        : p.text("settings.targets_none"),
+    );
   } else if (d.subject_entity) {
-    lines.push(`Subject: ${d.subject_entity}`);
+    lines.push(p.text("settings.subject", { entity: String(d.subject_entity) }));
   }
-  lines.push(...firesWhen(d, generator).map((line, i) => (i ? `  ${line}` : `Fires when: ${line}`)));
-  for (const [key, label] of [
-    ["title", "On title"],
-    ["message", "On message"],
-    ["display_message", "Card message"],
-    ["reminder_title", "Reminder title"],
-    ["reminder_message", "Reminder message"],
-    ["done_title", "Done title"],
-    ["done_message", "Done message"],
+  lines.push(
+    ...firesWhen(p, d, generator).map((line, i) =>
+      i ? `  ${line}` : p.text("settings.fires_when", { condition: line }),
+    ),
+  );
+  for (const key of [
+    "title",
+    "message",
+    "display_message",
+    "reminder_title",
+    "reminder_message",
+    "done_title",
+    "done_message",
   ] as const) {
-    if (d[key]) lines.push(`${label}: ${quote(oneLine(d[key]))}`);
+    if (d[key]) lines.push(p.text(`settings.${key}`, { text: oneLine(d[key]) }));
   }
-  lines.push(...notificationLines(d));
+  lines.push(...notificationLines(p, d));
   const buttons = Array.isArray(d.buttons) ? d.buttons : [];
   if (buttons.length) {
     const labels = buttons.map((b: { label?: string; require_unlock?: boolean }) =>
-      b.require_unlock ? `${b.label} (unlocked phone only)` : String(b.label),
+      b.require_unlock
+        ? p.text("settings.button_unlocked", { label: String(b.label) })
+        : String(b.label),
     );
-    lines.push(`Notification buttons: ${labels.join(", ")}`);
+    lines.push(p.text("settings.buttons", { labels: p.list(labels) }));
   }
   if (d.button_snooze_duration) {
-    lines.push(`Snooze button: ${durationText(d.button_snooze_duration)}`);
+    const duration = durationText(p, d.button_snooze_duration);
+    lines.push(p.text("settings.snooze_button", { duration }));
   }
   const relationships = Array.isArray(d.supersedes) ? d.supersedes : [];
   if (relationships.length) {
-    lines.push(`Supersedes: ${relationships.map(relationshipText).join("; ")}`);
+    const alerts = clauses(
+      p,
+      relationships.map((rel) => relationshipText(p, rel)),
+    );
+    lines.push(p.text("settings.supersedes", { alerts }));
   }
-  const proxies = [d.proxy_switch ? "switch" : "", d.proxy_snooze_button ? "snooze button" : ""]
-    .filter(Boolean)
-    .join(" and ");
-  if (proxies) lines.push(`Voice proxies: ${proxies}`);
+  if (d.proxy_switch && d.proxy_snooze_button) lines.push(p.text("settings.proxy_both"));
+  else if (d.proxy_switch) lines.push(p.text("settings.proxy_switch"));
+  else if (d.proxy_snooze_button) lines.push(p.text("settings.proxy_snooze"));
   return lines.join("\n");
 }

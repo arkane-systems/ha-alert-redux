@@ -250,6 +250,12 @@ many languages), and the logbook's lists say "and".*
 
 ### Phase 17 — The cards, translatable (1.5.0 pre-release)
 
+*Built: see the spec's §12.5 and its phase plan, which now hold it. Three
+choices differ from the list below: English keeps the cards' own unit symbols
+rather than CLDR's; the editors simply wait for the phrases, since Home
+Assistant waits for `getConfigForm`; and the cards got tests of their own
+(`npm test`) besides the key checks.*
+
 - `frontend/src/localize.ts`: lookup with placeholders, `Intl.PluralRules`,
   `Intl.ListFormat` (`and` / `or`), and durations through `Intl.NumberFormat`'s
   units (or `Intl.DurationFormat` where every supported browser has it).

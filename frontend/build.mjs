@@ -25,13 +25,24 @@ const options = {
 const preview = {
   ...options,
   entryPoints: ["dev/preview.ts"],
+  target: "es2022", // for top-level await
   outfile: "dev/dist/preview.js",
   minify: false,
   define: { __CARD_VERSION__: JSON.stringify(`${manifest.version}-preview`) },
 };
 
+// The tests (test/), bundled for Node to run: `npm test`. Not shipped.
+const tests = {
+  ...preview,
+  entryPoints: ["test/cards.test.ts"],
+  outfile: "dev/dist/cards.test.mjs",
+  platform: "node",
+};
+
 if (process.argv.includes("--preview")) {
   await esbuild.build(preview);
+} else if (process.argv.includes("--test")) {
+  await esbuild.build(tests);
 } else if (process.argv.includes("--watch")) {
   const ctx = await esbuild.context(options);
   await ctx.watch();

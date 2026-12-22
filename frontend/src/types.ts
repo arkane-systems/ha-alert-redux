@@ -48,7 +48,14 @@ export interface HomeAssistant {
     configFlow?: boolean,
   ): Promise<(key: string, values?: Record<string, string | number>) => string>;
   themes?: { darkMode?: boolean };
-  locale?: { language?: string };
+  /** The user's language and formats (Home Assistant's profile settings). */
+  locale?: {
+    language?: string;
+    time_format?: "language" | "system" | "12" | "24";
+    date_format?: "language" | "system" | "DMY" | "MDY" | "YMD";
+    time_zone?: "local" | "server";
+  };
+  config?: { time_zone?: string };
   user?: { is_admin: boolean };
   /** The state as the frontend shows it, translated (HA 2023.9 on). */
   formatEntityState?(entity: HassEntity): string;

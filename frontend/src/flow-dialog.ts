@@ -11,6 +11,7 @@ import {
   type SchemaItem,
   type SubentryType,
 } from "./flow-client";
+import { Localizer, common, type Phrases } from "./localize";
 import { sharedStyles } from "./styles";
 import type { HomeAssistant } from "./types";
 
@@ -103,12 +104,19 @@ export class AlertReduxFlowDialog extends LitElement {
     `,
   ];
 
+  private _localizer = new Localizer(this);
+
   constructor() {
     super();
     this.subentryType = "alert";
     this._data = {};
     this._busy = false;
     this._unavailable = false;
+  }
+
+  /** The dialog's own text, in the user's language. */
+  private get _p(): Phrases {
+    return this._localizer.phrases;
   }
 
   connectedCallback(): void {
@@ -166,17 +174,19 @@ export class AlertReduxFlowDialog extends LitElement {
     const step = this._step;
     const heading =
       (step && this._stepText(step, "title")) ||
-      (this.subentryId ? "Edit" : this.subentryType === "alert" ? "Add an alert" : "Add a generator");
+      (this.subentryId
+        ? common(this.hass, "edit")
+        : this._p.text(this.subentryType === "alert" ? "forms.add_alert" : "forms.add_generator"));
     return html`
       <alert-redux-dialog .heading=${heading} @closed=${this._cancel}>
         ${this._unavailable ? this._renderUnavailable() : this._renderStep(step)}
         ${this._error ? html`<div class="error">${this._error}</div>` : nothing}
         <button slot="actions" @click=${this._cancel}>
-          ${step?.type === "abort" || this._unavailable ? "Close" : "Cancel"}
+          ${common(this.hass, step?.type === "abort" || this._unavailable ? "close" : "cancel")}
         </button>
         ${step?.type === "form"
           ? html`<button slot="actions" class="primary" ?disabled=${this._busy} @click=${this._submit}>
-              Submit
+              ${common(this.hass, "submit")}
             </button>`
           : nothing}
       </alert-redux-dialog>
@@ -185,16 +195,17 @@ export class AlertReduxFlowDialog extends LitElement {
 
   private _renderUnavailable() {
     return html`
-      <div class="description">
-        This page can't show Home Assistant's forms. Use the Alert Redux page in Home
-        Assistant's settings instead.
-      </div>
-      <button @click=${this._openSettings}>Open Alert Redux settings</button>
+      <div class="description">${this._p.text("forms.unavailable")}</div>
+      <button @click=${this._openSettings}>${this._p.text("forms.open_settings")}</button>
     `;
   }
 
   private _renderStep(step?: FlowStep) {
-    if (!step) return this._busy ? html`<div class="description">Loading…</div>` : nothing;
+    if (!step) {
+      return this._busy
+        ? html`<div class="description">${this._p.text("forms.loading")}</div>`
+        : nothing;
+    }
     const description = this._stepText(step, "description");
     const text = description
       ? html`<ha-markdown class="description" breaks .content=${description}></ha-markdown>`
@@ -236,7 +247,7 @@ export class AlertReduxFlowDialog extends LitElement {
         ${this._t(`abort.${step.reason}`) || step.reason}
       </div>`;
     }
-    return html`<div class="description">Working…</div>`;
+    return html`<div class="description">${this._p.text("forms.working")}</div>`;
   }
 
   /** A field's label: sections have their own data under the section's name. */
