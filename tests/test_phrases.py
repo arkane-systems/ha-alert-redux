@@ -42,6 +42,7 @@ from custom_components.alert_redux.notifications import (
     throttle_summary_message,
 )
 from custom_components.alert_redux.phrases import (
+    CARDS_SECTION,
     DATA_PHRASES,
     MESSAGES,
     PHRASES_DIR,
@@ -52,6 +53,7 @@ from custom_components.alert_redux.phrases import (
     fill,
     language_chain,
     load_tables,
+    merge_tables,
     resolve_language,
 )
 from custom_components.alert_redux.portable import Problem, _invalid
@@ -61,6 +63,9 @@ from .conftest import ENGLISH, SetupAlerts, alert_subentry, group_subentry
 COMPONENT = Path(__file__).parent.parent / "custom_components" / "alert_redux"
 TABLES = load_tables()
 EN = TABLES["en"]
+CARD_TABLES = load_tables(section=CARDS_SECTION)
+EN_CARDS = CARD_TABLES["en"]
+FRONTEND = Path(__file__).parent.parent / "frontend" / "src"
 PSEUDO = "ru"
 
 # ------------------------------------------------------------ pseudo-language
@@ -239,11 +244,13 @@ def _placeholders(phrase: Any) -> set[str]:
     return {name for form in forms for name in _PLACEHOLDER.findall(form)}
 
 
-def check_table(language: str, table: Mapping[str, Any]) -> None:
+def check_table(
+    language: str, table: Mapping[str, Any], source: Mapping[str, Any] = EN
+) -> None:
     """A phrase table's rules (spec §12.5, decision D5): only English's keys,
     each with English's placeholders; plurals keyed by the language's own
     CLDR categories, with "other"; messages that are valid Jinja."""
-    english = dict(_leaves(EN))
+    english = dict(_leaves(source))
     categories = set(Locale.parse(language, sep="-").plural_form.tags) | {"other"}
     environment = jinja2.Environment()
     for key, phrase in _leaves(table):
@@ -274,12 +281,17 @@ def test_phrase_file(language: str) -> None:
     check_table(language, TABLES[language])
 
 
-def test_phrase_files_are_whole() -> None:
-    """Each file has a backend section; English is in every chain."""
+@pytest.mark.parametrize("language", sorted(CARD_TABLES))
+def test_card_phrase_file(language: str) -> None:
+    check_table(language, CARD_TABLES[language], EN_CARDS)
+
+
+def test_phrase_file_sections() -> None:
+    """Each file has one or both sections, and nothing else; English has both."""
     for path in PHRASES_DIR.glob("*.json"):
         data = json.loads(path.read_text(encoding="utf-8"))
-        assert set(data) <= {"backend", "cards"}, path.name
-        assert "backend" in data, path.name
+        assert data and set(data) <= {"backend", "cards"}, path.name
+    assert "en" in TABLES and "en" in CARD_TABLES
 
 
 def test_checks_catch_mistakes() -> None:
@@ -333,6 +345,63 @@ def test_phrases_used_exist_and_are_used() -> None:
             or key.startswith(_DYNAMIC)
             or key.removeprefix(f"{MESSAGES}.") in messages
         ), f"{key} isn't used"
+
+
+_CARD_KEY = re.compile(r"[\"`]([a-z_]+(?:\.(?:[a-z_]|\$\{\w+\})+)+)[\"`]")
+
+
+def test_card_phrases_used_exist_and_are_used() -> None:
+    """Every phrase the cards' source names exists in English, and every English
+    phrase is named. A key with a ${...} in it stands for any that fit."""
+    keys = {key for key, _ in _leaves(EN_CARDS)}
+    used: set[str] = set()
+    for path in FRONTEND.glob("*.ts"):
+        for named in _CARD_KEY.findall(path.read_text(encoding="utf-8")):
+            if named.split(".")[0] not in EN_CARDS:
+                continue  # A file name, or one of Home Assistant's keys.
+            pattern = re.compile(
+                "[a-z_]+".join(re.escape(p) for p in re.split(r"\$\{\w+\}", named))
+            )
+            found = {key for key in keys if pattern.fullmatch(key)}
+            assert found, f"{path.name}: {named} isn't in English"
+            # settings.${key} fits every key there, so it can't show one is used.
+            if not named.endswith(".${key}"):
+                used |= found
+            else:
+                used |= {
+                    f"{named.split('.')[0]}.{word}"
+                    for word in re.findall(r'"([a-z_]+)"', path.read_text("utf-8"))
+                }
+    assert not keys - used, "not used"
+
+
+# ------------------------------------------------------------- for the cards
+
+
+def test_merge_tables() -> None:
+    """The cards' phrases come whole, laid over English one phrase at a time."""
+    tables = {
+        "en": {"a": "A", "s": {"b": "B", "c": "C"}, "n": {"one": "1", "other": "x"}},
+        "pt": {"s": {"b": "B-pt", "c": "C-pt"}, "n": {"other": "pt"}},
+        "pt-BR": {"s": {"c": "C-br"}},
+    }
+    assert merge_tables("pt-BR", tables) == {
+        "a": "A",
+        "s": {"b": "B-pt", "c": "C-br"},
+        "n": {"other": "pt"},
+    }
+    assert merge_tables("en", tables) == tables["en"]
+    # Phrases of the wrong shape don't replace English's.
+    wrong = {**tables, "it": {"a": {"x": "y"}, "s": "S", "n": {"one": "uno"}}}
+    assert merge_tables("it", wrong) == tables["en"]
+    wrong["it"] = {"n": "enne", "a": {"other": "y"}}
+    assert merge_tables("it", wrong) == tables["en"]
+
+
+def test_pseudo_merges_whole() -> None:
+    assert merge_tables(PSEUDO, {"en": EN_CARDS, PSEUDO: pseudo(EN_CARDS)}) == pseudo(
+        EN_CARDS
+    )
 
 
 # --------------------------------------------------- pseudo: what's written

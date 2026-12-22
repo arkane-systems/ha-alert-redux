@@ -158,6 +158,10 @@ Theme variables recolour priorities: `alert-redux-emergency-color`,
 `alert-redux-critical-color`, `alert-redux-warning-color`,
 `alert-redux-notice-color`, `alert-redux-informational-color`.
 
+Both cards are in each viewer's own language (their Home Assistant profile's),
+where there's a translation, and English otherwise; the `language` option doesn't
+affect them. Their dates and times follow the viewer's profile settings too.
+
 Other cards work too. Every alert carries the label **Alert Redux**, so a card
 that takes targets (an Activity card, an entities card with a label filter) can
 cover every alert, including ones added later, by that one label.

@@ -22,6 +22,7 @@ from homeassistant.setup import async_setup_component
 
 from custom_components.alert_redux.const import CARD_URL, DOMAIN, STORAGE_KEY
 from custom_components.alert_redux.frontend import REFRESH_NOTIFICATION_ID
+from custom_components.alert_redux.phrases import DATA_PHRASES
 
 from .conftest import SetupAlerts, alert_subentry, group_subentry
 
@@ -49,6 +50,48 @@ async def test_info_command(
     response = await client.receive_json()
     assert response["success"]
     assert response["result"] == {"version": str(integration.version)}
+
+
+async def test_phrases_command(
+    hass: HomeAssistant, setup_alerts: SetupAlerts, hass_ws_client
+) -> None:
+    """The cards get their phrases in the user's language, whole, over English."""
+    await setup_alerts()
+    book = hass.data[DOMAIN][DATA_PHRASES]
+    english = book.cards["en"]
+    book.cards["pt"] = {"main": {"snooze": "Adiar"}}
+
+    client = await hass_ws_client(hass)
+
+    async def phrases(language: str) -> dict[str, Any]:
+        await client.send_json_auto_id(
+            {"type": "alert_redux/phrases", "language": language}
+        )
+        response = await client.receive_json()
+        assert response["success"]
+        return response["result"]
+
+    # A language of its own, or its base language's; the rest is English.
+    assert await phrases("pt-BR") == {
+        "language": "pt-BR",
+        "phrases": {**english, "main": {**english["main"], "snooze": "Adiar"}},
+    }
+    # None at all: English, and said to be, so that its units are English too.
+    assert await phrases("de") == {"language": "en", "phrases": english}
+    # A user's language is their own: the backend's hasn't changed.
+    assert book.current.language == "en"
+
+
+async def test_phrases_command_for_any_user(
+    hass: HomeAssistant,
+    setup_alerts: SetupAlerts,
+    hass_ws_client,
+    hass_read_only_access_token: str,
+) -> None:
+    await setup_alerts()
+    client = await hass_ws_client(hass, hass_read_only_access_token)
+    await client.send_json_auto_id({"type": "alert_redux/phrases", "language": "en"})
+    assert (await client.receive_json())["success"]
 
 
 async def test_refresh_notification_once_per_version(

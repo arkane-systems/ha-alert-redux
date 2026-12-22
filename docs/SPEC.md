@@ -1819,7 +1819,8 @@ To make sure it gets fixed:
   notification, import problems, the edit forms' lists of referrers and
   targets, a Repairs placeholder, the generator sensor's `problems`, and the
   alerts label's description (stored once, so new installs only). Each file
-  has a `backend` section; the cards' section comes in phase 17. Home
+  has a `backend` section and a `cards` section (below), either of which a
+  translation can leave out. Home
   Assistant's `strings.json` can't hold them: hassfest allows only its own
   categories there.
   - **Phrases** have `{placeholders}`, as in Home Assistant's translations.
@@ -1864,7 +1865,47 @@ To make sure it gets fixed:
     Russian's CLDR data) renders every default message, summary, button,
     logbook entry, form list, and import problem, and fails on any English
     left behind.
-- **Still English:** the cards (phase 17), until then. Voice commands stay
+- [Decided, 1.5.0, phase 17] **The cards' text** is the phrase files' `cards`
+  section, in the language of **each user's profile** (`hass.locale.language`),
+  not the backend's.
+  - **The backend serves it** [D6]: the `alert_redux/phrases` websocket command
+    (any user) takes a language and returns its phrases laid over its base
+    language's and English's, one phrase at a time, and the language they're
+    in: English for a language with no `cards` section. So a new language needs
+    no build step. English is bundled into the cards, for the first paint and
+    for a backend that can't answer (asked again after a minute); the cards
+    render again when the phrases arrive, and keep them for the life of the
+    page.
+  - **Intl does what Babel does in the backend**: plural categories, units,
+    decimals, and lists, in the language of the phrases. English keeps the
+    cards' own unit symbols ("3 h 5 min", "2 d"), since CLDR's short English is
+    "3 hr" and "2 days", and its plain comma lists after a colon; other
+    languages use CLDR's units and "and" lists.
+  - **Dates and times follow the user's Home Assistant settings**, as the
+    frontend's own do: the language (whether or not it has phrases), 12 or 24
+    hours, the date format (in the full times in tooltips; like Home
+    Assistant's, short dates such as "Dec 21" always take the language's
+    order), and the browser's or the server's time zone. The admin card's
+    **Until…** field is in the same time zone as the times shown.
+  - **Home Assistant's own words** are used where it has them: priority, state,
+    and kind names, and the common buttons (Cancel, Close, Submit, Delete,
+    Edit, Enable, Disable, Copy, Copied, Download: `ui.common.*`).
+  - **Sentences are whole phrases**: the settings summary has one per line,
+    with its values as named placeholders. Codes and data in it (states,
+    trigger details, templates) stay as they're written.
+  - **The visual editors** wait for the user's phrases before giving Home
+    Assistant their form (`getConfigForm` may be asynchronous), so the priority
+    options are translated too; the card picker's names and descriptions are
+    read when it opens.
+  - js-yaml's parser messages stay English, after a translated lead-in.
+  - Tests: the keys the source uses are checked when it's compiled, against
+    `phrases/en.json`; `tests/test_phrases.py` checks that every one exists and
+    every one is used, and each language's `cards` section by the same rules as
+    `backend`; and `npm test` (`frontend/test/`) covers plurals, units, times,
+    the fetching and fallback, and the settings summary in the pseudo-language.
+    The preview page shows a language with `?lang=`, or the pseudo-language
+    with `?lang=pseudo`, whose longer phrases show what doesn't fit.
+- **Still English:** voice commands stay
   English (§14.1), with custom sentences for other languages, and so does the
   text only an LLM reads. Unit abbreviations on form fields (`s`, `min`) stay
   as Home Assistant leaves them.
@@ -1991,7 +2032,7 @@ To make sure it gets fixed:
   been firing. A firing alert in its no-data grace period (§4.4) gets a "No data"
   badge. Clicking the icon or name opens the entity's more-info dialog. Alerts of
   the same priority and acknowledgement are ordered newest first.
-- [Decided, phase 3] The card's text is English for now (§12.5).
+- [Decided, 1.5.0, phase 17] The card's text is in the user's language (§12.5).
 - **Icon** [Decided]: a priority-coloured warning triangle with a circling arrow, on a
   deep indigo (`#26305A`) tile. Master SVG: `assets/alert-redux-icon.svg`.
 
@@ -2697,6 +2738,10 @@ Decisions with their reasons, in the order they were made.
 | Clock times the backend writes are 24-hour in every language (1.5.0; D9) | The server can't know a reader's preference; it keeps English as it was, and is most languages' own style [§12.5]. |
 | The logbook's lists use "and", and its dates are CLDR's (1.5.0, phase 16) | The only English output that changed: "A, B" becomes "A and B", and "Tue 15 Dec 14:05" becomes "Tue, Dec 15, 14:05" in US English ("Thu 5 Mar, 18:00" in British), because each language's date order is CLDR's [§11.4]. |
 | Import problems are sentences, with their codes kept in brackets (1.5.0, phase 16) | A raw code isn't a message, but scripts and the agent skill act on the codes, so each line keeps its code last [§16]. |
+| The cards' phrases are served by the backend, not bundled (1.5.0, phase 17; D6) | A new language is JSON only, with one fallback, in Python; bundling would make each translation a code change with a rebuilt bundle. English is bundled for the first paint [§12.5]. |
+| The cards' units are CLDR's, except in English (1.5.0, phase 17) | CLDR's short English ("3 hr", "2 days") would change what the cards have always shown ("3 h", "2 d"), and putting units in the phrase files would make every translator write what CLDR already knows [§12.5]. |
+| The cards' dates and times follow the user's Home Assistant settings, time zone included (1.5.0, phase 17) | They're a person's own settings, and the rest of the dashboard follows them. The Until… field follows the same time zone, or a time entered would show as another [§12.5, §13.2]. |
+| The cards got a small test suite of their own, `npm test` (1.5.0, phase 17) | Plurals, time zones, and the fallback are logic that the Python tests can't reach; it uses only Node's test runner and the esbuild already there [§12.5]. |
 
 ## 20. Phase plan
 
@@ -3197,6 +3242,23 @@ and its dates are CLDR's, the only English that changed; import problems are
 sentences with their codes in brackets. `scripts/test-against-ha.sh` installs
 the manifest's requirements at their floors, so the oldest HA is tested with
 the oldest Babel.
+
+### Phase 17 — The cards, translatable (1.5.0-beta.3)
+
+[Decided with the user, 2026-12-15, in `docs/i18n/plan.md`] The other half of
+translating Alert Redux's own text: every string of both cards and their dialogs
+moved into the phrase files' `cards` section, served to the cards by the backend
+in each user's language, with dates and times by the user's own settings (§12.5).
+
+[Phase 17 as built] `frontend/src/localize.ts` has the lookup (`Phrases`), the
+fetching, and `Localizer`, the controller that renders an element again when its
+phrases arrive; `format.ts` the durations and times; `describe.ts` is rewritten
+as one phrase per line. English is unchanged, but for an alert state alert's
+summary with three or more states, which now reads "A, B, or C" rather than
+"A or B or C", and times, for users whose settings differ from their language's
+defaults. The pseudo-language on the preview page found two rows that long words
+pushed out of the card, now wrapped: the admin card's buttons, and the update
+banner.
 
 **Versions from 1.0.0** [Decided]: a phase that adds integration features is a minor
 release, so phase 12 is 1.1.0, phase 13 1.2.0, and phase 15 1.3.0. Phase 14 ships

@@ -264,7 +264,7 @@ recorded in its section and the decision log, tagged with the release it's in.
     whole. Write new Italian in the existing
     file's terms (*avviso*, *riconoscere*, *posticipare*, *soppiantare*,
     *modello*, *attivazione*, …). The cards and Alert Redux's own text
-    (messages, buttons, logbook) are still English (docs/FUTURE.md).
+    (messages, buttons, logbook) are in `phrases/`, below.
   - `phrases.py`, `phrases/<language>.json` — Alert Redux's **own text**
     (spec §12.5, phase 16): the default messages, `duration`, summaries,
     buttons, logbook, import problems, and so on. **Never write user-visible
@@ -276,10 +276,21 @@ recorded in its section and the decision log, tagged with the release it's in.
     (the `language` option, or HA's). Voice stays English (`speech.py` has its
     own duration). `tests/test_phrases.py` checks every file and renders
     everything in a pseudo-language that fails on English left behind.
+    The `cards` section is the cards' text, served to them in each user's
+    language by the `alert_redux/phrases` command (`frontend.py`).
   - `brand/icon.png`, `brand/icon@2x.png` — integration icon (256 and 512 px),
     rendered from `assets/alert-redux-icon.svg`.
 - **`frontend/`** — card source (TypeScript + Lit), bundled with esbuild.
   - `src/main.ts` — the bundle's entry point, importing both cards.
+  - `src/localize.ts` — the cards' text in the user's language (spec §12.5):
+    `Phrases` (`text`, `rich` for values with markup, `plural`, `unit`, `list`,
+    `orList`), fetched from the backend with English bundled, and `Localizer`,
+    which each element has one of. **Never write user-visible text in the card
+    source**: add a phrase to `phrases/en.json`'s `cards` section (its keys are
+    type-checked), or use `common()` for Home Assistant's own button words.
+    `src/format.ts` has durations and times, by the user's HA settings.
+  - `test/` — `npm test`: tests of the above without a browser (Node's test
+    runner), and the pseudo-language, which the preview shares.
   - `src/dialog.ts`, `src/transfer-dialog.ts`, `src/describe.ts` — the admin card's
     modal dialog element; its summary / export / import dialog (from the export and
     import actions); and `describe`, the pure text summary of an exported definition. The only runtime
@@ -297,8 +308,9 @@ recorded in its section and the decision log, tagged with the release it's in.
     `dev/dist/` (gitignored); serve `frontend/dev/` over HTTP and open
     `preview.html` (`?empty` and `?stale` preset its toggles; `?admin` shows the
     admin card and `?user` shows it as a non-admin; `?menu=<object ID>` opens that
-    alert's snooze or suspend menu, and `?until` its date and time field). Not
-    shipped.
+    alert's snooze or suspend menu, and `?until` its date and time field;
+    `?lang=it` shows a language, and `?lang=pseudo` the pseudo-language, to find
+    English left behind and layouts too tight for long words). Not shipped.
 - **`tools/`** — the **converters** (spec §17, phase 14), standalone and not shipped
   in the integration: `convert_alert.py` (built-in `alert:`) and `convert_alert2.py`
   (Alert2: an `alert2:` block, a single alert's YAML, or a list) write a file for
@@ -334,6 +346,7 @@ recorded in its section and the decision log, tagged with the release it's in.
 cd frontend
 npm ci
 npm run typecheck
+npm test
 npm run build      # or: npm run watch
 ```
 

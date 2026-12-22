@@ -36,7 +36,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_integration
 
 from .const import CARD_URL, CARD_URL_BASE, DOMAIN
-from .phrases import get_phrases
+from .phrases import DATA_PHRASES, get_phrases
 from .store import AlertStore
 
 _LOGGER = logging.getLogger(__name__)
@@ -54,6 +54,7 @@ _LEGACY_REFRESH_NOTIFICATION_ID = f"{DOMAIN}_card_updated"
 def async_setup_websocket(hass: HomeAssistant) -> None:
     """Register the websocket commands the cards use."""
     websocket_api.async_register_command(hass, _websocket_info)
+    websocket_api.async_register_command(hass, _websocket_phrases)
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/info"})
@@ -66,6 +67,25 @@ async def _websocket_info(
     """Return the integration's version, which the card compares with its own."""
     integration = await async_get_integration(hass, DOMAIN)
     connection.send_result(msg["id"], {"version": str(integration.version)})
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/phrases", vol.Required("language"): str}
+)
+@callback
+def _websocket_phrases(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return the cards' phrases for a user's language (spec §12.5).
+
+    They're whole, with English for any the language lacks. The language
+    returned is the one they're in: English, if the user's has none.
+    """
+    book = hass.data[DOMAIN][DATA_PHRASES]
+    language, phrases = book.card_phrases(msg["language"])
+    connection.send_result(msg["id"], {"language": language, "phrases": phrases})
 
 
 async def async_register_frontend(hass: HomeAssistant, store: AlertStore) -> None:

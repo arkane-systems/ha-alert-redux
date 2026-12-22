@@ -949,8 +949,13 @@ so `{{ duration }}` reads "1 ora 5 minuti" when it's Italian. To test a
 duration or a priority in a template, use `duration_seconds` and `priority`,
 which are the same in every language.
 
-The cards are English for now; translating them is planned for 1.5.0. The voice
-commands stay English (see [Voice control](#voice-control) for adding sentences
+The cards are in **your own** language, the one in your Home Assistant profile,
+and show dates and times by your profile's settings: 12 or 24 hours, the date
+format, and your time zone or the server's. From 1.5.0 they can be translated;
+for now that's English, with Italian coming, and the priorities, states, and
+kinds already in Italian.
+
+The voice commands stay English (see [Voice control](#voice-control) for adding sentences
 in other languages).
 
 The dropdowns inside list fields (a notifier group's member settings, an alert's
