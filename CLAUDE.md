@@ -261,7 +261,7 @@ recorded in its section and the decision log, tagged with the release it's in.
     in the same change. A translation may leave strings out (they fall back to
     English), but `test_translation_matches_en` fails on strings English lacks
     or placeholders that differ, and `test_italian_is_complete` keeps Italian
-    whole. Write new Italian in the existing
+    whole (`phrases/it.json` too, by the same test in `test_phrases.py`). Write new Italian in the existing
     file's terms (*avviso*, *riconoscere*, *posticipare*, *soppiantare*,
     *modello*, *attivazione*, …). The cards and Alert Redux's own text
     (messages, buttons, logbook) are in `phrases/`, below.

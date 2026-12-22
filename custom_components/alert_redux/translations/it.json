@@ -66,15 +66,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -87,7 +87,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -105,7 +105,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -140,11 +140,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -190,15 +190,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -211,7 +211,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -229,7 +229,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -264,11 +264,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -312,15 +312,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -333,7 +333,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -351,7 +351,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -386,11 +386,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -430,15 +430,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -451,7 +451,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -469,7 +469,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -504,11 +504,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -554,15 +554,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -575,7 +575,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -593,7 +593,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -628,11 +628,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -676,15 +676,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -697,7 +697,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -715,7 +715,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -750,11 +750,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -794,15 +794,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -815,7 +815,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -833,7 +833,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -868,11 +868,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -914,15 +914,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -935,7 +935,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -953,7 +953,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -988,11 +988,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -1032,15 +1032,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -1053,7 +1053,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -1071,7 +1071,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -1106,11 +1106,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -1152,15 +1152,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -1173,7 +1173,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -1191,7 +1191,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -1226,11 +1226,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -1284,15 +1284,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -1305,7 +1305,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -1323,7 +1323,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -1358,11 +1358,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -1412,15 +1412,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -1433,7 +1433,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -1451,7 +1451,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -1486,11 +1486,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -1540,15 +1540,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -1561,7 +1561,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -1579,7 +1579,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -1614,11 +1614,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -1672,15 +1672,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -1693,7 +1693,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -1711,7 +1711,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -1746,11 +1746,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -1796,15 +1796,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -1817,7 +1817,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -1835,7 +1835,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -1870,11 +1870,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -1920,15 +1920,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -1941,7 +1941,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -1959,7 +1959,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -1994,11 +1994,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -2108,15 +2108,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -2129,7 +2129,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -2147,7 +2147,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -2184,11 +2184,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -2258,15 +2258,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -2279,7 +2279,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -2297,7 +2297,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -2334,11 +2334,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -2410,15 +2410,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -2431,7 +2431,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -2449,7 +2449,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -2486,11 +2486,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -2554,15 +2554,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -2575,7 +2575,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -2593,7 +2593,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -2630,11 +2630,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -2698,15 +2698,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -2719,7 +2719,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -2737,7 +2737,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -2774,11 +2774,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -2842,15 +2842,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -2863,7 +2863,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -2881,7 +2881,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -2918,11 +2918,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -2992,15 +2992,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -3013,7 +3013,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -3031,7 +3031,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -3068,11 +3068,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -3144,15 +3144,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -3165,7 +3165,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -3183,7 +3183,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -3220,11 +3220,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -3288,15 +3288,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -3309,7 +3309,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -3327,7 +3327,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -3364,11 +3364,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -3432,15 +3432,15 @@
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria",
                 "reminder_schedule": "Pianificazione dei promemoria",
                 "buttons": "Pulsanti delle notifiche",
-                "button_snooze_duration": "Durata del pulsante Snooze Alert"
+                "button_snooze_duration": "Durata del pulsante Posticipa"
               },
               "data_description": {
                 "use_default_groups": "Invia ai gruppi di notifica predefiniti impostati nelle opzioni dell'integrazione. Disattiva per scegliere i gruppi di questo avviso.",
                 "notifier_groups": "Usati quando i gruppi predefiniti sono disattivati. Lascia vuoto per non avvisare nessuno.",
                 "use_default_reminders": "Usa la pianificazione predefinita dei promemoria impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
                 "reminder_schedule": "Usata quando la pianificazione predefinita è disattivata. Minuti tra un promemoria e l'altro mentre l'avviso è attivo e non riconosciuto, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Acknowledge* e *Snooze Alert* (a meno che l'avviso non sia riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
-                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Snooze Alert* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
+                "buttons": "Facoltativi. Pulsanti sulle notifiche dell'app mobile di questo avviso, ciascuno dei quali esegue un'azione, ad es. un pulsante *Chiudi la porta* che chiude la porta del garage. Viene eseguita solo l'azione configurata. Le notifiche di attivazione e i promemoria li riportano, seguiti dai pulsanti integrati *Riconosci* e *Posticipa* (se l'avviso è riconoscibile); Android mostra i primi tre. Un pulsante esegue la sua azione anche dopo che l'avviso ha smesso di essere attivo. I suoi modelli possono usare name, entity_id, priority, subject_entity_id e subject_entity_name dell'avviso, e target e target_name di un avviso generato.",
+                "button_snooze_duration": "Facoltativa. Per quanto tempo il pulsante *Posticipa* della notifica posticipa questo avviso. Lascia vuoto per usare il valore predefinito delle opzioni dell'integrazione."
               }
             },
             "throttling": {
@@ -3453,7 +3453,7 @@
               },
               "data_description": {
                 "use_default_throttle": "Usa la limitazione predefinita impostata nelle opzioni dell'integrazione. Disattiva per impostarne una propria per questo avviso.",
-                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+                "throttle_count": "Usata quando la limitazione predefinita è disattivata. Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto; quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
                 "throttle_minutes": "La finestra della limitazione, in minuti."
               }
             },
@@ -3471,7 +3471,7 @@
               },
               "data_description": {
                 "title": "Facoltativo. Il titolo della notifica di attivazione (per l'email, l'oggetto). Un modello, con le stesse variabili dei messaggi. Lascia vuoto per usare il nome dell'avviso.",
-                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito (in inglese): il nome dell'avviso seguito da \"is firing.\"",
+                "message": "Facoltativo. Inviato quando l'avviso diventa attivo, e mostrato sulla scheda. Un modello: può usare `name`, `subject_entity_name`, `fire_count`, `fire_data`, `duration` e gli stati delle entità. Lascia vuoto per il messaggio predefinito: \"Avviso attivo:\" seguito dal nome dell'avviso.",
                 "display_message": "Facoltativo. Un messaggio diverso per la scheda, se il messaggio di attivazione non è quello che vuoi mostrare lì. Anch'esso un modello.",
                 "reminder_title": "Facoltativo. Il titolo dei promemoria. Un modello, come per il titolo di attivazione. Lascia vuoto per usare il titolo di attivazione, o il nome dell'avviso se anche quello è vuoto.",
                 "reminder_message": "Facoltativo. Inviato come promemoria mentre l'avviso è ancora attivo. Un modello, come per il messaggio di attivazione; `duration` è da quanto tempo è attivo. Lascia vuoto per il messaggio predefinito, che riporta il nome e quella durata.",
@@ -3508,11 +3508,11 @@
               "description": "Proxy per Alexa e Google Home, che da soli non vedono gli avvisi. Ciascuno viene esposto ad Alexa e Google (tramite Home Assistant Cloud) quando viene creato, e nascosto ad Assist, che ha i propri comandi vocali per gli avvisi.",
               "data": {
                 "proxy_switch": "Interruttore proxy",
-                "proxy_snooze_button": "Pulsante Snooze"
+                "proxy_snooze_button": "Pulsante Posticipa"
               },
               "data_description": {
                 "proxy_switch": "Un interruttore con il nome dell'avviso, acceso mentre l'avviso è attivo (non riconosciuto). Spegnerlo riconosce l'avviso; riaccenderlo annulla il riconoscimento. \"Alexa, spegni …\" lo riconosce, e una routine di Alexa può partire quando l'interruttore si accende.",
-                "proxy_snooze_button": "Un pulsante chiamato \"Snooze\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
+                "proxy_snooze_button": "Un pulsante chiamato \"Posticipa\" seguito dal nome dell'avviso, che posticipa l'avviso per la durata del suo pulsante Posticipa (in Notifiche e promemoria). Gli assistenti lo mostrano come una scena."
               }
             }
           }
@@ -3765,7 +3765,7 @@
           "name": "Quando viene riconosciuto"
         },
         "snooze_duration": {
-          "name": "Posticipa per"
+          "name": "Posticipa di"
         }
       }
     },
@@ -3781,7 +3781,7 @@
           "name": "Quando viene riconosciuto"
         },
         "snooze_duration": {
-          "name": "Posticipa per"
+          "name": "Posticipa di"
         }
       }
     },
@@ -3998,7 +3998,7 @@
           "fallback_group": "Gruppo di riserva",
           "retry_timeout": "Tempo massimo per i nuovi tentativi",
           "snooze_reminder_window": "Finestra del promemoria a fine posticipo",
-          "button_snooze_duration": "Durata del pulsante Snooze Alert",
+          "button_snooze_duration": "Durata del pulsante Posticipa",
           "language": "Lingua di notifiche e messaggi"
         },
         "data_description": {
@@ -4007,12 +4007,12 @@
           "generator_grace": "All'avvio di Home Assistant, i generatori non rimuovono alcun avviso fino a questo tempo dopo l'avvio, così che le entità delle integrazioni lente non facciano comparire e sparire gli avvisi.",
           "default_groups": "I gruppi a cui inviano gli avvisi che non ne scelgono di propri. Se non ne è impostato nessuno, quegli avvisi inviano invece al gruppo di riserva.",
           "default_reminder_schedule": "Minuti tra un promemoria e l'altro mentre un avviso è attivo e non riconosciuto, a meno che non ne imposti di propri, ad es. `10, 20, 30, 60`: l'ultimo intervallo si ripete. Lascia vuoto per nessun promemoria.",
-          "throttle_count": "Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto, per gli avvisi che non impostano una limitazione propria. Quella che raggiunge il limite viene contrassegnata con \"[Throttling starts]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
+          "throttle_count": "Al massimo questo numero di notifiche di attivazione in qualsiasi finestra dei minuti indicati sotto, per gli avvisi che non impostano una limitazione propria. Quella che raggiunge il limite viene contrassegnata con \"[Inizio limitazione]\", le successive e le notifiche di fine vengono trattenute, e un riepilogo viene inviato quando la frequenza cala. Lascia vuoti entrambi per nessuna limitazione.",
           "throttle_minutes": "La finestra della limitazione predefinita, in minuti.",
           "fallback_group": "Riceve una notifica quando nessun membro di nessuno dei gruppi a cui era destinata ha potuto essere avvisato. Lascia vuoto per usare una notifica persistente.",
           "retry_timeout": "Per quanto tempo un servizio di notifica mancante o che non funziona viene ritentato prima di rinunciare.",
           "snooze_reminder_window": "Quando un posticipo scade, viene inviato subito un promemoria, a meno che il prossimo promemoria pianificato dell'avviso non sia più vicino di questo tempo. Il promemoria di un avviso soppiantato attende anche un avviso che lo soppianta e che deve attivarsi entro questo tempo.",
-          "button_snooze_duration": "Per quanto tempo il pulsante *Snooze Alert* di una notifica posticipa un avviso, a meno che l'avviso non imposti un valore proprio.",
+          "button_snooze_duration": "Per quanto tempo il pulsante *Posticipa* di una notifica posticipa un avviso, a meno che l'avviso non imposti un valore proprio.",
           "language": "La lingua del testo che Alert Redux scrive da sé: i messaggi predefiniti, `duration` e `priority_name` nei messaggi, i pulsanti delle notifiche, i riepiloghi e le voci del registro attività. Si usa la lingua di Home Assistant, a meno che tu non ne scelga un'altra. Le lingue senza il testo di Alert Redux non sono elencate; le parti di una lingua ancora in traduzione sono in inglese."
         },
         "sections": {
