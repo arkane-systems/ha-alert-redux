@@ -2,6 +2,9 @@ pytest-homeassistant-custom-component==0.13.375
 # Alert Redux's own requirement (its manifest's floor), at the version Home
 # Assistant's own integrations pin.
 babel==2.18.0
+# The test plugin patches a function that habluetooth 10 removed, and doesn't pin
+# it: this is the version Home Assistant 2026.10 itself pins.
+habluetooth==7.1.2
 # The voice tests set up conversation, whose components' requirements the test
 # plugin doesn't install: these are HA's own, as pinned by its manifests.
 gazetteer-matcher==1.1.0
