@@ -1,0 +1,37 @@
+{
+  "cards": {
+    "main": {
+      "none_firing": "Nessun avviso attivo.",
+      "disabled": {
+        "one": "{count} avviso disabilitato",
+        "other": "{count} avvisi disabilitati"
+      },
+      "hide_acknowledged": "Nascondi riconosciuti",
+      "firing_for": "attivo da {duration} (dalle {time})",
+      "missing": "Mancano: {inputs}",
+      "acknowledge": "Riconosci",
+      "snooze": "Posticipa",
+      "snoozed": "Posticipato · {duration}",
+      "snooze_for": "Posticipa di"
+    },
+    "main_editor": {
+      "snooze_durations": "Durate di posticipo",
+      "areas": "Solo queste aree"
+    },
+    "admin": {
+      "description": "Elenca tutti gli avvisi di Alert Redux.",
+      "export": "Esporta",
+      "add_alert": "Aggiungi avviso",
+      "until": "fino a {time}",
+      "since": "dalle {time}",
+      "suspend": "Sospendi",
+      "suspend_for": "Sospendi per",
+      "delete_alert": "Questo elimina {name}. La sua cronologia resta nel registro."
+    },
+    "settings": {
+      "fires_when": "Si attiva quando: {condition}",
+      "state": "{entity} è \"{state}\"",
+      "notifies": "Notifica: {groups}"
+    }
+  }
+}
